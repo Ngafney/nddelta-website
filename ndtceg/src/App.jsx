@@ -277,12 +277,12 @@ export default function App() {
   // the slot machine: at the deal (card holds until the pit opens), or when
   // dealt in late (card holds until they choose to start, or 30 s)
   const spinKey = acct ? `${round.id}` : null;
-  const lateDeal = status === "live" && acct && acct.joinedT > 0 && round.t - acct.joinedT < 30;
+  const lateDeal = status === "live" && acct && acct.joinedT > 0 && round.t - acct.joinedT < 15;
   if (acct && spinKey !== spunFor && (status === "spin" || lateDeal)) {
     const spinMs = status === "spin" ? Math.max(1800, (round.spinEndsAt ?? round.liveAt) - now - 300) : 3500;
     return (
       <div className="app">
-        <Spin key={spinKey} role={acct.role} spinMs={spinMs} openAt={status === "spin" ? round.liveAt : null} now={now} acct={acct} round={round} onDone={() => setSpunFor(spinKey)} />
+        <Spin key={spinKey} role={acct.role} spinMs={spinMs} openAt={status === "spin" ? round.liveAt : null} readMs={round.liveAt - (round.spinEndsAt ?? round.liveAt)} now={now} acct={acct} round={round} onDone={() => setSpunFor(spinKey)} />
         {common}
       </div>
     );

@@ -197,9 +197,9 @@ export function RoleCard({ role, big = false, acct = null, round = null }) {
 /**
  * `spinMs`: how long the reel turns. Then the role card holds: until
  * `openAt` (the deal — everyone reads together, with a countdown), or, for a
- * seat dealt in mid-round, until they hit START TRADING (or 30 s pass).
+ * seat dealt in mid-round, until they hit START TRADING (or 15 s pass).
  */
-export function Spin({ role, spinMs, openAt = null, now = Date.now(), onDone, acct, round }) {
+export function Spin({ role, spinMs, openAt = null, readMs = 15000, now = Date.now(), onDone, acct, round }) {
   const reel = useMemo(() => {
     const seq = [];
     const n = 34;
@@ -277,7 +277,7 @@ export function Spin({ role, spinMs, openAt = null, now = Date.now(), onDone, ac
                 Read your role · the pit opens in <b>{Math.max(0, Math.ceil((openAt - now) / 1000))}s</b>
               </div>
               <div className="rb-track">
-                <i style={{ width: `${Math.max(0, Math.min(100, ((openAt - now) / 30000) * 100))}%` }} />
+                <i style={{ width: `${Math.max(0, Math.min(100, ((openAt - now) / Math.max(1000, readMs)) * 100))}%` }} />
               </div>
             </>
           ) : (
