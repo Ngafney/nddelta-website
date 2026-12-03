@@ -428,19 +428,41 @@ export function bookLevels(round, k, sid) {
 /* ── the meters that run on the clock ─────────────────────────────────── */
 
 /**
- * Who is at the top of each book: for each side, the seats with at least
- * `mmMinLots` resting at the best price.
+ * Who is at the top of each book, and how much of it they are. For each side:
+ * every seat's lots at the best price, the total at that price (house bots
+ * included), and which seats qualify (≥ mmMinLots).
  */
 export function topHolders(round, k) {
-  const out = { B: new Set(), A: new Set(), bid: bestBid(round, k), ask: bestAsk(round, k) };
+  const out = { bid: bestBid(round, k), ask: bestAsk(round, k), B: { lots: new Map(), total: 0 }, A: { lots: new Map(), total: 0 } };
   for (const side of ["B", "A"]) {
     const best = side === "B" ? out.bid : out.ask;
     if (best == null) continue;
-    const lots = new Map();
-    for (const o of round.books[k].orders) if (o.side === side && o.px === best) lots.set(o.sid, (lots.get(o.sid) ?? 0) + o.qty);
-    for (const [sid, n] of lots) if (n >= SCORING.mmMinLots) out[side].add(sid);
+    for (const o of round.books[k].orders) {
+      if (o.side !== side || o.px !== best) continue;
+      out[side].lots.set(o.sid, (out[side].lots.get(o.sid) ?? 0) + o.qty);
+      out[side].total += o.qty;
+    }
   }
   return out;
+}
+
+/**
+ * Pro-rata quoting rebate for one seat in one book, per second: on each side
+ * where it has ≥ mmMinLots at the best price, it earns its SHARE of the lots
+ * resting there. Both sides inside the max width pays bothC/2 per side, one
+ * side pays oneC. Show 50 of the 100 lots on the bid and you get half.
+ */
+export function bookRebate(h, k, sid) {
+  const share = (side) => {
+    const n = h[side].lots.get(sid) ?? 0;
+    return n >= SCORING.mmMinLots && h[side].total > 0 ? n / h[side].total : 0;
+  };
+  const sb = share("B");
+  const sa = share("A");
+  const tight = h.bid != null && h.ask != null && h.ask - h.bid <= SCORING.mmMaxWidthC[k];
+  const both = sb > 0 && sa > 0 && tight;
+  const perSide = both ? SCORING.mmBothSideC / 2 : SCORING.mmOneSideC;
+  return { bid: sb > 0, ask: sa > 0, shareBid: sb, shareAsk: sa, both, tight, rateC: Math.round(perSide * (sb + sa)) };
 }
 
 /** What one seat is earning per second from quoting, book by book. */
@@ -448,14 +470,8 @@ export function quoteStatus(round, sid) {
   const out = {};
   let rate = 0;
   for (const k of BOOK_ORDER) {
-    const h = topHolders(round, k);
-    const bid = h.B.has(sid);
-    const ask = h.A.has(sid);
-    const tight = h.bid != null && h.ask != null && h.ask - h.bid <= SCORING.mmMaxWidthC[k];
-    const both = bid && ask && tight;
-    const r = both ? SCORING.mmBothSideC : bid || ask ? SCORING.mmOneSideC : 0;
-    out[k] = { bid, ask, both, tight, rateC: r };
-    rate += r;
+    out[k] = bookRebate(topHolders(round, k), k, sid);
+    rate += out[k].rateC;
   }
   return { books: out, rateC: rate };
 }
@@ -484,13 +500,10 @@ export function accrue(state, now, impliedSdC) {
   for (const acct of Object.values(round.accounts)) {
     if (acct.role === "mm") {
       for (const k of BOOK_ORDER) {
-        const h = holders[k];
-        const bid = h.B.has(acct.seatId);
-        const ask = h.A.has(acct.seatId);
-        if (!bid && !ask) continue;
-        const both = bid && ask && h.bid != null && h.ask != null && h.ask - h.bid <= SCORING.mmMaxWidthC[k];
-        acct.rebateC += Math.round((both ? SCORING.mmBothSideC : SCORING.mmOneSideC) * dt);
-        acct.rebateSec[both ? "both" : "one"] += dt;
+        const r = bookRebate(holders[k], k, acct.seatId);
+        if (!r.rateC) continue;
+        acct.rebateC += Math.round(r.rateC * dt);
+        acct.rebateSec[r.both ? "both" : "one"] += dt;
       }
     } else if (acct.role === "producer") {
       const d = deltaBbl(acct, mk);
@@ -501,6 +514,29 @@ export function accrue(state, now, impliedSdC) {
     }
   }
   round.lastAccrueAt = until;
+}
+
+/* ── the news lock ────────────────────────────────────────────────────── */
+
+/**
+ * When a headline lands, market makers are the last to react: their desk is
+ * locked for the headline's on-screen time plus mmNewsLagSec. Orders and
+ * cancels from a market maker are refused until then, so whoever reads the
+ * news first can trade against the quotes they left resting. That is the
+ * adverse-selection risk every real market maker prices into its spread.
+ */
+export function newsLock(round, t) {
+  let until = 0;
+  let head = null;
+  for (const s of [...round.world.shocks, ...(round.world.manual ?? [])]) {
+    if (s.t > t) continue;
+    const end = s.t + (s.unlockNeg ? 3.6 : s.sev >= 3 ? 3 : 2.2) + SCORING.mmNewsLagSec;
+    if (end > until) {
+      until = end;
+      head = s.head;
+    }
+  }
+  return t < until ? { until, left: until - t, head } : null;
 }
 
 /* ── settlement and scores ────────────────────────────────────────────── */

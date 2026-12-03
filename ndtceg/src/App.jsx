@@ -11,7 +11,9 @@ import Ladder from "./components/Ladder.jsx";
 import SpotChart from "./components/SpotChart.jsx";
 import { Hud, Headlines, ShockOverlay, RolePanel, Portfolio, Boards, Toasts } from "./components/Live.jsx";
 import { Gate, SeatPicker, Lobby, Spin, Results, Final, Rules } from "./components/Screens.jsx";
-import { BOOKS, BOOK_ORDER, ROLES } from "../shared/rules.js";
+import { BOOKS, BOOK_ORDER, ROLES, SCORING } from "../shared/rules.js";
+
+const MM_NEWS_LAG = SCORING.mmNewsLagSec;
 
 const SIZES = [1, 5, 10, 25, 50];
 
@@ -39,6 +41,7 @@ export default function App() {
 
   useEffect(() => setEnabled(sound), [sound]);
 
+  const closeShock = useCallback(() => setShock(null), []);
   const toast = useCallback((text, kind = "") => {
     const key = `${Date.now()}-${Math.random()}`;
     setToasts((t) => [...t.slice(-4), { key, text, kind }]);
@@ -289,6 +292,7 @@ export default function App() {
 
   /* ── the live floor ── */
   const refOf = (k) => (k === "fut" ? round.spotC : round.theo?.[k] ?? null);
+  const deskLocked = acct.role === "mm" && acct.mm?.lock && acct.mm.lock.until > now;
   const role = ROLES[acct.role];
   return (
     <div className={clsx("app live", round.neg && "negmode")} style={{ "--rc": role.color, "--ra": role.accent }}>
@@ -325,7 +329,7 @@ export default function App() {
               ))}
             </div>
             <span className="hint">1 lot = 100 bbl · click LEFT to buy · RIGHT to sell</span>
-            <button className="chip red" disabled={!acct.orders.length} onClick={cancelAll}>
+            <button className="chip red" disabled={!acct.orders.length || deskLocked} onClick={cancelAll}>
               CANCEL ALL ({acct.orders.length})
             </button>
           </div>
@@ -369,7 +373,7 @@ export default function App() {
                     size={size}
                     onOrder={order}
                     onCancel={cancelLevel}
-                    disabled={false}
+                    disabled={deskLocked}
                     flash={flash[k] && now - flash[k] < 900}
                     neg={round.neg}
                     height={440}
@@ -393,7 +397,7 @@ export default function App() {
           <Boards boards={st.boards} mySeat={st.seat.id} myRole={acct.role} />
         </section>
       </main>
-      <ShockOverlay shock={shock} onDone={() => setShock(null)} />
+      <ShockOverlay shock={shock} onDone={closeShock} lockSec={acct.role === "mm" ? MM_NEWS_LAG : 0} />
       {common}
     </div>
   );
