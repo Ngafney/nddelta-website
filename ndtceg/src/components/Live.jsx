@@ -184,14 +184,35 @@ export function RolePanel({ acct, round, market, onQuick, size }) {
 
 function ProducerWidget({ acct, market, onQuick, size }) {
   const p = acct.producer;
-  const phys = p?.physBbl ?? 0;
-  const hedged = phys ? Math.max(0, Math.min(1, 1 - Math.abs(acct.deltaBbl) / phys)) : 0;
-  const over = acct.deltaBbl < 0;
-  const st = p?.storagePct ?? 0;
-  const trend = p?.storageHist?.length > 1 ? st - p.storageHist[0] : 0;
-  const twH = useTween(hedged * 100, 500);
+  if (!p) return null;
+  const st = p.storagePct ?? 0;
+  const trend = p.storageHist?.length > 1 ? st - p.storageHist[0] : 0;
+  const pct = Math.max(0, Math.min(150, p.hedgedPct ?? 0));
+  const twH = useTween(pct, 500);
+  const inBand = Math.abs(100 - pct) <= p.bandPct;
+  const edge = p.avgPriceC != null ? p.avgPriceC - p.benchmarkC : null;
+  const lastTruck = p.arrivals?.[0];
   return (
     <div className="pw">
+      <div className="field">
+        <div className="field-tank">
+          <i>PRODUCED</i>
+          <b>{(p.producedBbl ?? 0).toLocaleString()}</b>
+          <small>bbl · {p.trucks} trucks</small>
+        </div>
+        <div className="field-tank exp">
+          <i>STILL COMING</i>
+          <b>~{(p.expRemBbl ?? 0).toLocaleString()}</b>
+          <small>bbl expected</small>
+        </div>
+        <div className="trucks">
+          {(p.arrivals ?? []).slice(0, 4).map((a, i) => (
+            <span key={`${a.t}-${a.bbl}`} className={clsx("truck", i === 0 && lastTruck && "fresh")}>
+              🚛 +{a.bbl}
+            </span>
+          ))}
+        </div>
+      </div>
       <div className="tank-wrap">
         <div className={clsx("tank", st > 90 && "danger", st > 75 && st <= 90 && "warn")}>
           <div className="tank-fill" style={{ height: `${st}%` }}>
@@ -201,33 +222,40 @@ function ProducerWidget({ acct, market, onQuick, size }) {
         </div>
         <div className="tank-label">
           <b>CUSHION HUB STORAGE</b>
-          <small className={trend > 0.5 ? "down" : trend < -0.5 ? "up" : ""}>{trend > 0.5 ? "▲ filling — bearish" : trend < -0.5 ? "▼ draining — bullish" : "steady"}</small>
+          <small className={trend > 0.5 ? "down" : trend < -0.5 ? "up" : ""}>{trend > 0.5 ? "▲ filling — prices about to fall: sell" : trend < -0.5 ? "▼ draining — prices about to rise: wait" : "steady"}</small>
           <small>Your field desk sees tanks ~20s before the screen.</small>
         </div>
       </div>
       <div className="meter">
         <div className="meter-top">
-          <span>HEDGE</span>
-          <b>{twH.toFixed(0)}%</b>
+          <span>HEDGED vs EXPECTED PRODUCTION</span>
+          <b className={inBand ? "up" : ""}>{twH.toFixed(0)}%</b>
         </div>
-        <div className="meter-bar">
-          <i style={{ width: `${twH}%` }} className={hedged > 0.85 ? "good" : hedged > 0.5 ? "mid" : "bad"} />
-        </div>
-        <div className="kv">
-          <span>Net delta</span>
-          <b className={over ? "down" : ""}>{acct.deltaBbl.toLocaleString()} bbl</b>
+        <div className="meter-bar band">
+          <i style={{ width: `${(Math.min(150, twH) / 150) * 100}%` }} className={inBand ? "good" : pct > 100 ? "bad" : "mid"} />
+          <em style={{ left: `${((100 - p.bandPct) / 150) * 100}%`, width: `${((2 * p.bandPct) / 150) * 100}%` }} />
         </div>
         <div className="kv">
-          <span>Unhedged (round avg so far)</span>
-          <b>{acct.avgDelta.toLocaleString()} bbl</b>
+          <span>Sold forward</span>
+          <b>{(p.soldBbl ?? 0).toLocaleString()} bbl</b>
         </div>
         <div className="kv">
-          <span>Risk charge (accruing)</span>
-          <b className="down">−{money(acct.riskC)}</b>
+          <span>Your avg price · benchmark</span>
+          <b>
+            {p.avgPriceC != null ? bare(p.avgPriceC) : "—"} · {bare(p.benchmarkC)}
+          </b>
         </div>
-        <div className="kv" title="P&L your unhedged barrels made or lost just from the market moving. It doesn't count — only how well you hedged does.">
-          <span>Luck stripped out</span>
-          <b className={acct.luckC > 0 ? "up" : acct.luckC < 0 ? "down" : ""}>{money(acct.luckC, { sign: true })}</b>
+        <div className="kv">
+          <span>Edge per barrel</span>
+          <b className={edge > 0 ? "up" : edge < 0 ? "down" : ""}>{edge == null ? "—" : px(edge, { sign: true })}</b>
+        </div>
+        <div className="kv">
+          <span>Execution score</span>
+          <b className={p.execC >= 0 ? "up" : "down"}>{money(p.execC, { sign: true })}</b>
+        </div>
+        <div className="kv">
+          <span>Bell penalty (if it rang now)</span>
+          <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "in band ✓"}</b>
         </div>
       </div>
       <div className="quick">
@@ -238,6 +266,9 @@ function ProducerWidget({ acct, market, onQuick, size }) {
           BUY {size} PUT @ {bare(market?.put?.bestAsk)}
         </button>
       </div>
+      <small className="hint">
+        Score = (avg hedge price − round's average spot) × barrels sold, minus {money(p.penaltyC)}/bbl outside {100 - p.bandPct}–{100 + p.bandPct}% at the bell.
+      </small>
     </div>
   );
 }
@@ -349,9 +380,9 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
       </div>
       <div className="score-break">
         {acct.role === "producer" ? (
-          <div title="P&L with the luck of unhedged barrels removed">
-            <i>EXECUTION</i>
-            <b className={acct.pnlC - acct.luckC >= 0 ? "up" : "down"}>{money(acct.pnlC - acct.luckC, { sign: true })}</b>
+          <div title="(your average hedge price − the round's average spot) × barrels sold forward">
+            <i>VS AVERAGE</i>
+            <b className={(acct.producer?.execC ?? 0) >= 0 ? "up" : "down"}>{money(acct.producer?.execC ?? 0, { sign: true })}</b>
           </div>
         ) : (
           <div>
@@ -365,9 +396,9 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
             <b className="up">+{money(acct.bonusC)}</b>
           </div>
         ) : (
-          <div title={`P&L ${money(acct.pnlC, { sign: true })} minus luck ${money(acct.luckC, { sign: true })}, minus risk ${money(acct.riskC)}`}>
-            <i>RISK</i>
-            <b className="down">−{money(acct.riskC)}</b>
+          <div title="penalty per barrel outside the hedge band if the bell rang now">
+            <i>BELL PENALTY</i>
+            <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "✓"}</b>
           </div>
         )}
         <div className="total">
@@ -385,7 +416,7 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
         {acct.pos.phys ? (
           <div className="posrow long phys">
             <span>
-              <Barrel size={12} /> PHYSICAL
+              <Barrel size={12} /> PHYSICAL{acct.role === "producer" ? " (in tank)" : ""}
             </span>
             <b>{(acct.pos.phys * 100).toLocaleString()} bbl</b>
           </div>
@@ -400,9 +431,9 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
           <span>Value</span>
           <b>{money(acct.valueC)}</b>
         </div>
-        <div className="kv">
-          <span>Net delta</span>
-          <b>{acct.deltaBbl?.toLocaleString() ?? 0} bbl</b>
+        <div className="kv" title={acct.role === "producer" ? "net barrels of exposure, counting production still expected by the bell" : undefined}>
+          <span>{acct.role === "producer" ? "Net exposure (incl. expected)" : "Net delta"}</span>
+          <b>{(acct.role === "producer" ? acct.producer?.netBbl : acct.deltaBbl)?.toLocaleString() ?? 0} bbl</b>
         </div>
         {acct.freeC != null && (
           <div className="kv" title={`worst case at settlement ${bare(acct.worstS)}`}>

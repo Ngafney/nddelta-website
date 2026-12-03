@@ -39,8 +39,8 @@
  * the lesson of April 2020, and it is on purpose.
  */
 
-import { BOOK_ORDER, POS_KEYS, BOOKS, PRICE, ROLES, SCORING, LIMITS, STARTING_VALUE_C, BBL_PER_CONTRACT } from "./rules.js";
-import { bachelier, remainingSd, negAt } from "./market.js";
+import { BOOK_ORDER, POS_KEYS, BOOKS, PRICE, ROLES, SCORING, LIMITS, STARTING_VALUE_C, BBL_PER_CONTRACT, PRODUCTION } from "./rules.js";
+import { bachelier, remainingSd, negAt, producedBbl, expectedRemainingBbl, twapC } from "./market.js";
 
 export class EngineError extends Error {
   constructor(message, code = "rejected") {
@@ -96,7 +96,7 @@ export function marks(round, t, impliedSdC) {
   const S = spotAt(round, t);
   const sd = remainingSd(impliedSdC, t, round.world.T);
   const b = bachelier(S, round.K, sd);
-  return { fut: S, phys: S, call: b.call, put: b.put, dCall: b.dCall, dPut: b.dPut, sd };
+  return { fut: S, phys: S, call: b.call, put: b.put, dCall: b.dCall, dPut: b.dPut, sd, t };
 }
 
 /* ── accounts ─────────────────────────────────────────────────────────── */
@@ -105,7 +105,7 @@ export function marks(round, t, impliedSdC) {
  * A seat's kit for a role, worth STARTING_VALUE at spot `spotC`: barrels
  * first, the rest in cash.
  */
-export function newAccount(seatId, role, spotC, tSec, { bot = false } = {}) {
+export function newAccount(seatId, role, spotC, tSec, { bot = false, world = null } = {}) {
   const r = ROLES[role];
   const pos = zeroPos();
   let cash;
@@ -113,6 +113,12 @@ export function newAccount(seatId, role, spotC, tSec, { bot = false } = {}) {
   if (bot) {
     cash = 100_000_000_000;
     credit = 1e15;
+  } else if (role === "producer") {
+    // The field's production so far is in the tank; the rest arrives by truck.
+    // Cash is set against EXPECTED production, so the kit is worth $1M at spot.
+    pos.phys = world ? Math.round(producedBbl(world, tSec) / MULT) : Math.round(PRODUCTION.startBbl / MULT);
+    cash = STARTING_VALUE_C - PRODUCTION.expectedBbl * spotC;
+    credit = r.creditC;
   } else {
     pos.phys = Math.round(r.physBbl / MULT);
     cash = STARTING_VALUE_C - pos.phys * spotC * MULT;
@@ -134,6 +140,8 @@ export function newAccount(seatId, role, spotC, tSec, { bot = false } = {}) {
     riskInt: 0,
     riskT: 0,
     luckC: 0,
+    // producer hedge book: Σ soldEq·spot, Σ soldEq (bbl), Σ (theo − px)·q·100
+    hedge: { a1: 0, a2: 0, a3: 0 },
     joinedT: tSec,
     fills: [],
     volume: 0,
@@ -181,9 +189,19 @@ export function myOrders(round, sid) {
   return out;
 }
 
+/**
+ * The position the margin rule sees. A producer's barrels still to come are
+ * counted at their expected size, so pre-hedging next hour's production is a
+ * hedge, not a naked short.
+ */
+export function marginPos(round, t, acct) {
+  if (acct.role !== "producer") return acct.pos;
+  return { ...acct.pos, phys: acct.pos.phys + expectedRemainingBbl(round.world, t) / MULT };
+}
+
 /** Headroom: how far the worst case sits above the seat's limit. */
 export function powers(round, t, acct) {
-  const w = worstPoint(round, t, acct.cash, acct.pos, myOrders(round, acct.seatId));
+  const w = worstPoint(round, t, acct.cash, marginPos(round, t, acct), myOrders(round, acct.seatId));
   return { worstC: w.min, worstS: w.at, freeC: w.min + acct.creditC };
 }
 
@@ -232,7 +250,7 @@ function afterPlan(round, t, acct, mkt, side, px, plan, restQty) {
   const dir = side === "B" ? 1 : -1;
   const killed = new Set(plan.steps.filter((s) => s.kill != null).map((s) => s.kill));
   let cash = acct.cash;
-  const pos = { ...acct.pos };
+  const pos = { ...marginPos(round, t, acct) };
   for (const st of plan.steps) {
     if (st.kill != null) continue;
     cash -= dir * st.px * st.qty * MULT;
@@ -264,6 +282,21 @@ function execute(state, round, book, takerSid, takerSide, maker, qty, px, now, b
   seller.pos[book.key] -= qty;
   buyer.volume += qty;
   seller.volume += qty;
+
+  for (const [a, q] of [
+    [buyer, qty],
+    [seller, -qty],
+  ]) {
+    if (a.role !== "producer") continue;
+    const mk = marks(round, elapsed(round, now), round.impliedSdC ?? 1200);
+    const delta = book.key === "fut" ? 1 : book.key === "call" ? mk.dCall : mk.dPut;
+    const theo = book.key === "fut" ? mk.fut : mk[book.key];
+    const soldEq = -q * delta * MULT; // barrels of exposure this trade sold forward
+    a.hedge ??= { a1: 0, a2: 0, a3: 0 };
+    a.hedge.a1 += soldEq * mk.fut;
+    a.hedge.a2 += soldEq;
+    a.hedge.a3 += (theo - px) * q * MULT;
+  }
 
   const taker = accts[takerSid];
   if (taker.role === "analyst") {
@@ -317,7 +350,7 @@ export function placeOrder(state, sid, mkt, side, px, qty, now, { ioc = false, b
   let restQty = ioc ? 0 : plan.left;
   let dropped = ioc ? plan.left : 0;
   if (!acct.bot) {
-    const before = worstPoint(round, t, acct.cash, acct.pos, myOrders(round, sid)).min;
+    const before = worstPoint(round, t, acct.cash, marginPos(round, t, acct), myOrders(round, sid)).min;
     const ok = (w) => w >= -acct.creditC || w >= before;
     const whole = afterPlan(round, t, acct, mkt, side, px, plan, restQty);
     if (!ok(whole)) {
@@ -506,11 +539,8 @@ export function accrue(state, now, impliedSdC) {
         acct.rebateSec[r.both ? "both" : "one"] += dt;
       }
     } else if (acct.role === "producer") {
-      const d = deltaBbl(acct, mk);
-      acct.riskInt += Math.abs(d) * dt;
-      acct.riskT += dt;
-      // P&L that came purely from the barrels left unhedged over this interval.
-      acct.luckC = (acct.luckC ?? 0) + Math.round(d * dS);
+      // The trucks that rolled in since the last write.
+      if (round.world.prod) acct.pos.phys = Math.round(producedBbl(round.world, elapsed(round, until)) / MULT);
     }
   }
   round.lastAccrueAt = until;
@@ -545,6 +575,8 @@ export function settle(state, S, now) {
   const round = state.round;
   for (const k of BOOK_ORDER) round.books[k].orders = [];
   for (const acct of Object.values(round.accounts)) {
+    // Net exposure at the bell, options at intrinsic delta (ITM put −1, ITM call +1).
+    acct.bellDelta = (acct.pos.phys + acct.pos.fut + acct.pos.call * (S > round.K ? 1 : 0) - acct.pos.put * (S < round.K ? 1 : 0)) * MULT;
     acct.settledPos = { ...acct.pos };
     for (const k of POS_KEYS) acct.cash += acct.pos[k] * payoff(k, S, round.K) * MULT;
     acct.pos = zeroPos();
@@ -572,18 +604,38 @@ export function scoreOf(round, acct, mk) {
   let luck = 0;
   if (acct.role === "mm") bonus = acct.rebateC;
   if (acct.role === "analyst") bonus = acct.takeBonusC;
+  let hedge = null;
   if (acct.role === "producer") {
-    // The charge builds up second by second: |delta| integrated over the round
-    // so far, divided by the whole time this seat is in the round. At the bell
-    // that is exactly the average unhedged barrels × the rate.
-    const span = Math.max(1, (round.world.T ?? 1) - (acct.joinedT ?? 0));
-    avgDelta = acct.riskInt / span;
-    risk = Math.round(avgDelta * SCORING.producerRiskC);
-    // Strip out the luck: the P&L earned or lost on unhedged barrels just by
-    // the market moving. What is left is execution — the prices you hedged at
-    // against where spot was — so a producer who gambled and got a rally does
-    // not beat one who hedged.
-    luck = acct.luckC ?? 0;
+    // Benchmark: the time-weighted average spot over the time this seat has
+    // been in the round. Every barrel sold forward (futures 1:1, options by
+    // their delta when traded) scores (spot at the trade − benchmark), plus
+    // how well it was executed against spot / theo.
+    const t = round.settleS != null ? round.world.T : Math.min(round.world.T, mk.t ?? round.world.T);
+    const B = twapC(round.world, acct.joinedT ?? 0, t);
+    const h = acct.hedge ?? { a1: 0, a2: 0, a3: 0 };
+    const exec = Math.round(h.a1 - B * h.a2 + h.a3);
+    // The mandate: at the bell, net exposure within ±10% of production. Live,
+    // it is projected against production expected by the bell.
+    const produced = ((round.settleS != null ? acct.settledPos?.phys : acct.pos.phys) ?? 0) * MULT;
+    const expRem = round.settleS != null ? 0 : expectedRemainingBbl(round.world, t);
+    const target = produced + expRem;
+    const net = (round.settleS != null ? acct.bellDelta ?? 0 : deltaBbl(acct, mk)) + expRem;
+    const outside = Math.max(0, Math.abs(net) - SCORING.producerBand * target);
+    risk = Math.round(outside * SCORING.producerPenaltyC);
+    avgDelta = net;
+    hedge = {
+      benchmarkC: Math.round(B),
+      soldBbl: Math.round(h.a2),
+      avgPriceC: h.a2 ? Math.round((h.a1 + h.a3) / h.a2) : null,
+      execC: exec,
+      producedBbl: produced,
+      expRemBbl: expRem,
+      targetBbl: target,
+      netBbl: Math.round(net),
+      hedgedPct: target ? Math.round((1 - net / target) * 100) : 0,
+      outsideBbl: Math.round(outside),
+    };
+    return { valueC: value, pnlC: pnl, bonusC: 0, riskC: risk, luckC: 0, avgDelta: Math.round(avgDelta), hedge, scoreC: exec - risk };
   }
   return { valueC: value, pnlC: pnl, bonusC: bonus, riskC: risk, luckC: luck, avgDelta: Math.round(avgDelta), scoreC: pnl - luck + bonus - risk };
 }

@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-03.5";
+export const GAME_VERSION = "2026-12-03.6";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -63,12 +63,12 @@ export const ROLES = {
     tagline: "You pump it. You can't stop pumping it.",
     color: "#ffb020",
     accent: "#ff6a00",
-    physBbl: 10_000,
+    physBbl: 10_000, // expected production over the round
     creditC: 0,
-    goal: "Lock in a price for your 10,000 barrels. Your oil settles at spot no matter what — hedge it.",
-    edge: "Field desk: you see storage at the delivery hub filling up before the market does.",
-    score: "Hedging skill: P&L with the luck of unhedged barrels stripped out (execution quality), minus a risk charge for every barrel you leave unhedged.",
-    tips: ["Sell CRUDE or buy PUTs to hedge", "Delta = barrels + futures + option deltas", "Storage near 100% means trouble"],
+    goal: "Your wells pump ~10,000 barrels over the round — trucks roll in at random. Sell your production forward and beat the round's average price. Be 90–110% hedged at the bell.",
+    edge: "Field desk: you see storage at the delivery hub filling up ~20s before the market does. Filling = sell now. Draining = wait.",
+    score: "(your average hedge price − the round's average spot) × barrels hedged, minus $8 for every barrel outside the 90–110% hedge band at the bell.",
+    tips: ["Sell CRUDE (or buy PUTs) — timing is the game", "You can pre-hedge oil that hasn't arrived yet", "Production is random: don't over-hedge a slow field", "Be 90–110% hedged at the bell or pay $8/bbl"],
   },
   mm: {
     key: "mm",
@@ -102,8 +102,9 @@ export const ROLES = {
 export const ROLE_ORDER = ["producer", "mm", "analyst"];
 
 export const SCORING = {
-  /** Producer: cents charged per barrel of average |delta| across the round. */
-  producerRiskC: 600, // $6 / bbl
+  /** Producer: hedge band at the bell (±10% of production) and the penalty per barrel outside it. */
+  producerBand: 0.1,
+  producerPenaltyC: 800, // $8 / bbl
   /** MM rebates, cents per second per book. */
   mmOneSideC: 2_000, // $20 / s
   mmBothSideC: 6_000, // $60 / s
@@ -119,6 +120,22 @@ export const SCORING = {
   analystTakeCapC: 4_000_000, // $40k / round
   /** Points per round go 0 … 100 by percentile within role. */
   maxPoints: 100,
+};
+
+/**
+ * Production: a compound Poisson process. P0 barrels are in the tank at the
+ * open; trucks then arrive as a Poisson process of rate λ, each carrying 100,
+ * 200 or 300 bbl. λ is set so expected production over the round is
+ * expectedBbl. Every producer in a round shares one field (one seeded path).
+ */
+export const PRODUCTION = {
+  startBbl: 2_000,
+  expectedBbl: 10_000,
+  trucks: [
+    [100, 0.5],
+    [200, 0.3],
+    [300, 0.2],
+  ],
 };
 
 /* ── limits ───────────────────────────────────────────────────────────── */
@@ -200,7 +217,7 @@ export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise
 **Negative oil.** In April 2020 WTI settled at **−$37.63**. Prices start floored at $0. If the exchange enables negative prices, the ladders extend below zero — and a barrel you own can cost you money.
 
 **Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
-• **Oilfield Operator** — owns 10,000 barrels. Hedge them. Scored on execution (P&L with the luck of unhedged barrels removed) minus a charge for unhedged barrels.
+• **Oilfield Operator** — your wells pump ~10,000 barrels over the round (trucks arrive at random). Sell it forward and beat the round's average price; be 90–110% hedged at the bell.
 • **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, pro-rata to your share of the size there, more for both sides tight. When a headline lands your desk is locked for a few seconds: everyone else sees the news first.
 • **Hedge Fund Analyst** — all cash and a private short-horizon model that is right about two times in three when news is coming. Paid a bonus for every lot taken.
 

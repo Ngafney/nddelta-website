@@ -46,14 +46,21 @@ Every role starts each round worth **$1,000,000** at opening spot.
 
 | role | kit | edge | round score |
 | --- | --- | --- | --- |
-| **Oilfield Operator** | 10,000 bbl physical + cash | storage gauge that reads ~20 s ahead | P&L **minus the luck of unhedged barrels** (Σ delta·ΔS), minus $6/bbl × avg unhedged barrels |
+| **Oilfield Operator** | 2,000 bbl in the tank, ~10,000 more arriving by truck + cash | storage gauge that reads ~20 s ahead | (avg hedge price − round's TWAP of spot) × barrels sold forward, minus $8/bbl outside a 90–110% hedge band at the bell |
 | **Market Maker** | 2,000 bbl + cash + $500k credit | can show size on credit | P&L + rebates: $20/s per book at best bid *or* offer (≥5 lots), $60/s for both inside $2 (crude) / $1 (options) |
 | **Hedge Fund Analyst** | all cash | model call of where spot is in 90 s (reads fair value: 65% right on direction when news is coming, small "no signal" call otherwise, capped at 40% of spot, never negative before the unlock) + whispers ~15 s before headlines | P&L + $20 per lot taken (cap $40k); limit orders are allowed, they just don't earn the bonus |
 
-Why strip out the producer's luck: everyone in the same role faces the same
-path, so on raw P&L an unhedged producer beats every hedger whenever oil
-rallies. Removing the P&L that came purely from residual delta leaves what a
-hedger controls: execution and how hedged they stayed.
+**Operators: production and the benchmark.** Production is a compound
+Poisson process: P(t) = P₀ + Σᵢ₌₁^N(t) Xᵢ with P₀ = 2,000 bbl, N(t) ~ Poisson(λt),
+truck sizes Xᵢ ∈ {100, 200, 300} bbl w.p. {.5, .3, .2} (E[X] = 170), and
+λ = (10,000 − P₀) / (E[X]·T), so expected production is exactly 10,000 bbl
+(sd ≈ 1,300). Every operator in a round shares one field. Each barrel sold
+forward (futures 1:1; options by their delta at the trade, plus price vs theo)
+scores (spot at the trade − the round's time-weighted average spot), so
+*when* you sell is the game — the storage gauge tells you. At the bell, net
+exposure must be within ±10% of actual production or it costs $8/bbl, so
+over-hedging a slow field hurts too. Margin counts expected production, so
+pre-hedging oil that hasn't arrived is allowed.
 
 The analyst bonus is kept under half a 50¢ option tick ($25/lot), so churning
 a round trip across the tightest spread costs more than it earns.

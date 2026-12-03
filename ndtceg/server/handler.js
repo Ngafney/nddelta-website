@@ -60,7 +60,7 @@ import {
   zeroPos,
   newsLock,
 } from "../shared/engine.js";
-import { buildWorld, computePath, analystForecasts, analystWhispers, storageAt, SCENARIOS, SCENARIO_ORDER, remainingSd } from "../shared/market.js";
+import { buildWorld, computePath, analystForecasts, analystWhispers, storageAt, SCENARIOS, SCENARIO_ORDER, remainingSd, producedBbl } from "../shared/market.js";
 import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER, LIMITS, DEFAULTS, BOUNDS, PHASES, BOTS, SCORING, RULES_TEXT, PRICE, STARTING_VALUE_C, GAME_VERSION } from "../shared/rules.js";
 import { rngFrom } from "../shared/rng.js";
 
@@ -294,6 +294,7 @@ function dealRound(state, now, scenario) {
     liveAt,
     endsAt: liveAt + world.T * 1000,
     lastAccrueAt: liveAt,
+    impliedSdC: ss.impliedSdC,
     negForced: false,
     books: newBooks(),
     accounts: {},
@@ -302,7 +303,7 @@ function dealRound(state, now, scenario) {
     results: null,
   };
   for (const s of seats) {
-    round.accounts[s.id] = newAccount(s.id, roles[s.id], world.s0, 0);
+    round.accounts[s.id] = newAccount(s.id, roles[s.id], world.s0, 0, { world });
     s.roles[no] = roles[s.id];
   }
   for (const b of [...BOTS.makers, ...BOTS.takers]) round.accounts[b.id] = newAccount(b.id, "mm", world.s0, 0, { bot: true });
@@ -334,7 +335,7 @@ function dealLate(state, seat, now) {
   const role = ROLE_ORDER.filter((r) => mix[r] > 0).sort((a, b) => counts[a] - (mix[a] / total) * n - (counts[b] - (mix[b] / total) * n) || (hist[a] ?? 0) - (hist[b] ?? 0))[0];
   const t = elapsed(round, now);
   accrue(state, now, state.session.impliedSdC);
-  round.accounts[seat.id] = newAccount(seat.id, role, spotAt(round, t), t);
+  round.accounts[seat.id] = newAccount(seat.id, role, spotAt(round, t), t, { world: round.world });
   seat.roles[round.no] = role;
   seat.lateDealt = round.no;
   return role;
@@ -680,7 +681,19 @@ function acctView(state, acct, now) {
     const tt = Math.floor(t);
     const stor = [];
     for (let s = Math.max(0, tt - 60); s <= tt; s += 5) stor.push(storageAt(round.world, s));
-    out.producer = { storagePct: storageAt(round.world, tt), storageHist: stor, physBbl: (pos.phys ?? 0) * 100, riskPerBblC: SCORING.producerRiskC };
+    const w = round.world;
+    const arrivals = (w.prod?.arrivals ?? []).filter((a) => a.t <= tt && a.t > (acct.joinedT ?? 0) - 1).slice(-6).reverse();
+    out.producer = {
+      storagePct: storageAt(w, tt),
+      storageHist: stor,
+      ...sc.hedge,
+      arrivals,
+      trucks: (w.prod?.arrivals ?? []).filter((a) => a.t <= tt).length,
+      lambda: w.prod?.lambda ?? 0,
+      meanBbl: w.prod?.meanBbl ?? 0,
+      bandPct: SCORING.producerBand * 100,
+      penaltyC: SCORING.producerPenaltyC,
+    };
   }
   return out;
 }

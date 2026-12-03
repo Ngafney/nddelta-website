@@ -1,5 +1,5 @@
 /** The world: paths, scenarios, the theo, and the analyst's 65%. */
-import { buildWorld, bachelier, analystForecasts, analystWhispers, SCENARIO_ORDER, storageAt, negAt, FORECAST_HORIZON } from "../shared/market.js";
+import { producedBbl, buildWorld, bachelier, analystForecasts, analystWhispers, SCENARIO_ORDER, storageAt, negAt, FORECAST_HORIZON } from "../shared/market.js";
 
 let fails = 0;
 const ok = (c, m) => (c ? 0 : (fails++, console.error("  ✗", m)));
@@ -72,6 +72,24 @@ console.log(`  analyst news calls right ${((100 * right) / n).toFixed(1)}% of ${
 }
 ok(right / n > 0.6 && right / n < 0.7, "forecasts ≈ 65%");
 ok(wRight / wn > 0.58 && wRight / wn < 0.72, "whispers ≈ 65%");
+
+// Production: compound Poisson, mean 10,000 bbl.
+{
+  const tot = [];
+  let gaps = [];
+  for (let i = 0; i < 2000; i++) {
+    const w = buildWorld(`pp-${i}`, { scenario: "choppy", T: 420 });
+    tot.push(producedBbl(w, 420));
+    const a = w.prod.arrivals;
+    for (let j = 1; j < a.length; j++) gaps.push(a[j].t - a[j - 1].t);
+  }
+  const m = tot.reduce((a, b) => a + b, 0) / tot.length;
+  const sd = Math.sqrt(tot.reduce((a, b) => a + (b - m) ** 2, 0) / tot.length);
+  const g = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+  console.log(`  production mean ${m.toFixed(0)} bbl, sd ${sd.toFixed(0)}; mean gap between trucks ${g.toFixed(1)}s`);
+  ok(Math.abs(m - 10000) < 120, "expected production ≈ 10,000 bbl");
+  ok(sd > 1100 && sd < 1700, "production sd ≈ 1,400 bbl");
+}
 
 console.log(fails ? `\n${fails} FAILURE(S)` : "\nmarket: all good");
 process.exit(fails ? 1 : 0);

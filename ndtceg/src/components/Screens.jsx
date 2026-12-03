@@ -166,7 +166,7 @@ export function RoleCard({ role, big = false, acct = null, round = null }) {
           </span>
           {acct.pos.phys ? (
             <span>
-              🛢️ <b>{(acct.pos.phys * 100).toLocaleString()} bbl</b> @ {bare(round?.s0)}
+              🛢️ <b>{(acct.pos.phys * 100).toLocaleString()} bbl</b> {acct.role === "producer" ? "in the tank, ~10,000 coming by truck" : `@ ${bare(round?.s0)}`}
             </span>
           ) : null}
           <span>
@@ -329,12 +329,14 @@ export function Results({ round, acct, seat, boards, session }) {
                 #{row.rank} of {row.of} in role · score {money(row.scoreC, { sign: true })}
               </span>
               <div className="score-line">
-                <span>
-                  P&amp;L <b className={acct.pnlC >= 0 ? "up" : "down"}>{money(acct.pnlC, { sign: true })}</b>
-                </span>
+                {acct.role !== "producer" && (
+                  <span>
+                    P&amp;L <b className={acct.pnlC >= 0 ? "up" : "down"}>{money(acct.pnlC, { sign: true })}</b>
+                  </span>
+                )}
                 {acct.role === "producer" ? (
                   <span>
-                    luck <b>{money(-acct.luckC, { sign: true })}</b> · risk <b className="down">−{money(acct.riskC)}</b>
+                    vs average <b className={(acct.producer?.execC ?? 0) >= 0 ? "up" : "down"}>{money(acct.producer?.execC ?? 0, { sign: true })}</b> · bell <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "in band ✓"}</b>
                   </span>
                 ) : (
                   <span>
