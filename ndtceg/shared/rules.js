@@ -87,9 +87,9 @@ export const ROLES = {
     physBbl: 0,
     creditC: 0,
     goal: "Use the in-house model to pick off mispriced quotes. The PM pays you for conviction: every lot you TAKE earns a bonus.",
-    edge: "A private model forecast of settlement and whispers before headlines. It is right about direction roughly two times in three.",
+    edge: "A private model that calls where spot is heading over the next 90 seconds, plus whispers before headlines. When news is coming it is right about direction roughly two times in three.",
     score: "P&L plus a conviction bonus per contract you take (lift offers / hit bids), capped per round.",
-    tips: ["Take, don't make — the bonus is on aggressive fills", "The model is 65% right. Size accordingly", "A whisper comes ~15s before the headline"],
+    tips: ["Take, don't make — the bonus is on aggressive fills", "Limit orders are fine — they just don't earn the bonus", "The model is 65% right when news is coming. Size accordingly", "A whisper comes ~15s before the headline"],
   },
 };
 export const ROLE_ORDER = ["producer", "mm", "analyst"];
@@ -193,7 +193,7 @@ export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise
 **Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
 • **Oilfield Operator** — owns 10,000 barrels. Hedge them. Scored on execution (P&L with the luck of unhedged barrels removed) minus a charge for unhedged barrels.
 • **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, more for both sides tight.
-• **Hedge Fund Analyst** — all cash and a private model that is right about two times in three. Paid a bonus for every lot taken.
+• **Hedge Fund Analyst** — all cash and a private short-horizon model that is right about two times in three when news is coming. Paid a bonus for every lot taken.
 
 **Trading.** Click the **left (bid) side** of a ladder to buy there, the **right (offer) side** to sell. Cross the spread and you trade at once. Click your own size to cancel it. House bots quote wide and trade a little at random — the students are the market.
 

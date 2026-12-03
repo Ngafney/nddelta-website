@@ -261,13 +261,17 @@ function AnalystWidget({ acct, round }) {
   return (
     <div className="aw">
       {last ? (
-        <div className={clsx("model", last.targetC > spot ? "up" : "down")}>
-          <i>IN-HOUSE MODEL · SETTLEMENT CALL</i>
+        <div className={clsx("model", last.strong && (last.targetC > spot ? "up" : "down"))}>
+          <i>IN-HOUSE MODEL · NEXT {last.horizon ?? 90}s</i>
           <b>{px(last.targetC)}</b>
-          <em>
-            {last.targetC > spot ? "▲ above" : "▼ below"} spot by {px(Math.abs(last.targetC - spot))} · conf {last.conf}%
-          </em>
-          <small>Right about direction ~{Math.round(a.accuracy * 100)}% of the time. Not 100%.</small>
+          {last.strong ? (
+            <em>
+              {last.targetC > last.spotC ? "▲" : "▼"} {px(Math.abs(last.targetC - last.spotC))} from {px(last.spotC)} · conf {last.conf}%
+            </em>
+          ) : (
+            <em>no strong signal — the model sees noise</em>
+          )}
+          <small>When news is coming it's right about direction ~{Math.round(a.accuracy * 100)}% of the time. Not 100%.</small>
         </div>
       ) : (
         <div className="model">
@@ -282,8 +286,8 @@ function AnalystWidget({ acct, round }) {
       ))}
       <div className="fc-hist">
         {(a.forecasts ?? []).slice(0, -1).reverse().map((f) => (
-          <span key={f.at} className={f.targetC > f.spotC ? "up" : "down"}>
-            {mmss(f.at)} {f.targetC > f.spotC ? "▲" : "▼"} {bare(f.targetC, 0)}
+          <span key={f.at} className={f.strong ? (f.targetC > f.spotC ? "up" : "down") : ""}>
+            {mmss(f.at)} {f.strong ? (f.targetC > f.spotC ? "▲" : "▼") : "·"} {bare(f.targetC, 0)}
           </span>
         ))}
       </div>

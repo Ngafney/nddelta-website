@@ -959,6 +959,9 @@ export async function handle(method, route, body, query, nowArg) {
         accrue(state, now, state.session.impliedSdC);
         r.world.T = Math.max(1, t);
         r.world.path = r.world.path.slice(0, r.world.T + 1);
+        if (r.world.fair) r.world.fair = r.world.fair.slice(0, r.world.T + 1);
+        if (r.world.noise) r.world.noise = r.world.noise.slice(0, r.world.T + 1);
+        if (r.world.ou) r.world.ou = r.world.ou.slice(0, r.world.T + 1);
         r.endsAt = now;
         finishRound(state, now);
         return { ok: true };

@@ -1,5 +1,5 @@
 /** The world: paths, scenarios, the theo, and the analyst's 65%. */
-import { buildWorld, bachelier, analystForecasts, analystWhispers, SCENARIO_ORDER, storageAt } from "../shared/market.js";
+import { buildWorld, bachelier, analystForecasts, analystWhispers, SCENARIO_ORDER, storageAt, negAt, FORECAST_HORIZON } from "../shared/market.js";
 
 let fails = 0;
 const ok = (c, m) => (c ? 0 : (fails++, console.error("  ✗", m)));
@@ -35,18 +35,22 @@ for (const sc of SCENARIO_ORDER) {
   else ok(neg === 0, `${sc} never settles negative`);
 }
 
-// The analyst's model is right about direction ~65% of the time.
+// The analyst's model: ~65% right on direction when news is coming, never
+// negative before the unlock, never absurd.
 let right = 0;
 let n = 0;
 let wRight = 0;
 let wn = 0;
+let worst = 0;
 for (let i = 0; i < 400; i++) {
   const w = buildWorld(`acc-${i}`, { scenario: "random", T: 420 });
-  const S = w.path[420];
   for (const f of analystForecasts(w, `seat${i}`, 420, { accuracy: 0.65, every: 40 })) {
-    if (S === f.spotC) continue;
+    if (!negAt(w, f.at)) ok(f.targetC >= 0, `no negative call before the unlock (${f.targetC} at ${f.at})`);
+    worst = Math.max(worst, Math.abs(f.targetC - f.spotC) / Math.max(Math.abs(f.spotC), 2000));
+    if (!f.strong) continue;
+    const move = w.fair[Math.min(420, f.at + FORECAST_HORIZON)] - w.fair[f.at];
     n++;
-    if (Math.sign(f.targetC - f.spotC) === Math.sign(S - f.spotC)) right++;
+    if (Math.sign(f.targetC - f.spotC) === Math.sign(move)) right++;
   }
   for (const wh of analystWhispers(w, `seat${i}`, 420, { accuracy: 0.65, lead: 15 })) {
     const s = w.shocks.find((x) => x.id === wh.id);
@@ -56,7 +60,16 @@ for (let i = 0; i < 400; i++) {
   }
   ok(storageAt(w, 100) >= 18 && storageAt(w, 100) <= 100, "storage in range");
 }
-console.log(`  analyst forecasts right ${((100 * right) / n).toFixed(1)}% of ${n}; whispers right ${((100 * wRight) / wn).toFixed(1)}% of ${wn}`);
+ok(worst <= 0.41, `calls stay within 40% of spot (worst ${(worst * 100).toFixed(0)}%)`);
+console.log(`  analyst news calls right ${((100 * right) / n).toFixed(1)}% of ${n}; whispers right ${((100 * wRight) / wn).toFixed(1)}% of ${wn}`);
+// The OU wobble: spot hugs fair value.
+{
+  const w = buildWorld("ou-1", { scenario: "choppy", T: 420 });
+  const dev = w.path.map((p, i) => Math.abs(p - w.fair[i]));
+  const avg = dev.reduce((a, b) => a + b, 0) / dev.length;
+  console.log(`  spot strays from fair by $${(avg / 100).toFixed(2)} on average`);
+  ok(avg > 20 && avg < 150, "OU wobble is about ±60¢");
+}
 ok(right / n > 0.6 && right / n < 0.7, "forecasts ≈ 65%");
 ok(wRight / wn > 0.58 && wRight / wn < 0.72, "whispers ≈ 65%");
 
