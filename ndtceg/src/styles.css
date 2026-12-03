@@ -1064,7 +1064,7 @@ select:focus {
 }
 .light {
   display: grid;
-  grid-template-columns: 60px 1fr 1fr 60px;
+  grid-template-columns: 54px 1fr 1fr 64px;
   align-items: center;
   gap: 6px;
   font-size: 0.74rem;
@@ -1516,6 +1516,47 @@ select:focus {
   color: var(--ink2);
   margin: 0 0 14px;
 }
+.shock-lock {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid var(--cyan);
+  color: #c8f6ff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: blink 0.8s steps(2) infinite;
+}
+.shock-lock b {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  color: #fff;
+}
+.shock-lock small {
+  display: block;
+  font-weight: 500;
+  color: var(--ink2);
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.shock-tap {
+  margin-top: 14px;
+  color: var(--ink3);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.desklock {
+  padding: 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: rgba(255, 40, 80, 0.2);
+  border: 1px solid var(--neg);
+  animation: blink 0.6s steps(2) infinite;
+}
 .shock-arrow {
   font-family: var(--mono);
   font-weight: 800;
@@ -1523,13 +1564,136 @@ select:focus {
   letter-spacing: 0.3em;
   animation: arrowbounce 0.5s ease-in-out infinite alternate;
 }
-.shock.up .shock-arrow {
+.shock.up .shock-lock {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid var(--cyan);
+  color: #c8f6ff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: blink 0.8s steps(2) infinite;
+}
+.shock-lock b {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  color: #fff;
+}
+.shock-lock small {
+  display: block;
+  font-weight: 500;
+  color: var(--ink2);
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.shock-tap {
+  margin-top: 14px;
+  color: var(--ink3);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.desklock {
+  padding: 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: rgba(255, 40, 80, 0.2);
+  border: 1px solid var(--neg);
+  animation: blink 0.6s steps(2) infinite;
+}
+.shock-arrow {
   color: var(--up);
 }
-.shock.down .shock-arrow {
+.shock.down .shock-lock {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid var(--cyan);
+  color: #c8f6ff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: blink 0.8s steps(2) infinite;
+}
+.shock-lock b {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  color: #fff;
+}
+.shock-lock small {
+  display: block;
+  font-weight: 500;
+  color: var(--ink2);
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.shock-tap {
+  margin-top: 14px;
+  color: var(--ink3);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.desklock {
+  padding: 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: rgba(255, 40, 80, 0.2);
+  border: 1px solid var(--neg);
+  animation: blink 0.6s steps(2) infinite;
+}
+.shock-arrow {
   color: var(--down);
 }
-.shock.neg .shock-arrow {
+.shock.neg .shock-lock {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid var(--cyan);
+  color: #c8f6ff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: blink 0.8s steps(2) infinite;
+}
+.shock-lock b {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  color: #fff;
+}
+.shock-lock small {
+  display: block;
+  font-weight: 500;
+  color: var(--ink2);
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.shock-tap {
+  margin-top: 14px;
+  color: var(--ink3);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.desklock {
+  padding: 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: rgba(255, 40, 80, 0.2);
+  border: 1px solid var(--neg);
+  animation: blink 0.6s steps(2) infinite;
+}
+.shock-arrow {
   color: var(--neg);
   font-size: 1.3rem;
   letter-spacing: 0.15em;
@@ -2744,4 +2908,19 @@ details summary {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+.stalebar {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  border: 1px solid var(--oil);
+  background: rgba(40, 24, 0, 0.95);
+  color: var(--oil);
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 12px;
+  box-shadow: 0 0 24px rgba(255, 176, 32, 0.4);
 }

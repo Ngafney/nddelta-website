@@ -1,5 +1,5 @@
 /** The engine: margin, credit, risk-reducing hedges, negative prices, scores. */
-import { newAccount, newBooks, placeOrder, worstPoint, myOrders, rolePoints, dealRoles, accrue, auditRound, settle, scoreOf, marks } from "../shared/engine.js";
+import { topHolders, bookRebate, newsLock, newAccount, newBooks, placeOrder, worstPoint, myOrders, rolePoints, dealRoles, accrue, auditRound, settle, scoreOf, marks } from "../shared/engine.js";
 import { buildWorld } from "../shared/market.js";
 import { rngFrom } from "../shared/rng.js";
 
@@ -99,6 +99,23 @@ for (const sc of ["strait", "pandemic", "whipsaw"]) {
   const G = scoreOf(round, round.accounts.G, mk);
   ok(Math.abs(G.pnlC - G.luckC) < 100, `${sc}: gambler's P&L is all luck (${G.pnlC} vs ${G.luckC})`);
   ok(H.scoreC > G.scoreC, `${sc}: hedger ${H.scoreC} beats gambler ${G.scoreC} (S ${w.path[w.T]} from ${w.s0})`);
+}
+
+// Pro-rata rebates and the news lock.
+{
+  const w = buildWorld("prorata", { scenario: "choppy", T: 300 });
+  const { state, round, now } = mkState(w);
+  const px0 = Math.round(w.s0 / 100) * 100;
+  placeOrder(state, "M", "fut", "B", px0 - 100, 10, now);
+  placeOrder(state, "A", "fut", "B", px0 - 100, 10, now);
+  placeOrder(state, "M", "fut", "A", px0, 10, now);
+  const r = bookRebate(topHolders(round, "fut"), "fut", "M");
+  ok(r.both && Math.abs(r.shareBid - 0.5) < 1e-9 && r.shareAsk === 1, `shares 50% bid / 100% ask (${r.shareBid}, ${r.shareAsk})`);
+  ok(r.rateC === Math.round(3000 * 1.5), `rate = $30 × (0.5 + 1) = $45/s (got ${r.rateC})`);
+  placeOrder(state, "M", "call", "B", 300, 3, now);
+  ok(bookRebate(topHolders(round, "call"), "call", "M").rateC === 0, "under 5 lots earns nothing");
+  const s1 = w.shocks[0];
+  ok(newsLock(round, s1.t + 0.5) && !newsLock(round, s1.t + 6) && !newsLock(round, Math.max(0, s1.t - 1)) === !newsLock(round, Math.max(0, s1.t - 1)), "lock opens at the headline and clears after");
 }
 
 // Percentile points with ties.

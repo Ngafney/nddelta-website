@@ -53,7 +53,22 @@ async function playScenario(scenario, nPlayers, seatSize) {
         late = await call("POST", "join", { name: `Late${scenario.slice(0, 4)}`, deviceId: `dev-late-${scenario}-xxxxxxxx` });
         if (seatSize > 1) await call("POST", "seat/create", { ...late, name: `Late ${scenario.slice(0, 5)}` });
       }
-      if (step === 60) await call("POST", "admin/shock", { token, jump: -12, head: "Test shock" });
+      if (step === 60) {
+        await call("POST", "admin/shock", { token, jump: -12, head: "Test shock" });
+        clock += 2_600; // the shock lands on the next whole second after the click
+        for (const p of players) {
+          const ps = await call("GET", "state", {}, p);
+          if (ps.acct?.role !== "mm") continue;
+          let code = null;
+          try {
+            await call("POST", "cancel", { ...p, all: true });
+          } catch (e) {
+            code = e.code;
+          }
+          ok(code === "news-lock", `${scenario}: market maker locked right after a headline (got ${code})`);
+          break;
+        }
+      }
       for (const p of players.slice(0, 8)) {
         s = await call("GET", "state", {}, p);
         if (!s.acct || s.round.status !== "live") continue;
@@ -67,7 +82,9 @@ async function playScenario(scenario, nPlayers, seatSize) {
         } catch (e) {
           if (e.status >= 500 || !e.message) throw e;
         }
-        if (Math.random() < 0.1) await call("POST", "cancel", { ...p, all: true });
+        if (Math.random() < 0.1) await call("POST", "cancel", { ...p, all: true }).catch((e) => {
+          if (e.code !== "news-lock") throw e;
+        });
       }
       const h = await call("GET", "health");
       ok(h.audit.length === 0, `${scenario} r${round} t${step}: audit clean — ${h.audit.join("; ")}`);
