@@ -320,7 +320,7 @@ function AnalystWidget({ acct, round }) {
     <div className="aw">
       {last ? (
         <div className={clsx("model", last.strong && (last.targetC > spot ? "up" : "down"))}>
-          <i>IN-HOUSE MODEL · NEXT {last.horizon ?? 90}s</i>
+          <i>IN-HOUSE MODEL · NEXT {last.horizon ?? 84}s</i>
           <b>{px(last.targetC)}</b>
           {last.strong ? (
             <em>

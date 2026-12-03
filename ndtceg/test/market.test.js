@@ -1,5 +1,5 @@
 /** The world: paths, scenarios, the theo, and the analyst's 65%. */
-import { producedBbl, buildWorld, bachelier, analystForecasts, analystWhispers, SCENARIO_ORDER, storageAt, negAt, FORECAST_HORIZON } from "../shared/market.js";
+import { producedBbl, buildWorld, bachelier, analystForecasts, analystWhispers, SCENARIO_ORDER, storageAt, negAt, forecastHorizon } from "../shared/market.js";
 
 let fails = 0;
 const ok = (c, m) => (c ? 0 : (fails++, console.error("  ✗", m)));
@@ -48,7 +48,7 @@ for (let i = 0; i < 400; i++) {
     if (!negAt(w, f.at)) ok(f.targetC >= 0, `no negative call before the unlock (${f.targetC} at ${f.at})`);
     worst = Math.max(worst, Math.abs(f.targetC - f.spotC) / Math.max(Math.abs(f.spotC), 2000));
     if (!f.strong) continue;
-    const move = w.fair[Math.min(420, f.at + FORECAST_HORIZON)] - w.fair[f.at];
+    const move = w.fair[Math.min(420, f.at + forecastHorizon(420))] - w.fair[f.at];
     n++;
     if (Math.sign(f.targetC - f.spotC) === Math.sign(move)) right++;
   }
@@ -60,7 +60,7 @@ for (let i = 0; i < 400; i++) {
   }
   ok(storageAt(w, 100) >= 18 && storageAt(w, 100) <= 100, "storage in range");
 }
-ok(worst <= 0.41, `calls stay within 40% of spot (worst ${(worst * 100).toFixed(0)}%)`);
+ok(worst <= 0.26, `calls stay within 25% of spot (worst ${(worst * 100).toFixed(0)}%)`);
 console.log(`  analyst news calls right ${((100 * right) / n).toFixed(1)}% of ${n}; whispers right ${((100 * wRight) / wn).toFixed(1)}% of ${wn}`);
 // The OU wobble: spot hugs fair value.
 {

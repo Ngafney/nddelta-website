@@ -358,10 +358,13 @@ export function computePath(world, forcedNegAt = null) {
 /* ── private signals ──────────────────────────────────────────────────── */
 
 export const FORECAST_HORIZON = 90;
+/** A fifth of the round, between 20 s and 90 s: in a 7-minute round, 84 s. */
+export const forecastHorizon = (T) => Math.round(Math.max(20, Math.min(FORECAST_HORIZON, 0.2 * T)));
 
 /**
- * The analyst's model. Every `every` seconds it calls where spot will be in
- * the next ~90 seconds — not at the bell. It is reading the fundamental, so
+ * The analyst's model. Every `every` seconds it calls where spot will be a
+ * fifth of the round ahead (20–90 s; 84 s in a 7-minute round) — not at the
+ * bell. It is reading the fundamental, so
  * it only has something to say when news is coming:
  *
  *   - news inside the horizon (fair value will move ≥ $1.50): with
@@ -370,14 +373,14 @@ export const FORECAST_HORIZON = 90;
  *     wrong model is usually wrong and timid, not wrong and huge);
  *   - nothing coming: a small call (±~$1) flagged as no strong signal.
  *
- * Calls are capped at 40% of spot (models underestimate tails), never go
+ * Calls are capped at 25% of spot (models underestimate tails), never go
  * below zero before the exchange has enabled negative prices, and each seat's
  * model draws its own luck.
  */
 export function analystForecasts(world, seatKey, t, { accuracy, every }) {
   const out = [];
   const fair = world.fair ?? world.path;
-  const H = FORECAST_HORIZON;
+  const H = forecastHorizon(world.T);
   for (let b = 0; b * every <= t; b++) {
     const at = b * every;
     const spot = world.path[at];
@@ -392,7 +395,7 @@ export function analystForecasts(world, seatKey, t, { accuracy, every }) {
     } else {
       pred = gaussian(r) * 90;
     }
-    const cap = Math.max(400, 0.4 * Math.max(Math.abs(spot), 2000));
+    const cap = Math.max(400, 0.25 * Math.max(Math.abs(spot), 2000));
     pred = Math.max(-cap, Math.min(cap, pred));
     let target = Math.round(spot + pred);
     if (!negAt(world, at)) target = Math.max(100, target);
