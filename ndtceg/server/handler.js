@@ -58,6 +58,7 @@ import {
   deltaBbl,
   auditRound,
   zeroPos,
+  newsLock,
 } from "../shared/engine.js";
 import { buildWorld, computePath, analystForecasts, analystWhispers, storageAt, SCENARIOS, SCENARIO_ORDER, remainingSd } from "../shared/market.js";
 import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER, LIMITS, DEFAULTS, BOUNDS, PHASES, BOTS, SCORING, RULES_TEXT, PRICE, STARTING_VALUE_C } from "../shared/rules.js";
@@ -412,13 +413,26 @@ function runTaker(state, m, now) {
   const rand = rngFrom(`tk|${round.id}|${m.id}|${m.n++}`);
   const r = rand();
   const k = r < 0.5 ? "fut" : r < 0.75 ? "call" : "put";
-  const side = rand() < 0.5 ? "B" : "A";
+  // For a few seconds after a headline the flow is informed: it leans the way
+  // the news points (puts the other way), and trades bigger — straight into
+  // whatever stale quotes are still resting.
+  const t = elapsed(round, now);
+  const recent = [...round.world.shocks, ...(round.world.manual ?? [])].filter((s) => s.t <= t && t - s.t < 6).sort((a, b) => b.t - a.t)[0];
+  let side = rand() < 0.5 ? "B" : "A";
+  let boost = 1;
+  if (recent) {
+    const w = round.world;
+    const dir = Math.sign(w.path[Math.min(w.T, recent.t + (recent.glide ?? 1))] - w.path[Math.max(0, recent.t - 1)]);
+    const want = (k === "put" ? -dir : dir) > 0 ? "B" : "A";
+    if (dir && rand() < 0.8) side = want;
+    boost = 2;
+  }
   const touch = side === "B" ? bestAsk(round, k) : bestBid(round, k);
   if (touch == null) return;
   const tick = BOOKS[k].tickC;
   const lim = orderBounds(round, k, elapsed(round, now));
   const px = clamp(side === "B" ? touch + tick * 2 : touch - tick * 2, lim.min, lim.max);
-  const qty = 1 + Math.floor(rand() * round.bots.cfg.takerMaxLots);
+  const qty = Math.min(25, (1 + Math.floor(rand() * round.bots.cfg.takerMaxLots)) * boost);
   quiet(() => placeOrder(state, m.id, k, side, px, qty, now, { ioc: true, by: "bot" }));
 }
 
@@ -645,7 +659,8 @@ function acctView(state, acct, now) {
     volume: acct.volume,
   };
   if (acct.role === "mm") {
-    out.mm = { ...quoteStatus(round, acct.seatId), rebateC: acct.rebateC, sec: acct.rebateSec, minLots: SCORING.mmMinLots, maxWidthC: SCORING.mmMaxWidthC, oneC: SCORING.mmOneSideC, bothC: SCORING.mmBothSideC };
+    const lk = state.status === "live" ? newsLock(round, t) : null;
+    out.mm = { lock: lk ? { left: Math.round(lk.left * 10) / 10, until: round.liveAt + lk.until * 1000 } : null, ...quoteStatus(round, acct.seatId), rebateC: acct.rebateC, sec: acct.rebateSec, minLots: SCORING.mmMinLots, maxWidthC: SCORING.mmMaxWidthC, oneC: SCORING.mmOneSideC, bothC: SCORING.mmBothSideC };
   }
   if (acct.role === "analyst") {
     const cfg = state.session.analyst;
@@ -726,6 +741,15 @@ function seatView(state, seat) {
     roles: seat.roles,
     total: Object.values(seat.points).reduce((a, b) => a + b, 0),
   };
+}
+
+
+/** Market makers can't touch their quotes while the headline is still landing. */
+function checkNewsLock(state, seatId, now) {
+  const acct = state.round?.accounts[seatId];
+  if (!acct || acct.role !== "mm" || state.status !== "live") return;
+  const lock = newsLock(state.round, elapsed(state.round, now));
+  if (lock) throw httpError(423, `📵 your desk is still reading the headline — locked ${lock.left.toFixed(1)}s more`, "news-lock");
 }
 
 /* ── the router ───────────────────────────────────────────────────────── */
@@ -852,6 +876,7 @@ export async function handle(method, route, body, query, nowArg) {
         const p = requirePlayer(state, body);
         if (!p.seatId) throw httpError(409, "get a seat first");
         if (!side) throw httpError(400, "bad side");
+        checkNewsLock(state, p.seatId, now);
         accrue(state, now, state.session.impliedSdC);
         const r = placeOrder(state, p.seatId, mkt, side, px, qty, now, { by: p.name });
         return { ok: true, filled: r.filled, resting: r.resting ? { id: r.resting.id, qty: r.resting.qty } : null, canceled: r.canceled, trades: r.trades.length };
@@ -864,6 +889,7 @@ export async function handle(method, route, body, query, nowArg) {
         applyDue(state, now);
         const p = requirePlayer(state, body);
         if (!state.round || !p.seatId) throw httpError(409, "nothing to cancel");
+        checkNewsLock(state, p.seatId, now);
         accrue(state, now, state.session.impliedSdC);
         if (body.all) return cancelAll(state.round, p.seatId, body.mkt ?? null);
         if (body.id != null) return cancelOrder(state.round, p.seatId, Number(body.id));

@@ -72,10 +72,10 @@ export const ROLES = {
     accent: "#7c5cff",
     physBbl: 2_000,
     creditC: 50_000_000, // $500k credit line on top of the $1M
-    goal: "Quote both sides, tight, all round. The exchange pays rebates for every second you are best bid or best offer.",
+    goal: "Quote both sides, tight, all round. The exchange pays rebates for every second you are best bid or best offer — pro-rata to your share of the size there.",
     edge: "A $500k credit line, so you can show size without posting every dollar.",
-    score: "P&L plus quoting rebates: top of book on one side, and much more for both sides at a tight spread.",
-    tips: ["Min 5 lots at the best price to earn", "Both sides inside the max width = big rebate", "Pull quotes before the shock hits"],
+    score: "P&L plus quoting rebates: your share of the lots at the best bid/offer, much more for both sides at a tight spread.",
+    tips: ["Min 5 lots at the best price; you earn your share of the size there", "Both sides inside the max width = big rebate", "When news hits your desk is locked for a few seconds — you can get run over"],
   },
   analyst: {
     key: "analyst",
@@ -101,6 +101,8 @@ export const SCORING = {
   mmOneSideC: 2_000, // $20 / s
   mmBothSideC: 6_000, // $60 / s
   mmMinLots: 5,
+  /** Extra seconds a market maker's desk stays locked after a headline lands. */
+  mmNewsLagSec: 2,
   /** Max spread (cents) for the both-sides rebate, per book. */
   mmMaxWidthC: { fut: 200, call: 100, put: 100 },
   /** Analyst conviction bonus, cents per contract taken, and the cap. */
@@ -192,7 +194,7 @@ export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise
 
 **Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
 • **Oilfield Operator** — owns 10,000 barrels. Hedge them. Scored on execution (P&L with the luck of unhedged barrels removed) minus a charge for unhedged barrels.
-• **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, more for both sides tight.
+• **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, pro-rata to your share of the size there, more for both sides tight. When a headline lands your desk is locked for a few seconds: everyone else sees the news first.
 • **Hedge Fund Analyst** — all cash and a private short-horizon model that is right about two times in three when news is coming. Paid a bonus for every lot taken.
 
 **Trading.** Click the **left (bid) side** of a ladder to buy there, the **right (offer) side** to sell. Cross the spread and you trade at once. Click your own size to cancel it. House bots quote wide and trade a little at random — the students are the market.

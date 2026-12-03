@@ -2,7 +2,7 @@
  * The live floor's panels: the HUD, the headline wire, the shock takeover,
  * the role widgets, the portfolio, and the leaderboards.
  */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { px, bare, money, clsx, mmss, useTween } from "../util.js";
 import { Roll } from "../fx.jsx";
 import { RoleArt, Logo, Barrel } from "../art.jsx";
@@ -113,16 +113,33 @@ export function Headlines({ round, compact = false }) {
 }
 
 /** The takeover when a headline lands. */
-export function ShockOverlay({ shock, onDone }) {
+/**
+ * `lockSec` > 0 (market makers): the takeover lingers that much longer and
+ * can't be clicked away — the desk is reading the headline while everyone
+ * else is already trading on it.
+ */
+export function ShockOverlay({ shock, onDone, lockSec = 0 }) {
+  const base = shock ? (shock.unlockNeg ? 3600 : shock.sev >= 3 ? 3000 : 2200) : 0;
+  const total = base + lockSec * 1000;
+  const [left, setLeft] = useState(total);
+  const done = useRef(onDone);
+  done.current = onDone;
   useEffect(() => {
     if (!shock) return undefined;
-    const t = setTimeout(onDone, shock.unlockNeg ? 3600 : shock.sev >= 3 ? 3000 : 2200);
-    return () => clearTimeout(t);
-  }, [shock, onDone]);
+    const t0 = Date.now();
+    setLeft(total);
+    const iv = setInterval(() => setLeft(Math.max(0, total - (Date.now() - t0))), 100);
+    const t = setTimeout(() => done.current(), total);
+    return () => {
+      clearTimeout(t);
+      clearInterval(iv);
+    };
+  }, [shock, total]);
   if (!shock) return null;
   const kind = shock.unlockNeg ? "neg" : shock.dir > 0 ? "up" : "down";
+  const locked = lockSec > 0;
   return (
-    <div className={clsx("shock", kind, `sev${shock.sev}`)} onClick={onDone}>
+    <div className={clsx("shock", kind, `sev${shock.sev}`, locked && "locked")} style={{ "--dur": `${total}ms` }} onClick={locked ? undefined : onDone}>
       <div className="shock-flash" />
       <div className="shock-card">
         <div className="shock-kicker">
@@ -131,6 +148,14 @@ export function ShockOverlay({ shock, onDone }) {
         <h1 data-text={shock.head}>{shock.head}</h1>
         {shock.sub && <p>{shock.sub}</p>}
         <div className="shock-arrow">{shock.unlockNeg ? "BELOW $0 IS NOW TRADEABLE" : kind === "up" ? "▲ ▲ ▲" : "▼ ▼ ▼"}</div>
+        {locked ? (
+          <div className="shock-lock">
+            📵 YOUR DESK IS READING THE HEADLINE — quotes locked <b>{(left / 1000).toFixed(1)}s</b>
+            <small>everyone else saw it first. hope you weren't too tight.</small>
+          </div>
+        ) : (
+          <div className="shock-tap">tap to trade</div>
+        )}
       </div>
     </div>
   );
@@ -221,12 +246,14 @@ function MMWidget({ acct }) {
   const m = acct.mm;
   if (!m) return null;
   const rate = m.rateC;
+  const pct = (x) => `${Math.round(x * 100)}%`;
   return (
     <div className="mmw">
-      <div className={clsx("combo", rate >= m.bothC && "mega", rate > 0 && "on")}>
+      {m.lock && <div className="desklock">📵 DESK LOCKED · {m.lock.left.toFixed(1)}s — reading the headline</div>}
+      <div className={clsx("combo", rate >= m.bothC * 0.75 && "mega", rate > 0 && "on")}>
         <i>REBATE RATE</i>
         <b>{money(rate)}/s</b>
-        {rate >= m.bothC * 3 && <em>🔥 FULL HOUSE</em>}
+        {rate >= m.bothC * 2 && <em>🔥 FULL HOUSE</em>}
       </div>
       <div className="lights">
         {["fut", "call", "put"].map((k) => {
@@ -234,9 +261,9 @@ function MMWidget({ acct }) {
           return (
             <div key={k} className={clsx("light", s.both && "both")}>
               <b style={{ color: BOOKS[k].color }}>{BOOKS[k].name}</b>
-              <span className={clsx("dot", s.bid && "on b")}>BID</span>
-              <span className={clsx("dot", s.ask && "on a")}>ASK</span>
-              <em>{s.both ? "✦ BOTH" : s.rateC ? "ONE" : s.bid || s.ask ? "" : "—"}</em>
+              <span className={clsx("dot", s.bid && "on b")}>{s.bid ? `BID ${pct(s.shareBid)}` : "BID"}</span>
+              <span className={clsx("dot", s.ask && "on a")}>{s.ask ? `ASK ${pct(s.shareAsk)}` : "ASK"}</span>
+              <em>{s.rateC ? `${s.both ? "✦ " : ""}${money(s.rateC)}/s` : "—"}</em>
             </div>
           );
         })}
@@ -246,7 +273,7 @@ function MMWidget({ acct }) {
         <Roll className="up big" value={m.rebateC} fmt={(v) => money(v)} />
       </div>
       <small className="hint">
-        Earn {money(m.oneC)}/s per book at best bid or offer with ≥{m.minLots} lots; {money(m.bothC)}/s with both sides inside {px(m.maxWidthC.fut)} (crude) / {px(m.maxWidthC.call)} (options).
+        Per book: {money(m.oneC)}/s on one side, {money(m.bothC)}/s for both sides inside {px(m.maxWidthC.fut)} (crude) / {px(m.maxWidthC.call)} (options) — times your share of the lots at that price (min {m.minLots} lots). When news hits, your desk locks for a few seconds.
       </small>
     </div>
   );
