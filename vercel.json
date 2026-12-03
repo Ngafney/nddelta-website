@@ -79,6 +79,18 @@
     {
       "source": "/week6/admin",
       "destination": "/week6/index.html"
+    },
+    {
+      "source": "/api/ndtceg/:path*",
+      "destination": "/api/ndtceg/router?__path=:path*"
+    },
+    {
+      "source": "/ndtceg/board",
+      "destination": "/ndtceg/index.html"
+    },
+    {
+      "source": "/ndtceg/admin",
+      "destination": "/ndtceg/index.html"
     }
   ],
   "headers": [
@@ -360,6 +372,51 @@
           "value": "no-store, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/ndtceg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/ndtceg/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/ndtceg/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/ndtceg/admin",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/ndtceg/board",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     }
   ],
   "functions": {
@@ -370,6 +427,9 @@
       "maxDuration": 60
     },
     "api/week6/router.mjs": {
+      "maxDuration": 60
+    },
+    "api/ndtceg/router.mjs": {
       "maxDuration": 60
     }
   },
