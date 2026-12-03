@@ -61,7 +61,7 @@ import {
   newsLock,
 } from "../shared/engine.js";
 import { buildWorld, computePath, analystForecasts, analystWhispers, storageAt, SCENARIOS, SCENARIO_ORDER, remainingSd } from "../shared/market.js";
-import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER, LIMITS, DEFAULTS, BOUNDS, PHASES, BOTS, SCORING, RULES_TEXT, PRICE, STARTING_VALUE_C } from "../shared/rules.js";
+import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER, LIMITS, DEFAULTS, BOUNDS, PHASES, BOTS, SCORING, RULES_TEXT, PRICE, STARTING_VALUE_C, GAME_VERSION } from "../shared/rules.js";
 import { rngFrom } from "../shared/rng.js";
 
 /* ── secrets ──────────────────────────────────────────────────────────── */
@@ -574,7 +574,7 @@ function publicSession(state) {
 
 function publicRound(state, now) {
   const round = state.round;
-  const base = { status: state.status, phase: PHASES[state.status]?.name, serverNow: now };
+  const base = { status: state.status, phase: PHASES[state.status]?.name, serverNow: now, version: GAME_VERSION };
   if (!round) return base;
   const settled = round.settleS != null;
   const t = state.status === "spin" ? 0 : elapsed(round, now);
@@ -767,7 +767,7 @@ export async function handle(method, route, body, query, nowArg) {
 
     case "GET config": {
       const state = await readAdvanced(now);
-      if (!state) return { session: null, round: { status: "idle", serverNow: now }, persistent: kv.KV_PERSISTENT };
+      if (!state) return { session: null, round: { status: "idle", serverNow: now, version: GAME_VERSION }, persistent: kv.KV_PERSISTENT };
       return { session: publicSession(state), round: publicRound(state, now), persistent: kv.KV_PERSISTENT };
     }
 

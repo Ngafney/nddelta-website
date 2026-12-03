@@ -11,7 +11,7 @@ import Ladder from "./components/Ladder.jsx";
 import SpotChart from "./components/SpotChart.jsx";
 import { Hud, Headlines, ShockOverlay, RolePanel, Portfolio, Boards, Toasts } from "./components/Live.jsx";
 import { Gate, SeatPicker, Lobby, Spin, Results, Final, Rules } from "./components/Screens.jsx";
-import { BOOKS, BOOK_ORDER, ROLES, SCORING } from "../shared/rules.js";
+import { BOOKS, BOOK_ORDER, ROLES, SCORING, GAME_VERSION } from "../shared/rules.js";
 
 const MM_NEWS_LAG = SCORING.mmNewsLagSec;
 
@@ -48,10 +48,19 @@ export default function App() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.key !== key)), 3200);
   }, []);
 
+  // A newer build is deployed: reload between rounds; mid-round, just flag it.
+  const [stale, setStale] = useState(false);
+  const checkVersion = useCallback((r) => {
+    if (!r?.version || r.version === GAME_VERSION) return;
+    if (r.status === "live" || r.status === "spin") setStale(true);
+    else location.reload();
+  }, []);
+
   const pull = useCallback(async () => {
     try {
       if (!player) {
         const c = await api.get("config");
+        checkVersion(c.round);
         skew.current = c.round.serverNow - Date.now();
         setCfg(c);
         setErr(null);
@@ -59,6 +68,7 @@ export default function App() {
       }
       const s = await api.get("state", { ...withPlayer(player), since: since.current });
       skew.current = s.round.serverNow - Date.now();
+      checkVersion(s.round);
       // a new round resets the per-round memory
       if (s.round.id && s.round.id !== lastRound.current) {
         lastRound.current = s.round.id;
@@ -110,7 +120,7 @@ export default function App() {
         setCfg({ session: null, round: { status: "idle" } });
       } else setErr(e.message);
     }
-  }, [player, toast]);
+  }, [player, toast, checkVersion]);
 
   useEffect(() => {
     let stop = false;
@@ -218,6 +228,11 @@ export default function App() {
       <Toasts toasts={toasts} />
       {rules && <Rules onClose={() => setRules(false)} />}
       {err && player && <div className="neterr">⚠ {err}</div>}
+      {stale && (
+        <button className="stalebar" onClick={() => location.reload()}>
+          ⟳ The game was updated — tap to reload (it reloads by itself after this round)
+        </button>
+      )}
     </>
   );
 

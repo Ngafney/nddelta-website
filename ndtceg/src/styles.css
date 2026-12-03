@@ -2909,3 +2909,18 @@ details summary {
     animation-iteration-count: 1 !important;
   }
 }
+
+.stalebar {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  border: 1px solid var(--oil);
+  background: rgba(40, 24, 0, 0.95);
+  color: var(--oil);
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 12px;
+  box-shadow: 0 0 24px rgba(255, 176, 32, 0.4);
+}

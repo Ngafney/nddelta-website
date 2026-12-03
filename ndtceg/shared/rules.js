@@ -23,6 +23,13 @@
 
 export const BBL_PER_CONTRACT = 100;
 
+/**
+ * Bump on every deploy that changes client behaviour. The server reports its
+ * value; a browser still running an older build reloads itself between
+ * rounds (or shows a banner mid-round) so nobody plays on stale code.
+ */
+export const GAME_VERSION = "2026-12-03.4";
+
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
   fut: { key: "fut", name: "CRUDE", short: "CRUDE", pays: "spot at the bell", tickC: 100, color: "#ffb020" },

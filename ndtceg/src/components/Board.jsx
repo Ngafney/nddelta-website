@@ -10,7 +10,7 @@ import { Confetti, shake } from "../fx.jsx";
 import SpotChart from "./SpotChart.jsx";
 import { Headlines, ShockOverlay, Boards } from "./Live.jsx";
 import { Logo, RoleArt } from "../art.jsx";
-import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER } from "../../shared/rules.js";
+import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER, GAME_VERSION } from "../../shared/rules.js";
 
 export default function Board() {
   const [d, setD] = useState(null);
@@ -26,6 +26,7 @@ export default function Board() {
       try {
         const r = await api.get("board");
         skew.current = r.round.serverNow - Date.now();
+        if (r.round.version && r.round.version !== GAME_VERSION && r.round.status !== "live" && r.round.status !== "spin") location.reload();
         if (r.round.id !== roundId.current) {
           roundId.current = r.round.id;
           seen.current = null;
