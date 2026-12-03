@@ -48,7 +48,7 @@ Every role starts each round worth **$1,000,000** at opening spot.
 | --- | --- | --- | --- |
 | **Oilfield Operator** | 2,000 bbl in the tank, ~10,000 more arriving by truck + cash | storage gauge that reads ~20 s ahead | (avg hedge price − round's TWAP of spot) × barrels sold forward, minus $8/bbl outside a 90–110% hedge band at the bell |
 | **Market Maker** | 2,000 bbl + cash + $500k credit | can show size on credit | P&L + rebates: $20/s per book at best bid *or* offer (≥5 lots), $60/s for both inside $2 (crude) / $1 (options) |
-| **Hedge Fund Analyst** | all cash | model call of where spot is in 90 s (reads fair value: 65% right on direction when news is coming, small "no signal" call otherwise, capped at 40% of spot, never negative before the unlock) + whispers ~15 s before headlines | P&L + $20 per lot taken (cap $40k); limit orders are allowed, they just don't earn the bonus |
+| **Hedge Fund Analyst** | all cash | model call of where spot is a fifth of the round ahead (84 s in a 7-min round; reads fair value: 65% right on direction when news is coming, small "no signal" call otherwise, capped at 25% of spot, never negative before the unlock) + whispers ~15 s before headlines | P&L + $20 per lot taken (cap $40k); limit orders are allowed, they just don't earn the bonus |
 
 **Operators: production and the benchmark.** Production is a compound
 Poisson process: P(t) = P₀ + Σᵢ₌₁^N(t) Xᵢ with P₀ = 2,000 bbl, N(t) ~ Poisson(λt),
