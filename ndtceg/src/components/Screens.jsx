@@ -166,7 +166,7 @@ export function RoleCard({ role, big = false, acct = null, round = null }) {
           </span>
           {acct.pos.phys ? (
             <span>
-              🛢️ <b>{(acct.pos.phys * 100).toLocaleString()} bbl</b> @ {bare(round?.s0)}
+              🛢️ <b>{(acct.pos.phys * 100).toLocaleString()} bbl</b> {acct.role === "producer" ? "in the tank, ~10,000 coming by truck" : `@ ${bare(round?.s0)}`}
             </span>
           ) : null}
           <span>
@@ -197,9 +197,9 @@ export function RoleCard({ role, big = false, acct = null, round = null }) {
 /**
  * `spinMs`: how long the reel turns. Then the role card holds: until
  * `openAt` (the deal — everyone reads together, with a countdown), or, for a
- * seat dealt in mid-round, until they hit START TRADING (or 30 s pass).
+ * seat dealt in mid-round, until they hit START TRADING (or 15 s pass).
  */
-export function Spin({ role, spinMs, openAt = null, now = Date.now(), onDone, acct, round }) {
+export function Spin({ role, spinMs, openAt = null, readMs = 15000, now = Date.now(), onDone, acct, round }) {
   const reel = useMemo(() => {
     const seq = [];
     const n = 34;
@@ -277,7 +277,7 @@ export function Spin({ role, spinMs, openAt = null, now = Date.now(), onDone, ac
                 Read your role · the pit opens in <b>{Math.max(0, Math.ceil((openAt - now) / 1000))}s</b>
               </div>
               <div className="rb-track">
-                <i style={{ width: `${Math.max(0, Math.min(100, ((openAt - now) / 30000) * 100))}%` }} />
+                <i style={{ width: `${Math.max(0, Math.min(100, ((openAt - now) / Math.max(1000, readMs)) * 100))}%` }} />
               </div>
             </>
           ) : (
@@ -329,12 +329,14 @@ export function Results({ round, acct, seat, boards, session }) {
                 #{row.rank} of {row.of} in role · score {money(row.scoreC, { sign: true })}
               </span>
               <div className="score-line">
-                <span>
-                  P&amp;L <b className={acct.pnlC >= 0 ? "up" : "down"}>{money(acct.pnlC, { sign: true })}</b>
-                </span>
+                {acct.role !== "producer" && (
+                  <span>
+                    P&amp;L <b className={acct.pnlC >= 0 ? "up" : "down"}>{money(acct.pnlC, { sign: true })}</b>
+                  </span>
+                )}
                 {acct.role === "producer" ? (
                   <span>
-                    luck <b>{money(-acct.luckC, { sign: true })}</b> · risk <b className="down">−{money(acct.riskC)}</b>
+                    vs average <b className={(acct.producer?.execC ?? 0) >= 0 ? "up" : "down"}>{money(acct.producer?.execC ?? 0, { sign: true })}</b> · bell <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "in band ✓"}</b>
                   </span>
                 ) : (
                   <span>

@@ -23,7 +23,7 @@
  */
 
 import { rngFrom, gaussian } from "./rng.js";
-import { PRICE, DEFAULTS } from "./rules.js";
+import { PRICE, DEFAULTS, PRODUCTION } from "./rules.js";
 
 /* ── maths ────────────────────────────────────────────────────────────── */
 
@@ -236,9 +236,69 @@ export function buildWorld(seed, { scenario = "random", T = DEFAULTS.roundSecond
   shocks.sort((a, b) => a.t - b.t);
   const noise = Array.from({ length: T + 1 }, () => Math.round(gaussian(rand) * SIGMA_MU_C));
   const ou = Array.from({ length: T + 1 }, () => Math.round(gaussian(rand) * OU_SIGMA_C));
-  const world = { seed, scenario: key, T, s0, K, shocks, noise, ou, path: null, fair: null, manual: [] };
+  const world = { seed, scenario: key, T, s0, K, shocks, noise, ou, path: null, fair: null, manual: [], prod: buildProduction(seed, T) };
   world.path = computePath(world);
   return world;
+}
+
+/**
+ * The field: a compound Poisson process.
+ *   P(t) = P0 + Σ_{i ≤ N(t)} X_i,   N(t) ~ Poisson(λ t),   X_i ∈ {100, 200, 300} bbl
+ * Inter-arrival gaps are exponential with mean 1/λ, drawn by inversion
+ * (gap = −ln U / λ). λ = (E[total] − P0) / (E[X] · T), so the expected total is
+ * exactly PRODUCTION.expectedBbl; the realised total has sd ≈ √(λT·E[X²]).
+ */
+export function buildProduction(seed, T) {
+  const rand = rngFrom(`prod|${seed}`);
+  const sizes = PRODUCTION.trucks;
+  const meanX = sizes.reduce((a, [x, p]) => a + x * p, 0);
+  const lambda = (PRODUCTION.expectedBbl - PRODUCTION.startBbl) / (meanX * T);
+  const arrivals = [];
+  let t = 0;
+  for (let guard = 0; guard < 5000; guard++) {
+    t += -Math.log(1 - rand()) / lambda;
+    if (t > T) break;
+    let u = rand();
+    let x = sizes[sizes.length - 1][0];
+    for (const [sz, p] of sizes) {
+      if (u < p) {
+        x = sz;
+        break;
+      }
+      u -= p;
+    }
+    arrivals.push({ t: Math.round(t * 10) / 10, bbl: x });
+  }
+  return { startBbl: PRODUCTION.startBbl, lambda, meanBbl: meanX, arrivals };
+}
+
+/** Barrels produced by second t (opening tank + every truck so far). */
+export function producedBbl(world, t) {
+  const pr = world.prod;
+  if (!pr) return 0;
+  let n = pr.startBbl;
+  for (const a of pr.arrivals) {
+    if (a.t > t) break;
+    n += a.bbl;
+  }
+  return n;
+}
+
+/** Expected barrels still to come after second t: λ · E[X] · (T − t). */
+export function expectedRemainingBbl(world, t) {
+  const pr = world.prod;
+  if (!pr) return 0;
+  return Math.round(pr.lambda * pr.meanBbl * Math.max(0, world.T - t));
+}
+
+/** Time-weighted average spot from second `from` to `to` — the operators' benchmark. */
+export function twapC(world, from, to) {
+  const a = Math.max(0, Math.ceil(from));
+  const b = Math.min(world.T, Math.floor(to));
+  if (b < a) return world.path[Math.max(0, Math.min(world.T, Math.floor(to)))];
+  let sum = 0;
+  for (let i = a; i <= b; i++) sum += world.path[i];
+  return sum / (b - a + 1);
 }
 
 /** Is negative pricing switched on at second t? */

@@ -37,6 +37,7 @@ export default function App() {
   const bursts = useRef(null);
   const ladderEls = useRef({});
   const lastRound = useRef(null);
+  const lastProduced = useRef(null);
   const now = useNow(250) + skew.current;
 
   useEffect(() => setEnabled(sound), [sound]);
@@ -92,6 +93,15 @@ export default function App() {
         setFlash((x) => ({ ...x, ...hits }));
       }
       for (const f of s.fills) since.current = Math.max(since.current, f.s);
+      // trucks rolling in at the field
+      const prod = s.acct?.producer?.producedBbl;
+      if (prod != null && s.round.status === "live") {
+        if (lastProduced.current != null && prod > lastProduced.current) {
+          toast(`🚛 +${(prod - lastProduced.current).toLocaleString()} bbl arrived at your tank`, "warn");
+          sfx.cash();
+        }
+        lastProduced.current = prod;
+      } else lastProduced.current = null;
       if (!s.fills.length && since.current === 0) since.current = Math.max(1, s.seq - 1);
       // headlines → takeover
       const heads = s.round.headlines ?? [];
@@ -277,12 +287,12 @@ export default function App() {
   // the slot machine: at the deal (card holds until the pit opens), or when
   // dealt in late (card holds until they choose to start, or 30 s)
   const spinKey = acct ? `${round.id}` : null;
-  const lateDeal = status === "live" && acct && acct.joinedT > 0 && round.t - acct.joinedT < 30;
+  const lateDeal = status === "live" && acct && acct.joinedT > 0 && round.t - acct.joinedT < 15;
   if (acct && spinKey !== spunFor && (status === "spin" || lateDeal)) {
     const spinMs = status === "spin" ? Math.max(1800, (round.spinEndsAt ?? round.liveAt) - now - 300) : 3500;
     return (
       <div className="app">
-        <Spin key={spinKey} role={acct.role} spinMs={spinMs} openAt={status === "spin" ? round.liveAt : null} now={now} acct={acct} round={round} onDone={() => setSpunFor(spinKey)} />
+        <Spin key={spinKey} role={acct.role} spinMs={spinMs} openAt={status === "spin" ? round.liveAt : null} readMs={round.liveAt - (round.spinEndsAt ?? round.liveAt)} now={now} acct={acct} round={round} onDone={() => setSpunFor(spinKey)} />
         {common}
       </div>
     );
