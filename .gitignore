@@ -58,6 +58,12 @@ week6/.data
 public/week6
 week6/.env
 
+# ndtceg (NDTC electronic game)
+ndtceg/node_modules
+ndtceg/.data
+public/ndtceg
+ndtceg/.env
+
 # solo builds
 solo/node_modules
 public/solo

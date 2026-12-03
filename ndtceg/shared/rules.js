@@ -1,0 +1,197 @@
+/**
+ * NDTC Electronic Game — "CRUDE". The rules, written once.
+ *
+ * One underlying: a barrel of crude oil whose SPOT price walks through a
+ * round on a hidden, pre-scripted path of noise and shocks. Three books trade
+ * on where spot finishes when the round's clock runs out:
+ *
+ *   CRUDE   a contract pays S        (S = settlement spot, $ per barrel)
+ *   CALL    a contract pays max(S − K, 0)
+ *   PUT     a contract pays max(K − S, 0)
+ *
+ * Every contract is 100 barrels. One strike K for both options, set at the
+ * open near spot, so CALL − PUT = CRUDE − K holds exactly at the bell.
+ *
+ * Spot CAN GO NEGATIVE — as WTI did on 20 April 2020, when the May contract
+ * settled at −$37.63 because nobody had anywhere left to put the oil. Until
+ * the exchange flips the switch (a scripted event in the crash scenarios, or
+ * the host's button), prices are floored at zero and the ladders stop there.
+ *
+ * Money is INTEGER CENTS on the server. Prices are integer cents too, on a
+ * per-book tick. A contract at px cents/bbl costs px × 100 cents.
+ */
+
+export const BBL_PER_CONTRACT = 100;
+
+/** The tradeable books. `phys` (physical barrels) is a position, not a book. */
+export const BOOKS = {
+  fut: { key: "fut", name: "CRUDE", short: "CRUDE", pays: "spot at the bell", tickC: 100, color: "#ffb020" },
+  call: { key: "call", name: "CALL", short: "CALL", pays: "max(S − K, 0)", tickC: 50, color: "#22e3a1" },
+  put: { key: "put", name: "PUT", short: "PUT", pays: "max(K − S, 0)", tickC: 50, color: "#ff4d8d" },
+};
+export const BOOK_ORDER = ["fut", "call", "put"];
+export const POS_KEYS = ["fut", "call", "put", "phys"];
+
+/** Where settlement can land, in cents per barrel. */
+export const PRICE = {
+  capC: 16_000, // $160
+  floorC: 0, // until negative prices are switched on
+  negFloorC: -6_000, // −$60 once they are
+};
+
+/* ── the roles ────────────────────────────────────────────────────────── */
+
+/**
+ * Every role starts a round worth the same — STARTING_VALUE at the opening
+ * spot — so the overall table compares like with like. What differs is the
+ * shape of that money, the role's information, and what it is scored on.
+ */
+export const STARTING_VALUE_C = 100_000_000; // $1,000,000
+
+export const ROLES = {
+  producer: {
+    key: "producer",
+    name: "OILFIELD OPERATOR",
+    title: "Permian-style producer",
+    tagline: "You pump it. You can't stop pumping it.",
+    color: "#ffb020",
+    accent: "#ff6a00",
+    physBbl: 10_000,
+    creditC: 0,
+    goal: "Lock in a price for your 10,000 barrels. Your oil settles at spot no matter what — hedge it.",
+    edge: "Field desk: you see storage at the delivery hub filling up before the market does.",
+    score: "Hedging skill: P&L with the luck of unhedged barrels stripped out (execution quality), minus a risk charge for every barrel you leave unhedged.",
+    tips: ["Sell CRUDE or buy PUTs to hedge", "Delta = barrels + futures + option deltas", "Storage near 100% means trouble"],
+  },
+  mm: {
+    key: "mm",
+    name: "MARKET MAKER",
+    title: "Quant trading firm",
+    tagline: "Make the market. Get paid for being there.",
+    color: "#22d3ee",
+    accent: "#7c5cff",
+    physBbl: 2_000,
+    creditC: 50_000_000, // $500k credit line on top of the $1M
+    goal: "Quote both sides, tight, all round. The exchange pays rebates for every second you are best bid or best offer.",
+    edge: "A $500k credit line, so you can show size without posting every dollar.",
+    score: "P&L plus quoting rebates: top of book on one side, and much more for both sides at a tight spread.",
+    tips: ["Min 5 lots at the best price to earn", "Both sides inside the max width = big rebate", "Pull quotes before the shock hits"],
+  },
+  analyst: {
+    key: "analyst",
+    name: "HEDGE FUND ANALYST",
+    title: "Global macro fund",
+    tagline: "Your model has an edge. Sometimes.",
+    color: "#c084fc",
+    accent: "#f472b6",
+    physBbl: 0,
+    creditC: 0,
+    goal: "Use the in-house model to pick off mispriced quotes. The PM pays you for conviction: every lot you TAKE earns a bonus.",
+    edge: "A private model forecast of settlement and whispers before headlines. It is right about direction roughly two times in three.",
+    score: "P&L plus a conviction bonus per contract you take (lift offers / hit bids), capped per round.",
+    tips: ["Take, don't make — the bonus is on aggressive fills", "The model is 65% right. Size accordingly", "A whisper comes ~15s before the headline"],
+  },
+};
+export const ROLE_ORDER = ["producer", "mm", "analyst"];
+
+export const SCORING = {
+  /** Producer: cents charged per barrel of average |delta| across the round. */
+  producerRiskC: 600, // $6 / bbl
+  /** MM rebates, cents per second per book. */
+  mmOneSideC: 2_000, // $20 / s
+  mmBothSideC: 6_000, // $60 / s
+  mmMinLots: 5,
+  /** Max spread (cents) for the both-sides rebate, per book. */
+  mmMaxWidthC: { fut: 200, call: 100, put: 100 },
+  /** Analyst conviction bonus, cents per contract taken, and the cap. */
+  // Kept below half a 50¢ option tick on 100 bbl ($25): churning a round trip
+  // across the tightest spread costs more than the bonus it earns.
+  analystTakeC: 2_000, // $20 / contract
+  analystTakeCapC: 4_000_000, // $40k / round
+  /** Points per round go 0 … 100 by percentile within role. */
+  maxPoints: 100,
+};
+
+/* ── limits ───────────────────────────────────────────────────────────── */
+
+export const LIMITS = {
+  maxLotsPerOrder: 50,
+  defaultOrderSize: 5,
+  maxOrdersPerSeat: 60,
+  maxOpenOrders: 6000,
+  tapeLength: 60,
+  fillsKept: 50,
+  nameMin: 2,
+  nameMax: 18,
+  seatNameMax: 20,
+  codeLength: 4,
+  maxSeats: 120,
+  maxSeatSize: 4,
+  maxMakers: 6,
+  maxTakers: 6,
+};
+
+/* ── the session the host builds ──────────────────────────────────────── */
+
+export const DEFAULTS = {
+  sessionName: "NDTC 2026",
+  rounds: 4,
+  seatSize: 1, // 1 = individuals; 2–4 = teams sharing one account
+  roundSeconds: 420,
+  spinSeconds: 7,
+  scenario: "random",
+  showTheo: true,
+  lateEntry: true,
+  /** Role mix, as weights. */
+  mix: { producer: 1, mm: 1, analyst: 1 },
+  /** Implied 1-sd move over a whole round, cents — drives the option theo. */
+  impliedSdC: 1_200,
+  bots: { makers: 3, makerEverySec: 4, makerLagSec: 6, takers: 3, takerEverySec: 3, takerMaxLots: 6 },
+  analyst: { accuracy: 0.65, forecastEverySec: 40, whisperLeadSec: 15 },
+};
+
+export const BOUNDS = {
+  rounds: [1, 12],
+  seatSize: [1, LIMITS.maxSeatSize],
+  roundSeconds: [60, 1800],
+  spinSeconds: [3, 20],
+  makers: [0, LIMITS.maxMakers],
+  takers: [0, LIMITS.maxTakers],
+  makerEverySec: [1, 60],
+  takerEverySec: [1, 60],
+  takerMaxLots: [1, 25],
+  makerLagSec: [0, 60],
+};
+
+export const PHASES = {
+  idle: { key: "idle", name: "WAITING", blurb: "No session yet." },
+  lobby: { key: "lobby", name: "LOBBY", blurb: "Join up. The next round starts soon." },
+  spin: { key: "spin", name: "ROLE DRAW", blurb: "The wheel is spinning." },
+  live: { key: "live", name: "LIVE", blurb: "The pit is open." },
+  settled: { key: "settled", name: "SETTLED", blurb: "Round over. Count the money." },
+  final: { key: "final", name: "FINAL", blurb: "Session complete." },
+};
+
+/* ── bots ─────────────────────────────────────────────────────────────── */
+
+export const BOTS = {
+  seatId: "house",
+  makers: Array.from({ length: LIMITS.maxMakers }, (_, i) => ({ id: `bot-maker-${i + 1}`, name: `HOUSE MAKER ${String.fromCharCode(65 + i)}` })),
+  takers: Array.from({ length: LIMITS.maxTakers }, (_, i) => ({ id: `bot-taker-${i + 1}`, name: `FLOW DESK ${String.fromCharCode(65 + i)}` })),
+  cashC: 100_000_000_000, // they never run dry
+};
+
+/* ── copy ─────────────────────────────────────────────────────────────── */
+
+export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise, plus **shocks** — headlines that hit without warning. Three books expire at the bell and settle on **spot at the bell (S)**. **CRUDE** pays **S**. **CALL** pays **max(S − K, 0)**. **PUT** pays **max(K − S, 0)**. One contract = **100 barrels**.
+
+**Negative oil.** In April 2020 WTI settled at **−$37.63**. Prices start floored at $0. If the exchange enables negative prices, the ladders extend below zero — and a barrel you own can cost you money.
+
+**Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
+• **Oilfield Operator** — owns 10,000 barrels. Hedge them. Scored on execution (P&L with the luck of unhedged barrels removed) minus a charge for unhedged barrels.
+• **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, more for both sides tight.
+• **Hedge Fund Analyst** — all cash and a private model that is right about two times in three. Paid a bonus for every lot taken.
+
+**Trading.** Click the **left (bid) side** of a ladder to buy there, the **right (offer) side** to sell. Cross the spread and you trade at once. Click your own size to cancel it. House bots quote wide and trade a little at random — the students are the market.
+
+**Scoring.** Each round you earn **0–100 points**: your percentile among seats with the same role. The session winner has the most points across all rounds. Join late and you simply start from zero.`;
