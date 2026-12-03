@@ -283,6 +283,9 @@ export default function Admin() {
                 spin (s) <input type="number" value={form.spinSeconds} onChange={(e) => set("spinSeconds", e.target.value)} />
               </label>
               <label>
+                role read time (s) <input type="number" value={form.revealSeconds} onChange={(e) => set("revealSeconds", e.target.value)} />
+              </label>
+              <label>
                 default scenario
                 <select value={form.scenario} onChange={(e) => set("scenario", e.target.value)}>
                   <option value="random">random</option>
@@ -365,6 +368,7 @@ function formFrom(ss) {
     seatSize: b.seatSize ?? DEFAULTS.seatSize,
     roundSeconds: b.roundSeconds ?? DEFAULTS.roundSeconds,
     spinSeconds: b.spinSeconds ?? DEFAULTS.spinSeconds,
+    revealSeconds: b.revealSeconds ?? DEFAULTS.revealSeconds,
     scenario: b.scenario ?? DEFAULTS.scenario,
     impliedSd: (b.impliedSdC ?? DEFAULTS.impliedSdC) / 100,
     showTheo: b.showTheo ?? DEFAULTS.showTheo,

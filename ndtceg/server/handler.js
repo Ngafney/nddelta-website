@@ -188,6 +188,7 @@ function readSessionParams(body, base = {}) {
     seatSize: Math.round(clamp(numOr(body.seatSize, b.seatSize), ...BOUNDS.seatSize)),
     roundSeconds: Math.round(clamp(numOr(body.roundSeconds, b.roundSeconds), ...BOUNDS.roundSeconds)),
     spinSeconds: Math.round(clamp(numOr(body.spinSeconds, b.spinSeconds), ...BOUNDS.spinSeconds)),
+    revealSeconds: Math.round(clamp(numOr(body.revealSeconds, b.revealSeconds ?? DEFAULTS.revealSeconds), ...BOUNDS.revealSeconds)),
     scenario: body.scenario && (SCENARIOS[body.scenario] || body.scenario === "random") ? body.scenario : b.scenario,
     showTheo: body.showTheo != null ? !!body.showTheo : b.showTheo,
     lateEntry: body.lateEntry != null ? !!body.lateEntry : b.lateEntry,
@@ -278,13 +279,17 @@ function dealRound(state, now, scenario) {
     ss.mix,
     rand
   );
-  const liveAt = now + ss.spinSeconds * 1000;
+  // The wheel spins for spinSeconds, then the role card stays up for
+  // revealSeconds so everyone can read their role before the pit opens.
+  const spinEndsAt = now + ss.spinSeconds * 1000;
+  const liveAt = spinEndsAt + (ss.revealSeconds ?? DEFAULTS.revealSeconds) * 1000;
   const round = {
     no,
     id: rid(5),
     world,
     K: world.K,
     dealtAt: now,
+    spinEndsAt,
     liveAt,
     endsAt: liveAt + world.T * 1000,
     lastAccrueAt: liveAt,
@@ -391,7 +396,7 @@ function runMaker(state, m, now) {
   for (const k of BOOK_ORDER) {
     const tick = BOOKS[k].tickC;
     const lim = orderBounds(round, k, t);
-    const half = k === "fut" ? 120 + rand() * 260 : Math.max(60, theo[k] * (0.06 + rand() * 0.08), sd * 0.05);
+    const half = k === "fut" ? 100 + rand() * 100 : Math.max(50, theo[k] * (0.04 + rand() * 0.04), sd * 0.03);
     let bid = Math.floor((theo[k] - half) / tick) * tick;
     let ask = Math.ceil((theo[k] + half) / tick) * tick;
     if (ask <= bid) ask = bid + tick;
@@ -579,6 +584,7 @@ function publicRound(state, now) {
     T: round.world.T,
     t: Math.round(t * 10) / 10,
     dealtAt: round.dealtAt,
+    spinEndsAt: round.spinEndsAt ?? round.liveAt,
     liveAt: round.liveAt,
     endsAt: round.endsAt,
     s0: round.world.s0,
@@ -1052,7 +1058,7 @@ export async function handle(method, route, body, query, nowArg) {
       const r = state.round;
       return {
         ...base,
-        session: { ...publicSession(state), scenario: state.session.scenario, bots: state.session.bots, impliedSdC: state.session.impliedSdC },
+        session: { ...publicSession(state), scenario: state.session.scenario, bots: state.session.bots, impliedSdC: state.session.impliedSdC, spinSeconds: state.session.spinSeconds, revealSeconds: state.session.revealSeconds ?? DEFAULTS.revealSeconds },
         round: publicRound(state, now),
         market: marketView(state, null),
         boards: boards(state, now),

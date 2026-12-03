@@ -194,7 +194,12 @@ export function RoleCard({ role, big = false, acct = null, round = null }) {
  * The slot machine. A reel of role cards spins and slows to land on yours,
  * timed to finish a beat before the pit opens.
  */
-export function Spin({ role, ms, onLanded, acct, round }) {
+/**
+ * `spinMs`: how long the reel turns. Then the role card holds: until
+ * `openAt` (the deal — everyone reads together, with a countdown), or, for a
+ * seat dealt in mid-round, until they hit START TRADING (or 30 s pass).
+ */
+export function Spin({ role, spinMs, openAt = null, now = Date.now(), onDone, acct, round }) {
   const reel = useMemo(() => {
     const seq = [];
     const n = 34;
@@ -212,7 +217,7 @@ export function Spin({ role, ms, onLanded, acct, round }) {
   const [phase, setPhase] = useState("spin");
   const [y, setY] = useState(0);
   const CARD = 132;
-  const dur = Math.max(1800, ms - 900);
+  const dur = Math.max(1800, spinMs);
   useEffect(() => {
     const target = (reel.length - 2) * CARD;
     const raf = requestAnimationFrame(() => setY(target));
@@ -230,7 +235,6 @@ export function Spin({ role, ms, onLanded, acct, round }) {
       setTimeout(() => {
         setPhase("landed");
         sfx.land();
-        onLanded?.();
       }, dur)
     );
     return () => {
@@ -263,6 +267,24 @@ export function Spin({ role, ms, onLanded, acct, round }) {
       ) : (
         <div className="landed-card">
           <RoleCard role={role} big acct={acct} round={round} />
+        </div>
+      )}
+      {phase === "landed" && (
+        <div className="reveal-bar">
+          {openAt ? (
+            <>
+              <div className="rb-text">
+                Read your role · the pit opens in <b>{Math.max(0, Math.ceil((openAt - now) / 1000))}s</b>
+              </div>
+              <div className="rb-track">
+                <i style={{ width: `${Math.max(0, Math.min(100, ((openAt - now) / 30000) * 100))}%` }} />
+              </div>
+            </>
+          ) : (
+            <button className="btn big go" onClick={onDone}>
+              START TRADING ▶
+            </button>
+          )}
         </div>
       )}
       {phase === "landed" && <Confetti fire={role} count={160} />}

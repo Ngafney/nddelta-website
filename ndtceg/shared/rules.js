@@ -139,6 +139,8 @@ export const DEFAULTS = {
   seatSize: 1, // 1 = individuals; 2–4 = teams sharing one account
   roundSeconds: 420,
   spinSeconds: 7,
+  /** After the wheel lands, the role card stays up this long so people can read it. */
+  revealSeconds: 30,
   scenario: "random",
   showTheo: true,
   lateEntry: true,
@@ -155,6 +157,7 @@ export const BOUNDS = {
   seatSize: [1, LIMITS.maxSeatSize],
   roundSeconds: [60, 1800],
   spinSeconds: [3, 20],
+  revealSeconds: [0, 120],
   makers: [0, LIMITS.maxMakers],
   takers: [0, LIMITS.maxTakers],
   makerEverySec: [1, 60],
