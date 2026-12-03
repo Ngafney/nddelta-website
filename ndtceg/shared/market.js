@@ -183,7 +183,27 @@ export function resolveScenario(key, rand) {
 
 /* ── building a round ─────────────────────────────────────────────────── */
 
-const SIGMA_C = 18; // cents per √second
+/**
+ * The path is FAIR VALUE plus NOISE AROUND IT:
+ *
+ *   spot(t) = μ(t) + X(t)
+ *
+ *   μ  — the fundamental: a slow random walk (σ ≈ 10¢/√s, about ±$2 over a
+ *        7-minute round) that the scenario's shocks jump, gliding in over a
+ *        few seconds. This is where "the news says oil should be".
+ *   X  — an Ornstein–Uhlenbeck wobble around it, dX = −θX dt + σ dW, with
+ *        θ = 0.06/s (half-life ≈ 11 s) and σ = 22¢/√s, so spot strays about
+ *        ±60¢ from fair and gets pulled back. Order flow pushes price around;
+ *        it doesn't stay pushed.
+ *
+ * Over minutes, that is the shape short-horizon commodity prices actually
+ * have: noisy, mean-reverting around a level that only news moves. (The
+ * long-horizon version of the same idea is Schwartz's one-factor commodity
+ * model: log price mean-reverting to a long-run level.)
+ */
+const SIGMA_MU_C = 10; // cents per √second, the fundamental's drift
+const OU_THETA = 0.06; // per second
+const OU_SIGMA_C = 22; // cents per √second
 
 /**
  * Everything the round will do, from its seed: the scenario, the opening
@@ -214,8 +234,9 @@ export function buildWorld(seed, { scenario = "random", T = DEFAULTS.roundSecond
     };
   });
   shocks.sort((a, b) => a.t - b.t);
-  const noise = Array.from({ length: T + 1 }, () => Math.round(gaussian(rand) * SIGMA_C));
-  const world = { seed, scenario: key, T, s0, K, shocks, noise, path: null, manual: [] };
+  const noise = Array.from({ length: T + 1 }, () => Math.round(gaussian(rand) * SIGMA_MU_C));
+  const ou = Array.from({ length: T + 1 }, () => Math.round(gaussian(rand) * OU_SIGMA_C));
+  const world = { seed, scenario: key, T, s0, K, shocks, noise, ou, path: null, fair: null, manual: [] };
   world.path = computePath(world);
   return world;
 }
@@ -227,24 +248,32 @@ export function negAt(world, t, forced = false) {
 }
 
 /**
- * Walk the path. Jumps glide in linearly over `glide` seconds; a `target`
- * shock resolves its jump against wherever spot is when it lands, so "drive
- * to −$30" means −$30 whatever happened before.
+ * Walk the path. Jumps move the fundamental and glide in linearly over
+ * `glide` seconds; a `target` shock resolves its jump against wherever the
+ * fundamental is when it lands, so "drive to −$30" means −$30 whatever
+ * happened before. Also sets world.fair (μ), which the analyst's model and
+ * the producer's storage gauge read.
  */
 export function computePath(world, forcedNegAt = null) {
   const { T, s0, noise } = world;
+  const ou = world.ou ?? new Array(T + 1).fill(0);
   const all = [...world.shocks, ...world.manual].sort((a, b) => a.t - b.t);
   const path = new Array(T + 1);
-  let base = s0; // the walk without pending glides
-  const pending = []; // { start, glide, total, applied }
+  const fair = new Array(T + 1);
+  let mu = s0;
+  let x = 0;
+  const pending = [];
   let k = 0;
   let negOn = false;
   for (let t = 0; t <= T; t++) {
-    if (t > 0) base += noise[t];
+    if (t > 0) {
+      mu += noise[t];
+      x = Math.round(x * (1 - OU_THETA) + ou[t]);
+    }
     while (k < all.length && all[k].t <= t) {
       const s = all[k++];
       if (s.unlockNeg) negOn = true;
-      const cur = base + pending.reduce((a, p) => a + (p.total - p.applied), 0);
+      const cur = mu + pending.reduce((a, p) => a + (p.total - p.applied), 0);
       const total = s.targetC != null ? s.targetC - cur : s.jumpC ?? 0;
       pending.push({ glide: Math.max(1, s.glide), total, applied: 0, left: Math.max(1, s.glide) });
     }
@@ -252,40 +281,63 @@ export function computePath(world, forcedNegAt = null) {
       if (p.left <= 0) continue;
       const step = p.left === 1 ? p.total - p.applied : Math.round(p.total / p.glide);
       p.applied += step;
-      base += step;
+      mu += step;
       p.left--;
     }
     if (forcedNegAt != null && t >= forcedNegAt) negOn = true;
     const floor = negOn ? PRICE.negFloorC : PRICE.floorC;
-    if (base < floor) base = floor + Math.abs(noise[t] % 40);
-    if (base > PRICE.capC - 100) base = PRICE.capC - 100;
-    path[t] = base;
+    if (mu < floor + 50) mu = floor + 50;
+    if (mu > PRICE.capC - 200) mu = PRICE.capC - 200;
+    fair[t] = mu;
+    path[t] = Math.max(floor, Math.min(PRICE.capC - 100, mu + x));
   }
+  world.fair = fair;
   return path;
 }
 
 /* ── private signals ──────────────────────────────────────────────────── */
 
+export const FORECAST_HORIZON = 90;
+
 /**
- * The analyst's model. Every `every` seconds it prints a forecast of where
- * spot settles. With probability `accuracy` it is on the right side of
- * current spot; otherwise it points the wrong way. The size of the call is
- * the real move times a fudge factor, so a confident-looking forecast can
- * still be confidently wrong. Each seat's model draws its own luck.
+ * The analyst's model. Every `every` seconds it calls where spot will be in
+ * the next ~90 seconds — not at the bell. It is reading the fundamental, so
+ * it only has something to say when news is coming:
+ *
+ *   - news inside the horizon (fair value will move ≥ $1.50): with
+ *     probability `accuracy` it calls the right direction, at 70–120% of the
+ *     real size; otherwise it calls the wrong direction, at 30–70% of it (a
+ *     wrong model is usually wrong and timid, not wrong and huge);
+ *   - nothing coming: a small call (±~$1) flagged as no strong signal.
+ *
+ * Calls are capped at 40% of spot (models underestimate tails), never go
+ * below zero before the exchange has enabled negative prices, and each seat's
+ * model draws its own luck.
  */
 export function analystForecasts(world, seatKey, t, { accuracy, every }) {
   const out = [];
-  const S = world.path[world.T];
+  const fair = world.fair ?? world.path;
+  const H = FORECAST_HORIZON;
   for (let b = 0; b * every <= t; b++) {
     const at = b * every;
     const spot = world.path[at];
     const r = rngFrom(`fc|${world.seed}|${seatKey}|${b}`);
-    const move = S - spot;
+    const move = fair[Math.min(world.T, at + H)] - fair[at];
+    const strong = Math.abs(move) >= 150;
     const right = r() < accuracy;
-    const mag = Math.max(150, Math.abs(move) * (0.6 + r() * 0.8) + gaussian(r) * 150);
-    const dir = Math.sign(move || 1) * (right ? 1 : -1);
-    const target = Math.round(spot + dir * mag);
-    out.push({ at, spotC: spot, targetC: target, conf: Math.round(55 + r() * 35) });
+    let pred;
+    if (strong) {
+      const mag = Math.abs(move) * (right ? 0.7 + r() * 0.5 : 0.3 + r() * 0.4);
+      pred = Math.sign(move) * (right ? 1 : -1) * mag;
+    } else {
+      pred = gaussian(r) * 90;
+    }
+    const cap = Math.max(400, 0.4 * Math.max(Math.abs(spot), 2000));
+    pred = Math.max(-cap, Math.min(cap, pred));
+    let target = Math.round(spot + pred);
+    if (!negAt(world, at)) target = Math.max(100, target);
+    target = Math.min(PRICE.capC - 100, target);
+    out.push({ at, horizon: H, spotC: spot, targetC: target, strong, conf: strong ? Math.round(58 + r() * 30) : Math.round(45 + r() * 12) });
   }
   return out;
 }
@@ -312,7 +364,7 @@ export function analystWhispers(world, seatKey, t, { accuracy, lead }) {
  * oil shows up in the tanks before it shows up on the screen.
  */
 export function storageAt(world, t) {
-  const ahead = world.path[Math.min(world.T, t + 20)];
+  const ahead = (world.fair ?? world.path)[Math.min(world.T, t + 20)];
   const pct = 58 + ((world.s0 - ahead) / 100) * 0.9;
   return Math.max(18, Math.min(100, Math.round(pct * 10) / 10));
 }

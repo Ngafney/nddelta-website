@@ -15,9 +15,12 @@ Served at **nddelta.com/ndtceg** · projector at `/ndtceg/board` · host at `/nd
 | **PUT** | max(K − S, 0) | $0.50 |
 
 One contract = 100 barrels. K is set near the opening spot (nearest $5).
-Spot follows a hidden, seeded path: a random walk (~±$3.70 over 7 minutes)
-plus the round's **shocks**: headlines that land at scripted seconds and
-glide in over a few seconds. Players see each headline when it lands, never
+Spot follows a hidden, seeded path: **spot = fair value μ + an
+Ornstein–Uhlenbeck wobble X**. μ is a slow random walk (~±$2 over 7 minutes)
+that the round's **shocks** jump: headlines that land at scripted seconds and
+glide in over a few seconds. X mean-reverts to zero (θ = 0.06/s, half-life
+≈ 11 s, typical size ±60¢): order flow pushes price around, but it doesn't stay
+pushed. Players see each headline when it lands, never
 its size. Settlement = spot at the bell.
 
 **Negative oil.** Prices are floored at $0 until the exchange enables negative
@@ -45,7 +48,7 @@ Every role starts each round worth **$1,000,000** at opening spot.
 | --- | --- | --- | --- |
 | **Oilfield Operator** | 10,000 bbl physical + cash | storage gauge that reads ~20 s ahead | P&L **minus the luck of unhedged barrels** (Σ delta·ΔS), minus $6/bbl × avg unhedged barrels |
 | **Market Maker** | 2,000 bbl + cash + $500k credit | can show size on credit | P&L + rebates: $20/s per book at best bid *or* offer (≥5 lots), $60/s for both inside $2 (crude) / $1 (options) |
-| **Hedge Fund Analyst** | all cash | model forecast of settlement + whispers ~15 s before headlines, **65% right on direction** | P&L + $20 per lot taken (cap $40k) |
+| **Hedge Fund Analyst** | all cash | model call of where spot is in 90 s (reads fair value: 65% right on direction when news is coming, small "no signal" call otherwise, capped at 40% of spot, never negative before the unlock) + whispers ~15 s before headlines | P&L + $20 per lot taken (cap $40k); limit orders are allowed, they just don't earn the bonus |
 
 Why strip out the producer's luck: everyone in the same role faces the same
 path, so on raw P&L an unhedged producer beats every hedger whenever oil

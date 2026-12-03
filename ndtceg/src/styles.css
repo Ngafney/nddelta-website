@@ -1973,6 +1973,34 @@ select:focus {
 .slot-pointer.r {
   right: -36px;
 }
+.reveal-bar {
+  width: min(520px, 92vw);
+  text-align: center;
+  animation: slidein 0.5s ease-out;
+}
+.rb-text {
+  font-size: 1.1rem;
+  color: var(--ink2);
+  margin-bottom: 8px;
+}
+.rb-text b {
+  font-family: var(--mono);
+  color: var(--rc);
+  font-size: 1.4rem;
+}
+.rb-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.rb-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rc), var(--ra));
+  box-shadow: 0 0 14px var(--rc);
+  transition: width 0.25s linear;
+}
 .landed-card {
   animation: slam 0.6s cubic-bezier(0.2, 1.8, 0.4, 1);
 }

@@ -103,7 +103,7 @@ export default function Board() {
 
       {status === "spin" && (
         <div className="bd-spin">
-          <h1 className="title-glow">DEALING ROLES</h1>
+          <h1 className="title-glow">{now < (round.spinEndsAt ?? round.liveAt) ? "DEALING ROLES" : "READ YOUR ROLE — PIT OPENS IN"}</h1>
           <div className="bd-roles">
             {ROLE_ORDER.map((r) => (
               <div key={r} className="bd-role spinning" style={{ "--rc": ROLES[r].color }}>

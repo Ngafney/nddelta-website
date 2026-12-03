@@ -25,7 +25,7 @@ const call = (m, r, body = {}, query = {}) => handle(m, r, body, { __ip: "t", ..
 const { token } = await call("POST", "admin/auth", { password: "123" });
 
 async function playScenario(scenario, nPlayers, seatSize) {
-  await call("POST", "admin/session", { token, name: `T-${scenario}`, rounds: 2, seatSize, roundSeconds: 120, spinSeconds: 3, scenario, bots: { makers: 3, takers: 3 } });
+  await call("POST", "admin/session", { token, name: `T-${scenario}`, rounds: 2, seatSize, roundSeconds: 120, spinSeconds: 3, revealSeconds: 2, scenario, bots: { makers: 3, takers: 3 } });
   const players = [];
   for (let i = 0; i < nPlayers; i++) {
     const j = await call("POST", "join", { name: `P${i}x${scenario.slice(0, 3)}`, deviceId: `dev-${scenario}-${i}-xxxxxxxx` });
@@ -45,7 +45,7 @@ async function playScenario(scenario, nPlayers, seatSize) {
     // Secrets: no future path, no settlement, no scenario name.
     const raw = JSON.stringify(s);
     ok(!raw.includes('"path"') && s.round.settleS == null && s.round.scenario == null, `${scenario}: nothing secret in a player read`);
-    clock += 3_100;
+    clock += 5_100;
     let late = null;
     for (let step = 0; step < 120; step += 2) {
       clock += 2_000;
