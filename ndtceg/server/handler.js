@@ -773,6 +773,10 @@ function publicRound(state, now) {
   // Spot history: every second so far, thinned to ≤ 600 points.
   const hist = round.world.path.slice(0, tt + 1);
   const step = Math.max(1, Math.ceil(hist.length / 600));
+  // Theo blackout: for a few seconds after each headline nobody sees fair
+  // value — read the news and decide. (The analyst's model is separate.)
+  const lastNews = Math.max(-Infinity, ...[...round.world.shocks, ...round.world.manual].filter((s) => s.t <= t).map((s) => s.t));
+  const blackout = !settled && t - lastNews < DEFAULTS.theoBlackoutSec ? Math.round((DEFAULTS.theoBlackoutSec - (t - lastNews)) * 10) / 10 : 0;
   const spotHist = hist.filter((_, i) => i % step === 0 || i === hist.length - 1);
   return {
     ...base,
@@ -791,7 +795,8 @@ function publicRound(state, now) {
     spotStep: step,
     neg,
     floorC: neg ? PRICE.negFloorC : PRICE.floorC,
-    theo: state.session.showTheo || settled ? { call: Math.round(mk.call), put: Math.round(mk.put), sd: Math.round(mk.sd), dCall: mk.dCall, dPut: mk.dPut } : null,
+    theoBlackout: blackout,
+    theo: (state.session.showTheo || settled) && !blackout ? { call: Math.round(mk.call), put: Math.round(mk.put), sd: Math.round(mk.sd), dCall: mk.dCall, dPut: mk.dPut } : null,
     books,
     headlines: headlinesUpTo(round, tt),
     settleS: settled ? round.settleS : null,

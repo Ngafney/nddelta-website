@@ -293,7 +293,7 @@ export default function App() {
   }
 
   const acct = st.acct;
-  const hud = <Hud session={session} round={round} acct={status === "live" || status === "spin" ? acct : null} seat={st.seat} now={now} sound={sound} onSound={() => {}} onRules={() => setRules(true)} />;
+  const hud = <Hud session={session} round={round} acct={status === "live" || status === "spin" ? acct : null} seat={st.seat} now={now} onRules={() => setRules(true)} />;
 
   if (status === "final") {
     return (

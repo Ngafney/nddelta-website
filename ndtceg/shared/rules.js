@@ -167,6 +167,8 @@ export const DEFAULTS = {
   spinSeconds: 7,
   /** After the wheel lands, the role card stays up this long so people can read it. */
   revealSeconds: 15,
+  /** After every headline, option theos are hidden from everyone for this long. */
+  theoBlackoutSec: 8,
   scenario: "random",
   showTheo: true,
   lateEntry: true,
@@ -213,6 +215,8 @@ export const BOTS = {
 /* ── copy ─────────────────────────────────────────────────────────────── */
 
 export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise, plus **shocks** — headlines that hit without warning. Three books expire at the bell and settle on **spot at the bell (S)**. **CRUDE** pays **S**. **CALL** pays **max(S − K, 0)**. **PUT** pays **max(K − S, 0)**. One contract = **100 barrels**.
+
+**Theo blackout.** For **8 seconds** after every headline, nobody sees the options' theo — read the news and decide which way to trade yourself.
 
 **Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
 • **Oilfield Operator** — your wells pump ~10,000 barrels over the round (trucks arrive at random). Keep your tank 90–110% hedged all round; scored on execution vs fair value minus time spent outside the band.
