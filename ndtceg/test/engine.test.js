@@ -18,6 +18,11 @@ function world(scenario = "choppy") {
   const w = buildWorld("eng-1", { scenario, T: 300 });
   return w;
 }
+function removeOrderFor(round, o) {
+  const b = round.books[o.mkt];
+  b.orders.splice(b.orders.indexOf(o), 1);
+}
+
 function mkState(w) {
   const now = 1_000_000;
   const round = { no: 1, id: "r", world: w, K: w.K, liveAt: now, endsAt: now + w.T * 1000, lastAccrueAt: now, negForced: false, books: newBooks(), accounts: {}, settleS: null };
@@ -182,6 +187,43 @@ for (const sc of ["pandemic", "strait", "whipsaw"]) {
   }
   const allThree = seats.filter((s) => Object.keys(hist[s]).length === 3).length;
   ok(allThree === 30, `after 3 rounds every seat but one played all three roles (${allThree}/31)`);
+}
+
+// George's lockout: short puts hedged with short crude pushes the worst case
+// to the $160 cap, where buying puts back only costs premium. Closing trades
+// at a sane price must still go through; opening risk must not.
+{
+  const w = world();
+  const { state, round, now } = mkState(w);
+  round.impliedSdC = 1200;
+  round.accounts.H = newAccount("H", "mm", w.s0, 0, { bot: true });
+  state.seats.H = { name: "H" };
+  const mk = marks(round, 0, 1200);
+  const putPx = Math.max(50, Math.floor(mk.put / 50) * 50);
+  const futPx = Math.floor(mk.fut / 100) * 100;
+  let sold = 0;
+  for (let i = 0; i < 400; i++) {
+    placeOrder(state, "H", "put", "B", putPx, 50, now);
+    placeOrder(state, "H", "fut", "B", futPx, 50, now);
+    let a = 0, b = 0;
+    try { a = placeOrder(state, "M", "put", "A", putPx, 10, now).filled; } catch {}
+    try { b = placeOrder(state, "M", "fut", "A", futPx, 5, now).filled; } catch {}
+    sold += a;
+    if (!a && !b) break;
+  }
+  const M = round.accounts.M;
+  ok(M.pos.put < -50 && M.pos.fut < 0, `MM got short ${-M.pos.put} puts and ${-M.pos.fut} crude`);
+  for (const o of [...round.books.put.orders, ...round.books.fut.orders]) if (o.sid === "H") removeOrderFor(round, o);
+  placeOrder(state, "H", "put", "A", putPx + 50, 50, now);
+  let r = null, err = null;
+  try { r = placeOrder(state, "M", "put", "B", putPx + 50, 20, now); } catch (e) { err = e.message; }
+  ok(r && r.filled === 20, `short-put MM can buy puts back (${err ?? "ok"})`);
+  // A silly price is not "closing": no handing cash to a friend.
+  for (const o of [...round.books.put.orders]) if (o.sid === "H") removeOrderFor(round, o);
+  placeOrder(state, "H", "put", "A", 4000, 5, now);
+  let e3 = null;
+  try { placeOrder(state, "M", "put", "B", 4000, 5, now); } catch (e) { e3 = e.code; }
+  ok(e3 === "margin", `a buyback at $40 for a ~$${(mk.put / 100).toFixed(2)} put is refused (${e3})`);
 }
 
 console.log(fails ? `\n${fails} FAILURE(S)` : "engine: all good");

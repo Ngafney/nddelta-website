@@ -304,6 +304,7 @@ function dealRound(state, now, scenario) {
     id: rid(5),
     world,
     K: world.K,
+    impliedSdC: ss.impliedSdC,
     dealtAt: now,
     spinEndsAt,
     liveAt,
@@ -1075,7 +1076,7 @@ export async function handle(method, route, body, query, nowArg) {
         checkNewsLock(state, p.seatId, now);
         accrue(state, now, state.session.impliedSdC);
         const r = placeOrder(state, p.seatId, mkt, side, px, qty, now, { by: p.name });
-        return { ok: true, filled: r.filled, resting: r.resting ? { id: r.resting.id, qty: r.resting.qty } : null, canceled: r.canceled, trades: r.trades.length };
+        return { ok: true, filled: r.filled, resting: r.resting ? { id: r.resting.id, qty: r.resting.qty } : null, canceled: r.canceled, selfCanceled: r.selfCanceled, trades: r.trades.length };
       });
     }
 

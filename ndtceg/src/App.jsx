@@ -211,7 +211,8 @@ export default function App() {
     sfx.click();
     try {
       const r = await api.post("order", withPlayer(player, { mkt, side, px, qty: size }));
-      if (r.canceled) toast(`${r.canceled} lots dropped — margin`, "warn");
+      if (r.selfCanceled) toast(`pulled your own ${side === "B" ? "offer" : "bid"} first — you can't trade with yourself`, "warn");
+      if (r.canceled) toast(`${r.canceled} lots dropped — margin / order limit`, "warn");
       if (!r.filled && r.resting) toast(`${side === "B" ? "BID" : "OFFER"} ${r.resting.qty} ${BOOKS[mkt].name} @ ${bare(px)}`, "rest");
       pull();
     } catch (er) {
