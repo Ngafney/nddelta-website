@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-04.4";
+export const GAME_VERSION = "2026-12-04.5";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
