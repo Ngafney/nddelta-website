@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-04.2";
+export const GAME_VERSION = "2026-12-04.3";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -65,10 +65,10 @@ export const ROLES = {
     accent: "#ff6a00",
     physBbl: 10_000, // expected production over the round
     creditC: 0,
-    goal: "Your wells pump ~10,000 barrels over the round — trucks roll in at random. Sell your production forward and beat the round's average price. Be 90–110% hedged at the bell.",
-    edge: "Field desk: you see storage at the delivery hub filling up ~20s before the market does. Filling = sell now. Draining = wait.",
-    score: "(your average hedge price − the round's average spot) × barrels hedged, minus $8 for every barrel outside the 90–110% hedge band at the bell.",
-    tips: ["Sell CRUDE (or buy PUTs) — timing is the game", "You can pre-hedge oil that hasn't arrived yet", "Production is random: don't over-hedge a slow field", "Be 90–110% hedged at the bell or pay $8/bbl"],
+    goal: "Your wells pump ~10,000 barrels over the round — trucks roll in at random. Keep the oil in your tank 90–110% hedged the whole round, and get good prices doing it.",
+    edge: "Dispatch board: you see the next trucks coming before they arrive, so you can hedge ahead of them.",
+    score: "Execution (every fill vs fair value at that moment) minus a penalty for every second your hedge sits outside 90–110% of the oil in your tank ($8 per barrel, averaged over the round).",
+    tips: ["Sell CRUDE (or buy PUTs) as the trucks come in", "Stay inside the green band — every second outside costs", "Post offers above spot instead of dumping at the bid", "Don't over-hedge: oil you haven't got yet doesn't count"],
   },
   mm: {
     key: "mm",
@@ -102,7 +102,7 @@ export const ROLES = {
 export const ROLE_ORDER = ["producer", "mm", "analyst"];
 
 export const SCORING = {
-  /** Producer: hedge band at the bell (±10% of production) and the penalty per barrel outside it. */
+  /** Producer: hedge band (±10% of the oil in the tank) and the penalty per barrel outside it, time-averaged. */
   producerBand: 0.1,
   producerPenaltyC: 800, // $8 / bbl
   /** MM rebates, cents per second per book. */
@@ -214,10 +214,8 @@ export const BOTS = {
 
 export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise, plus **shocks** — headlines that hit without warning. Three books expire at the bell and settle on **spot at the bell (S)**. **CRUDE** pays **S**. **CALL** pays **max(S − K, 0)**. **PUT** pays **max(K − S, 0)**. One contract = **100 barrels**.
 
-**Negative oil.** In April 2020 WTI settled at **−$37.63**. Prices start floored at $0. If the exchange enables negative prices, the ladders extend below zero — and a barrel you own can cost you money.
-
 **Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
-• **Oilfield Operator** — your wells pump ~10,000 barrels over the round (trucks arrive at random). Sell it forward and beat the round's average price; be 90–110% hedged at the bell.
+• **Oilfield Operator** — your wells pump ~10,000 barrels over the round (trucks arrive at random). Keep your tank 90–110% hedged all round; scored on execution vs fair value minus time spent outside the band.
 • **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, pro-rata to your share of the size there, more for both sides tight. When a headline lands your desk is locked for a few seconds: everyone else sees the news first.
 • **Hedge Fund Analyst** — all cash and a private short-horizon model that is right about two times in three when news is coming. Paid a bonus for every lot taken.
 

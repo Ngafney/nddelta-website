@@ -577,29 +577,24 @@ function simAct(state, seat, now) {
   }
 
   if (acct.role === "producer") {
+    // Keep the tank 90–110% hedged: target short = the oil in the tank, plus
+    // any truck landing in the next few seconds (the dispatch board). Inside
+    // the band, work an offer a dollar over spot; outside it, take.
     const produced = acct.pos.phys * 100;
-    const total = produced + expectedRemainingBbl(round.world, t);
-    const stNow = storageAt(round.world, tt);
-    const stThen = storageAt(round.world, Math.max(0, tt - 15));
-    const trend = stNow - stThen; // filling → prices about to fall
-    let frac = Math.min(1, t / (0.85 * T));
-    if (trend > 1) frac = Math.min(1, frac + 0.3);
-    else if (trend < -1) frac = Math.max(0, frac - 0.2);
-    if (t > 0.85 * T) frac = 1;
-    const targetShortLots = Math.round((total * frac) / 100);
-    const shortNow = -acct.pos.fut;
-    const gap = targetShortLots - shortNow;
-    if (gap >= 3) {
-      const urgent = trend > 1 || t > 0.85 * T;
-      if (urgent) take("fut", "A", Math.min(20, gap));
+    const soon = (round.world.prod?.arrivals ?? []).filter((a) => a.t > t && a.t <= t + 4).reduce((n, a) => n + a.bbl, 0);
+    const targetShortLots = Math.round((produced + soon) / 100);
+    const net = produced + acct.pos.fut * 100;
+    const outside = Math.abs(net) > 0.1 * produced;
+    const gap = targetShortLots + acct.pos.fut; // lots still to sell (negative: over-hedged)
+    cancelAll(round, seat.id, "fut");
+    if (gap >= 1) {
+      if (outside || t > T - 15) take("fut", "A", Math.min(20, gap));
       else {
-        // patient: offer a tick over spot and let buyers come
-        cancelAll(round, seat.id, "fut");
         const L = lim("fut");
         const px = clamp(snap("fut", spot + 100, 1), L.min, L.max);
         quiet(() => placeOrder(state, seat.id, "fut", "A", px, Math.min(15, gap), now, { by: "sim" }));
       }
-    } else if (gap <= -5) take("fut", "B", Math.min(15, -gap));
+    } else if (gap <= -1 && outside) take("fut", "B", Math.min(15, -gap));
   }
 }
 
@@ -845,6 +840,7 @@ function acctView(state, acct, now) {
       storageHist: stor,
       ...sc.hedge,
       arrivals,
+      upcoming: (w.prod?.arrivals ?? []).filter((a) => a.t > t && a.t <= t + 45).slice(0, 4).map((a) => ({ in: Math.round((a.t - t) * 10) / 10, bbl: a.bbl })),
       trucks: (w.prod?.arrivals ?? []).filter((a) => a.t <= tt).length,
       lambda: w.prod?.lambda ?? 0,
       meanBbl: w.prod?.meanBbl ?? 0,

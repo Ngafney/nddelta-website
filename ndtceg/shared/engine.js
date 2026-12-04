@@ -539,11 +539,27 @@ export function accrue(state, now, impliedSdC) {
         acct.rebateSec[r.both ? "both" : "one"] += dt;
       }
     } else if (acct.role === "producer") {
-      // The trucks that rolled in since the last write.
+      // How far outside the hedge band this seat sat over the interval
+      // (measured against the oil in its tank at the start of it) …
+      const out = bandOutside(acct, mk);
+      acct.bandInt = (acct.bandInt ?? 0) + out * dt;
+      acct.bandT = (acct.bandT ?? 0) + dt;
+      if (out === 0) acct.inBandT = (acct.inBandT ?? 0) + dt;
+      // … then the trucks that rolled in since the last write.
       if (round.world.prod) acct.pos.phys = Math.round(producedBbl(round.world, elapsed(round, until)) / MULT);
     }
   }
   round.lastAccrueAt = until;
+}
+
+/**
+ * Barrels of exposure outside the hedge band: net delta (tank + futures +
+ * option deltas) beyond ±producerBand of the oil actually in the tank.
+ */
+export function bandOutside(acct, mk) {
+  const produced = acct.pos.phys * MULT;
+  const net = deltaBbl(acct, mk);
+  return Math.max(0, Math.abs(net) - SCORING.producerBand * produced);
 }
 
 /* ── the news lock ────────────────────────────────────────────────────── */
@@ -606,36 +622,35 @@ export function scoreOf(round, acct, mk) {
   if (acct.role === "analyst") bonus = acct.takeBonusC;
   let hedge = null;
   if (acct.role === "producer") {
-    // Benchmark: the time-weighted average spot over the time this seat has
-    // been in the round. Every barrel sold forward (futures 1:1, options by
-    // their delta when traded) scores (spot at the trade − benchmark), plus
-    // how well it was executed against spot / theo.
-    const t = round.settleS != null ? round.world.T : Math.min(round.world.T, mk.t ?? round.world.T);
-    const B = twapC(round.world, acct.joinedT ?? 0, t);
+    // Two parts, neither of which depends on which way oil went:
+    //  1. EXECUTION — every fill scored against fair value at the moment it
+    //     traded (spot for crude, theo for options): sell above fair, gain;
+    //     dump into the bid, pay the spread.
+    //  2. HEDGE BAND — every second, the barrels sitting outside 90–110%
+    //     hedged against the oil in the tank cost a penalty; averaged over
+    //     the round, × producerPenaltyC per barrel. Trucks keep arriving, so
+    //     staying in the band means hedging as the oil comes in.
     const h = acct.hedge ?? { a1: 0, a2: 0, a3: 0 };
-    const exec = Math.round(h.a1 - B * h.a2 + h.a3);
-    // The mandate: at the bell, net exposure within ±10% of production. Live,
-    // it is projected against production expected by the bell.
-    const produced = ((round.settleS != null ? acct.settledPos?.phys : acct.pos.phys) ?? 0) * MULT;
-    const expRem = round.settleS != null ? 0 : expectedRemainingBbl(round.world, t);
-    const target = produced + expRem;
-    const net = (round.settleS != null ? acct.bellDelta ?? 0 : deltaBbl(acct, mk)) + expRem;
-    const outside = Math.max(0, Math.abs(net) - SCORING.producerBand * target);
-    risk = Math.round(outside * SCORING.producerPenaltyC);
-    avgDelta = net;
+    const exec = Math.round(h.a3);
+    const span = Math.max(1, (round.world.T ?? 1) - (acct.joinedT ?? 0));
+    const avgOutside = (acct.bandInt ?? 0) / span;
+    risk = Math.round(avgOutside * SCORING.producerPenaltyC);
+    const settled = round.settleS != null;
+    const produced = ((settled ? acct.settledPos?.phys : acct.pos.phys) ?? 0) * MULT;
+    const net = settled ? acct.bellDelta ?? 0 : deltaBbl(acct, mk);
+    const outsideNow = Math.max(0, Math.abs(net) - SCORING.producerBand * produced);
     hedge = {
-      benchmarkC: Math.round(B),
       soldBbl: Math.round(h.a2),
-      avgPriceC: h.a2 ? Math.round((h.a1 + h.a3) / h.a2) : null,
       execC: exec,
+      edgePerBblC: h.a2 ? Math.round((h.a3 / h.a2) * 100) / 100 : null,
       producedBbl: produced,
-      expRemBbl: expRem,
-      targetBbl: target,
       netBbl: Math.round(net),
-      hedgedPct: target ? Math.round((1 - net / target) * 100) : 0,
-      outsideBbl: Math.round(outside),
+      hedgedPct: produced ? Math.round((1 - net / produced) * 100) : 0,
+      outsideBbl: Math.round(outsideNow),
+      avgOutsideBbl: Math.round(avgOutside),
+      inBandPct: acct.bandT ? Math.round(((acct.inBandT ?? 0) / acct.bandT) * 100) : 0,
     };
-    return { valueC: value, pnlC: pnl, bonusC: 0, riskC: risk, luckC: 0, avgDelta: Math.round(avgDelta), hedge, scoreC: exec - risk };
+    return { valueC: value, pnlC: pnl, bonusC: 0, riskC: risk, luckC: 0, avgDelta: Math.round(avgOutside), hedge, scoreC: exec - risk };
   }
   return { valueC: value, pnlC: pnl, bonusC: bonus, riskC: risk, luckC: luck, avgDelta: Math.round(avgDelta), scoreC: pnl - luck + bonus - risk };
 }
