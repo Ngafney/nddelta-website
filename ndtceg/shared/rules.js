@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-04.6";
+export const GAME_VERSION = "2026-12-04.7";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -167,6 +167,8 @@ export const DEFAULTS = {
   spinSeconds: 7,
   /** After the wheel lands, the role card stays up this long so people can read it. */
   revealSeconds: 15,
+  /** Round 1 of a session opens with this long of tutorial for everyone (0 = off). */
+  tutorialSeconds: 180,
   /** After every headline, option theos are hidden from everyone for this long. */
   theoBlackoutSec: 8,
   scenario: "random",
@@ -186,6 +188,7 @@ export const BOUNDS = {
   roundSeconds: [60, 1800],
   spinSeconds: [3, 20],
   revealSeconds: [0, 120],
+  tutorialSeconds: [0, 600],
   makers: [0, LIMITS.maxMakers],
   takers: [0, LIMITS.maxTakers],
   makerEverySec: [1, 60],

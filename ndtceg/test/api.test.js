@@ -25,7 +25,7 @@ const call = (m, r, body = {}, query = {}) => handle(m, r, body, { __ip: "t", ..
 const { token } = await call("POST", "admin/auth", { password: "123" });
 
 async function playScenario(scenario, nPlayers, seatSize) {
-  await call("POST", "admin/session", { token, name: `T-${scenario}`, rounds: 2, seatSize, roundSeconds: 120, spinSeconds: 3, revealSeconds: 2, scenario, bots: { makers: 3, takers: 3 } });
+  await call("POST", "admin/session", { token, name: `T-${scenario}`, rounds: 2, seatSize, roundSeconds: 120, spinSeconds: 3, revealSeconds: 2, tutorialSeconds: 0, scenario, bots: { makers: 3, takers: 3 } });
   const players = [];
   for (let i = 0; i < nPlayers; i++) {
     const j = await call("POST", "join", { name: `P${i}x${scenario.slice(0, 3)}`, deviceId: `dev-${scenario}-${i}-xxxxxxxx` });
@@ -120,9 +120,27 @@ async function playScenario(scenario, nPlayers, seatSize) {
 let traded = 0;
 for (const sc of SCENARIO_ORDER) await playScenario(sc, sc === "strait" ? 12 : 10, sc === "cartel" ? 2 : 1);
 
+// Round 1 opens with the tutorial phase: the wheel waits tutorialSeconds; later rounds don't.
+{
+  await call("POST", "admin/session", { token, name: "TutPhase", roundSeconds: 60, spinSeconds: 3, revealSeconds: 2, tutorialSeconds: 120 });
+  const p = await call("POST", "join", { name: "TutP", deviceId: "dev-tutphase-xxxxxxxx" });
+  const d1 = await call("POST", "admin/deal", { token });
+  ok(d1.round.tutorialEndsAt - clock === 120_000 && d1.round.liveAt - clock === 125_000, `round 1 holds 120s for the tutorial (live in ${(d1.round.liveAt - clock) / 1000}s)`);
+  clock += 60_000;
+  let s = await call("GET", "state", {}, p);
+  ok(s.round.status === "spin", "still in the tutorial phase at 60s");
+  clock += 66_000;
+  s = await call("GET", "state", {}, p);
+  ok(s.round.status === "live", `live after tutorial + spin + read (got ${s.round.status})`);
+  clock += 61_000;
+  await call("GET", "state", {}, p);
+  const d2 = await call("POST", "admin/deal", { token });
+  ok(d2.round.tutorialEndsAt === clock && d2.round.liveAt - clock === 5_000, "round 2 has no tutorial phase");
+}
+
 // The default session: 5 rounds, "random" deals every scenario exactly once.
 for (let rep = 0; rep < 3; rep++) {
-  await call("POST", "admin/session", { token, name: `Deck${rep}`, roundSeconds: 60, spinSeconds: 3, revealSeconds: 0 });
+  await call("POST", "admin/session", { token, name: `Deck${rep}`, roundSeconds: 60, spinSeconds: 3, revealSeconds: 0, tutorialSeconds: 0 });
   await call("POST", "join", { name: `Deck${rep}p`, deviceId: `dev-deck-${rep}-xxxxxxxx` });
   const seen = [];
   for (let r = 0; r < 5; r++) {

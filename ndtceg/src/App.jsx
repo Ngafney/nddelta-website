@@ -31,12 +31,14 @@ export default function App() {
   const [spunFor, setSpunFor] = useState(null);
   const [flash, setFlash] = useState({});
   const [mTab, setMTab] = useState("books");
-  // the flyover: once per browser before the first round (or ?tutorial=1)
+  // the flyover: everyone gets it when round 1 of a session is dealt (the
+  // server holds the wheel for it); the lobby button replays it any time.
   const [tutorial, setTutorial] = useState(() => new URLSearchParams(location.search).has("tutorial"));
-  const tutorialSeen = useRef(loadPref("tutorialSeen", false));
+  const [tutDoneFor, setTutDoneFor] = useState(null);
+  const tutRound = useRef(null);
   const closeTutorial = useCallback(() => {
     setTutorial(false);
-    tutorialSeen.current = true;
+    setTutDoneFor(tutRound.current);
     savePref("tutorialSeen", true);
   }, []);
   const skew = useRef(0);
@@ -246,14 +248,21 @@ export default function App() {
     }
   };
 
-  const statusNow = (st?.round ?? cfg?.round)?.status;
+  const roundNow = st?.round ?? cfg?.round;
+  const statusNow = roundNow?.status;
+  // the tutorial phase: round 1 dealt, wheel held until tutorialEndsAt
+  const tutPhase = statusNow === "spin" && roundNow?.tutorialEndsAt > now;
+  tutRound.current = tutPhase ? roundNow.id : null;
   useEffect(() => {
     if (!player || !st?.seat) return;
-    if (!tutorialSeen.current && (statusNow === "lobby" || statusNow === "settled" || statusNow === "idle")) setTutorial(true);
-  }, [player, st?.seat, statusNow]);
+    if (tutPhase && tutDoneFor !== roundNow.id) setTutorial(true);
+  }, [player, st?.seat, tutPhase, roundNow?.id, tutDoneFor]);
   useEffect(() => {
-    if (tutorial && (statusNow === "spin" || statusNow === "live") && !new URLSearchParams(location.search).has("tutorial")) closeTutorial();
-  }, [tutorial, statusNow, closeTutorial]);
+    if (tutorial && !tutPhase && (statusNow === "spin" || statusNow === "live") && !new URLSearchParams(location.search).has("tutorial")) {
+      setTutorial(false);
+      savePref("tutorialSeen", true);
+    }
+  }, [tutorial, tutPhase, statusNow]);
 
   /* ── routing ── */
 
@@ -266,7 +275,7 @@ export default function App() {
       <Toasts toasts={toasts} />
       {rules && <Rules onClose={() => setRules(false)} />}
       {err && player && <div className="neterr">⚠ {err}</div>}
-      {tutorial && <Tutorial onClose={closeTutorial} />}
+      {tutorial && <Tutorial onClose={closeTutorial} startsInMs={tutPhase ? roundNow.tutorialEndsAt - now : null} />}
       {stale && (
         <button className="stalebar" onClick={() => location.reload()}>
           ⟳ The game was updated — tap to reload (it reloads by itself after this round)
@@ -315,6 +324,29 @@ export default function App() {
   }
   // the slot machine: at the deal (card holds until the pit opens), or when
   // dealt in late (card holds until they choose to start, or 30 s)
+  if (tutPhase) {
+    const left = Math.max(0, Math.ceil((round.tutorialEndsAt - now) / 1000));
+    return (
+      <div className="app">
+        {hud}
+        <div className="tutwait">
+          <div className="tw-card">
+            <i>ROUND 1</i>
+            <h2>You're ready ✓</h2>
+            <p>The wheel deals roles in</p>
+            <b className="tw-clock">
+              {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+            </b>
+            <p className="tw-sub">Everyone's finishing the tutorial. Stay on this screen.</p>
+            <button className="btn" onClick={() => setTutorial(true)}>
+              ✈️ REPLAY THE TUTORIAL
+            </button>
+          </div>
+        </div>
+        {common}
+      </div>
+    );
+  }
   const spinKey = acct ? `${round.id}` : null;
   const lateDeal = status === "live" && acct && acct.joinedT > 0 && round.t - acct.joinedT < 15;
   if (acct && spinKey !== spunFor && (status === "spin" || lateDeal)) {
