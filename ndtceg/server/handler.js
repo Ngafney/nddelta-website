@@ -59,8 +59,9 @@ import {
   auditRound,
   zeroPos,
   newsLock,
+  scoreOf as scoreOfAcct,
 } from "../shared/engine.js";
-import { buildWorld, computePath, analystForecasts, analystWhispers, storageAt, SCENARIOS, SCENARIO_ORDER, remainingSd, producedBbl } from "../shared/market.js";
+import { buildWorld, computePath, analystForecasts, analystWhispers, storageAt, SCENARIOS, SCENARIO_ORDER, remainingSd, producedBbl, expectedRemainingBbl } from "../shared/market.js";
 import { BOOKS, BOOK_ORDER, ROLES, ROLE_ORDER, LIMITS, DEFAULTS, BOUNDS, PHASES, BOTS, SCORING, RULES_TEXT, PRICE, STARTING_VALUE_C, GAME_VERSION } from "../shared/rules.js";
 import { rngFrom } from "../shared/rng.js";
 
@@ -465,6 +466,160 @@ function runBots(state, now) {
   return fired;
 }
 
+
+/* ── test teams ("sims") ─────────────────────────────────────────────── */
+
+/**
+ * Practice opponents that join as real seats: dealt roles like everyone,
+ * scored and ranked like everyone, and playing their role the way a decent
+ * team would — using only what that role can see on its own screen.
+ *
+ *   OPERATOR  sells production forward on a schedule that finishes ~85% of
+ *             the way through the round, leans in when the storage gauge is
+ *             filling and holds back when it drains, then squares to ~100% of
+ *             production before the bell (futures only).
+ *   MAKER     quotes all three books around spot / theo, $1–2 wide on crude
+ *             and $1 on options, 5–10 lots, skewed against its inventory;
+ *             it can't touch its quotes during the news lock, like anyone.
+ *   ANALYST   builds a crude position in the direction of the whisper (just
+ *             before a headline) or the model's strong call, sized to the
+ *             call, by taking liquidity; with no signal it drifts to flat.
+ */
+const SIM_NAMES = ["Golden Domers", "Rockne Quant", "Dillon Delta", "Stepan Spreads", "Hesburgh Hedgers", "Lyons Liquidity", "Keough Gamma", "Basilica Beta", "Fisher Fills", "Morrissey Macro", "Zahm Arb", "Alumni Alpha"];
+
+function addSims(state, n, now) {
+  const have = Object.values(state.players).filter((p) => p.sim).length;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const idx = (have + i) % SIM_NAMES.length;
+    const name = `🤖 ${SIM_NAMES[idx]}${have + i >= SIM_NAMES.length ? ` ${Math.floor((have + i) / SIM_NAMES.length) + 1}` : ""}`;
+    const pid = `sim-${rid(4)}`;
+    state.players[pid] = { id: pid, name, device: null, seatId: null, joinedAt: now, sim: true };
+    const seat = createSeat(state, name, pid, now);
+    seat.sim = true;
+    dealLate(state, seat, now);
+    out.push(name);
+  }
+  return out;
+}
+
+function removeSims(state) {
+  let n = 0;
+  for (const p of Object.values(state.players)) {
+    if (!p.sim) continue;
+    const seat = p.seatId ? state.seats[p.seatId] : null;
+    if (seat) {
+      seat.members = seat.members.filter((m) => m !== p.id);
+      if (state.round?.accounts[seat.id]) cancelAll(state.round, seat.id);
+    }
+    delete state.players[p.id];
+    n++;
+  }
+  return n;
+}
+
+const simSeats = (state) => Object.values(state.seats).filter((s) => s.sim && s.members.length && state.round?.accounts[s.id]);
+
+function simAct(state, seat, now) {
+  const round = state.round;
+  const acct = round.accounts[seat.id];
+  const t = elapsed(round, now);
+  const tt = Math.floor(t);
+  const T = round.world.T;
+  const rand = rngFrom(`sim|${round.id}|${seat.id}|${tt}|${state.seq}`);
+  const mk = marks(round, t, state.session.impliedSdC);
+  const spot = mk.fut;
+  const tick = (k) => BOOKS[k].tickC;
+  const snap = (k, v, dir) => (dir > 0 ? Math.ceil(v / tick(k)) : Math.floor(v / tick(k))) * tick(k);
+  const lim = (k) => orderBounds(round, k, t);
+  const take = (k, side, qty) => {
+    const touch = side === "B" ? bestAsk(round, k) : bestBid(round, k);
+    if (touch == null || qty <= 0) return;
+    const L = lim(k);
+    const px = clamp(side === "B" ? touch + tick(k) * 2 : touch - tick(k) * 2, L.min, L.max);
+    quiet(() => placeOrder(state, seat.id, k, side, px, Math.min(50, Math.round(qty)), now, { ioc: true, by: "sim" }));
+  };
+
+  if (acct.role === "mm") {
+    if (newsLock(round, t)) return;
+    cancelAll(round, seat.id);
+    for (const k of BOOK_ORDER) {
+      const theo = k === "fut" ? spot : mk[k];
+      const delta = k === "fut" ? 1 : k === "call" ? mk.dCall : mk.dPut;
+      const inv = acct.pos[k] + (k === "fut" ? acct.pos.phys : 0);
+      const skew = -inv * Math.abs(delta) * (k === "fut" ? 4 : 2); // cents per lot held
+      const half = k === "fut" ? (rand() < 0.5 ? 50 : 100) : 50;
+      const L = lim(k);
+      const bid = snap(k, theo + skew - half, -1);
+      let ask = snap(k, theo + skew + half, 1);
+      if (ask <= bid) ask = bid + tick(k);
+      const size = 5 + Math.floor(rand() * 6);
+      const heavy = Math.abs(inv) > 40;
+      if (bid >= L.min && bid <= L.max && !(k !== "fut" && bid <= 0) && !(heavy && inv > 0)) quiet(() => placeOrder(state, seat.id, k, "B", bid, size, now, { by: "sim" }));
+      if (ask >= L.min && ask <= L.max && !(heavy && inv < 0)) quiet(() => placeOrder(state, seat.id, k, "A", ask, size, now, { by: "sim" }));
+    }
+    return;
+  }
+
+  if (acct.role === "analyst") {
+    const cfg = state.session.analyst;
+    const fc = analystForecasts(round.world, seat.id, tt, { accuracy: cfg.accuracy, every: cfg.forecastEverySec }).at(-1);
+    const wh = analystWhispers(round.world, seat.id, tt, { accuracy: cfg.accuracy, lead: cfg.whisperLeadSec }).filter((w) => !w.landed).at(-1);
+    let target = 0;
+    if (wh) target = wh.up ? 30 : -30;
+    else if (fc?.strong) target = Math.sign(fc.targetC - fc.spotC) * Math.min(40, Math.round(Math.abs(fc.targetC - fc.spotC) / 100) * 4 + 6);
+    if (t > T - 10) target = acct.pos.fut; // hold into the bell
+    const gap = target - acct.pos.fut;
+    if (Math.abs(gap) >= 3) take("fut", gap > 0 ? "B" : "A", Math.min(15, Math.abs(gap)));
+    // now and then express the view in options too
+    if (Math.abs(target) >= 20 && rand() < 0.2) take(target > 0 ? "call" : "put", "B", 5);
+    return;
+  }
+
+  if (acct.role === "producer") {
+    const produced = acct.pos.phys * 100;
+    const total = produced + expectedRemainingBbl(round.world, t);
+    const stNow = storageAt(round.world, tt);
+    const stThen = storageAt(round.world, Math.max(0, tt - 15));
+    const trend = stNow - stThen; // filling → prices about to fall
+    let frac = Math.min(1, t / (0.85 * T));
+    if (trend > 1) frac = Math.min(1, frac + 0.3);
+    else if (trend < -1) frac = Math.max(0, frac - 0.2);
+    if (t > 0.85 * T) frac = 1;
+    const targetShortLots = Math.round((total * frac) / 100);
+    const shortNow = -acct.pos.fut;
+    const gap = targetShortLots - shortNow;
+    if (gap >= 3) {
+      const urgent = trend > 1 || t > 0.85 * T;
+      if (urgent) take("fut", "A", Math.min(20, gap));
+      else {
+        // patient: offer a tick over spot and let buyers come
+        cancelAll(round, seat.id, "fut");
+        const L = lim("fut");
+        const px = clamp(snap("fut", spot + 100, 1), L.min, L.max);
+        quiet(() => placeOrder(state, seat.id, "fut", "A", px, Math.min(15, gap), now, { by: "sim" }));
+      }
+    } else if (gap <= -5) take("fut", "B", Math.min(15, -gap));
+  }
+}
+
+function runSims(state, now) {
+  const round = state.round;
+  round.simNext ??= {};
+  let fired = false;
+  for (const seat of simSeats(state)) {
+    const next = round.simNext[seat.id] ?? round.liveAt + 800 + Math.floor(Math.random() * 1500);
+    if (now < next) {
+      round.simNext[seat.id] = next;
+      continue;
+    }
+    round.simNext[seat.id] = now + 1200 + Math.floor(Math.random() * 1400);
+    simAct(state, seat, now);
+    fired = true;
+  }
+  return fired;
+}
+
 /* ── the clock ────────────────────────────────────────────────────────── */
 
 function applyDue(state, now) {
@@ -478,6 +633,7 @@ function applyDue(state, now) {
     const until = Math.min(now, r.endsAt);
     accrue(state, until, state.session.impliedSdC);
     if (runBots(state, until)) changed = true;
+    if (runSims(state, until)) changed = true;
     if (now >= r.endsAt) {
       finishRound(state, now);
       changed = true;
@@ -492,7 +648,8 @@ function isDue(state, now) {
   const r = state.round;
   if (now >= r.endsAt) return true;
   const cfg = r.bots.cfg;
-  return r.bots.makers.some((m, i) => i < cfg.makers && m.nextAt != null && now >= m.nextAt) || r.bots.takers.some((m, i) => i < cfg.takers && m.nextAt != null && now >= m.nextAt);
+  const simDue = simSeats(state).some((s) => (r.simNext?.[s.id] ?? 0) <= now);
+  return simDue || r.bots.makers.some((m, i) => i < cfg.makers && m.nextAt != null && now >= m.nextAt) || r.bots.takers.some((m, i) => i < cfg.takers && m.nextAt != null && now >= m.nextAt);
 }
 
 async function readAdvanced(now) {
@@ -1068,6 +1225,16 @@ export async function handle(method, route, body, query, nowArg) {
       });
     }
 
+    case "POST admin/sims": {
+      await requireAdmin(body);
+      return tx((state) => {
+        const n = Math.round(clamp(numOr(body.count, 8), 0, 12));
+        if (n === 0) return { ok: true, removed: removeSims(state) };
+        const added = addSims(state, n, now);
+        return { ok: true, added };
+      });
+    }
+
     case "POST admin/kick": {
       await requireAdmin(body);
       return tx((state) => {
@@ -1116,7 +1283,8 @@ export async function handle(method, route, body, query, nowArg) {
               shocks: [...r.world.shocks, ...r.world.manual].sort((a, b) => a.t - b.t).map((s) => ({ id: s.id, t: s.t, head: s.head, sev: s.sev, jumpC: s.jumpC, targetC: s.targetC, unlockNeg: s.unlockNeg })),
             }
           : null,
-        players: Object.values(state.players).map((p) => ({ id: p.id, name: p.name, seat: p.seatId ? state.seats[p.seatId]?.name : null })),
+        players: Object.values(state.players).map((p) => ({ id: p.id, name: p.name, sim: !!p.sim, seat: p.seatId ? state.seats[p.seatId]?.name : null })),
+        sims: Object.values(state.players).filter((p) => p.sim).length,
         seats: Object.values(state.seats).map((s) => ({ id: s.id, name: s.name, code: s.code, members: s.members.map((m) => state.players[m]?.name).filter(Boolean), role: r?.accounts[s.id]?.role ?? null, points: s.points })),
       };
     }

@@ -682,7 +682,81 @@ select:focus {
 .lhead-cols,
 .lrow {
   display: grid;
-  grid-template-columns: 0.9fr 1.5fr 1.8fr 1.5fr 0.9fr;
+  grid-template-columns: 24px minmax(0, 1fr) 78px minmax(0, 1fr) 24px;
+}
+.lhead-cols .hb {
+  color: var(--up);
+}
+.lhead-cols .ha {
+  color: var(--down);
+}
+.lrow .x {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: transparent;
+  padding: 0 !important;
+}
+.lrow .x.has {
+  color: #fff;
+  border-radius: 6px;
+  margin: 3px 1px;
+  background: rgba(255, 77, 141, 0.35);
+  border: 1px solid var(--down);
+  cursor: pointer;
+}
+.lrow .x.b.has {
+  background: rgba(34, 227, 161, 0.25);
+  border-color: var(--up);
+}
+.lrow .x.has:hover {
+  background: var(--neg);
+  border-color: var(--neg);
+  transform: scale(1.12);
+}
+.minebadge {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #05060f;
+  padding: 1px 5px;
+  border-radius: 5px;
+  margin: 0 4px;
+}
+.depth.b .minebadge {
+  background: var(--up);
+  box-shadow: 0 0 8px rgba(34, 227, 161, 0.7);
+  order: -1;
+}
+.depth.a .minebadge {
+  background: var(--down);
+  box-shadow: 0 0 8px rgba(255, 77, 141, 0.7);
+}
+.lrow .depth {
+  cursor: pointer;
+}
+.lrow .depth.b {
+  justify-content: flex-end;
+}
+.lrow .depth.a {
+  justify-content: flex-start;
+}
+.lrow .depth:hover:not(:disabled)::after {
+  position: absolute;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+.lrow .depth.b:hover:not(:disabled)::after {
+  content: "BUY";
+  left: 6px;
+  color: var(--up);
+}
+.lrow .depth.a:hover:not(:disabled)::after {
+  content: "SELL";
+  right: 6px;
+  color: var(--down);
 }
 .lhead-cols span {
   text-align: center;
@@ -700,7 +774,7 @@ select:focus {
 }
 .lrow {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   border-bottom: 1px solid rgba(130, 150, 255, 0.05);
 }
 .lrow .c {
@@ -739,6 +813,7 @@ select:focus {
 .lrow .depth span {
   position: relative;
   font-weight: 800;
+  padding: 0 6px;
 }
 .lrow .depth.b span {
   color: #b8ffe6;
@@ -2823,7 +2898,7 @@ details summary {
     max-height: 290px;
   }
   .res-boards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 900px) {
@@ -2885,7 +2960,7 @@ details summary {
     grid-template-columns: 1fr;
   }
   .res-boards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .seat-grid {
     grid-template-columns: 1fr;
@@ -2995,4 +3070,261 @@ details summary {
   border: 1.5px dashed var(--up);
   border-radius: 4px;
   pointer-events: none;
+}
+
+.board-title {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+  color: var(--rc, var(--oil));
+  padding: 4px 4px 8px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid color-mix(in srgb, var(--rc, var(--oil)) 60%, transparent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--rc, var(--oil)) 50%, transparent);
+}
+
+/* ══ tutorial flyover ══ */
+.tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+}
+.tut-stage {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  pointer-events: none;
+  background: var(--bg);
+}
+.tut-stage .floor {
+  pointer-events: none;
+}
+.tut-dim {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 4, 12, 0.72);
+  transition: opacity 0.4s;
+}
+.tut-spot {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(3, 4, 12, 0.72), 0 0 0 3px var(--oil), 0 0 30px 6px rgba(255, 176, 32, 0.55);
+  transition: left 0.9s cubic-bezier(0.5, 0, 0.2, 1), top 0.9s cubic-bezier(0.5, 0, 0.2, 1), width 0.9s cubic-bezier(0.5, 0, 0.2, 1), height 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  pointer-events: none;
+  animation: spotpulse 1.6s ease-in-out infinite;
+}
+@keyframes spotpulse {
+  50% {
+    box-shadow: 0 0 0 9999px rgba(3, 4, 12, 0.72), 0 0 0 3px #ffd36a, 0 0 46px 12px rgba(255, 176, 32, 0.75);
+  }
+}
+.tut-plane {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  transition: transform 1.15s cubic-bezier(0.45, 0, 0.15, 1);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+.tut-plane .lep-plane {
+  animation: planebob 1.4s ease-in-out infinite;
+  display: block;
+}
+.tut-plane.intro .lep-plane {
+  animation: flyin 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) both, planebob 1.4s ease-in-out 1.6s infinite;
+}
+.tut-plane.outro .lep-plane {
+  animation: planebob 1.4s ease-in-out infinite, loop 2.4s ease-in-out 0.6s;
+}
+@keyframes planebob {
+  50% {
+    translate: 0 -8px;
+    rotate: -2deg;
+  }
+}
+@keyframes flyin {
+  from {
+    translate: -120vw 30vh;
+    rotate: 14deg;
+  }
+}
+@keyframes loop {
+  40% {
+    rotate: -360deg;
+    scale: 1.15;
+  }
+  100% {
+    rotate: -360deg;
+  }
+}
+.lep-plane .lp-prop {
+  animation: prop 0.12s linear infinite;
+}
+@keyframes prop {
+  50% {
+    transform: scaleY(0.15);
+  }
+}
+.lep-plane .lp-wave {
+  animation: wave-arm 0.8s ease-in-out infinite alternate;
+}
+@keyframes wave-arm {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+.tut-bubble {
+  position: fixed;
+  z-index: 4;
+  background: #fffdf3;
+  color: #13182e;
+  border-radius: 18px;
+  padding: 14px 16px 10px;
+  border: 3px solid #1f9d55;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(47, 210, 122, 0.25);
+  transition: left 1.15s cubic-bezier(0.45, 0, 0.15, 1), top 1.15s cubic-bezier(0.45, 0, 0.15, 1);
+  animation: bubblepop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes bubblepop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+.tut-bubble b {
+  display: block;
+  font-size: 1.15rem;
+  color: #127a3e;
+  letter-spacing: 0.02em;
+}
+.tut-bubble p {
+  margin: 4px 0 8px;
+  line-height: 1.4;
+  font-size: 0.95rem;
+}
+.tut-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: #e5e7f0;
+  overflow: hidden;
+}
+.tut-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2fd27a, #ffb020);
+  animation: tutbar linear forwards;
+}
+@keyframes tutbar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.tut-nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+.tut-nav span {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #6b7090;
+}
+.tut-nav .chip {
+  background: #f0f1f8;
+  color: #13182e;
+  border-color: #cfd3e6;
+}
+.tut-nav .chip.on {
+  background: #1f9d55;
+  color: #fff;
+  border-color: #1f9d55;
+  box-shadow: none;
+}
+.tut-click {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+}
+.tut-click .hand {
+  position: absolute;
+  font-size: 2.2rem;
+  left: -8px;
+  top: 4px;
+  animation: tap 1.3s ease-in-out infinite;
+}
+.tut-click .ripple {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--up);
+  animation: ripple 1.3s ease-out infinite;
+}
+.tut-click .tut-fill {
+  position: absolute;
+  left: 30px;
+  top: -40px;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-weight: 800;
+  color: var(--up);
+  background: rgba(5, 6, 15, 0.9);
+  border: 1px solid var(--up);
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-shadow: 0 0 18px rgba(34, 227, 161, 0.5);
+  animation: fillpop 1.3s ease-out infinite;
+}
+@keyframes tap {
+  0%,
+  100% {
+    transform: translate(10px, 14px);
+  }
+  45% {
+    transform: translate(0, 0) scale(0.92);
+  }
+}
+@keyframes ripple {
+  0%,
+  40% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes fillpop {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  60%,
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.tut-open {
+  margin-top: 6px;
 }

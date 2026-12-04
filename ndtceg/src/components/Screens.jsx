@@ -106,7 +106,7 @@ export function SeatPicker({ session, onCreate, onJoin, busy, err }) {
   );
 }
 
-export function Lobby({ session, seat, boards, round }) {
+export function Lobby({ session, seat, boards, round, onTutorial }) {
   const next = (session?.roundNo ?? 0) + 1;
   return (
     <div className="screen lobby">
@@ -122,6 +122,13 @@ export function Lobby({ session, seat, boards, round }) {
               </span>
             )}
             <span>{seat.total} pts banked</span>
+          </div>
+        )}
+        {onTutorial && (
+          <div className="tut-open">
+            <button className="btn go" onClick={onTutorial}>
+              ✈️ WATCH THE 1-MIN TUTORIAL
+            </button>
           </div>
         )}
       </div>
@@ -350,9 +357,9 @@ export function Results({ round, acct, seat, boards, session }) {
       </div>
       <div className="res-boards">
         {ROLE_ORDER.map((r) => (
-          <Boards key={r} boards={boards} mySeat={seat?.id} initialTab={r} limit={8} />
+          <Boards key={r} boards={boards} mySeat={seat?.id} initialTab={r} limit={10} fixed />
         ))}
-        <Boards boards={boards} mySeat={seat?.id} initialTab="overall" limit={10} />
+        <Boards boards={boards} mySeat={seat?.id} initialTab="overall" limit={10} fixed />
       </div>
       <p className="muted center">
         Round {round.no} of {session.rounds} complete · waiting for the host
@@ -393,7 +400,7 @@ export function Final({ boards, seat, session }) {
         </p>
       )}
       <div className="final-board">
-        <Boards boards={boards} mySeat={seat?.id} initialTab="overall" limit={40} />
+        <Boards boards={boards} mySeat={seat?.id} initialTab="overall" limit={40} fixed />
       </div>
     </div>
   );

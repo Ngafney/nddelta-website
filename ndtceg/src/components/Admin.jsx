@@ -234,6 +234,14 @@ export default function Admin() {
             <span>🪑 SEATS ({d?.seats?.length ?? 0})</span>
             <em>{d?.audit?.length ? `⚠ ${d.audit.join("; ")}` : "audit clean"}</em>
           </div>
+          <div className="adm-row">
+            <button className="btn small go" disabled={!ss} onClick={() => act("admin/sims", { count: 8 }, "8 test teams joined — they'll be dealt in like everyone")}>
+              🤖 ADD 8 TEST TEAMS
+            </button>
+            <button className="btn small" disabled={!d?.sims} onClick={() => act("admin/sims", { count: 0 }, "test teams removed")}>
+              REMOVE TEST TEAMS ({d?.sims ?? 0})
+            </button>
+          </div>
           <div className="seatlist">
             {d?.seats?.map((s) => (
               <div key={s.id} className="seatrow">

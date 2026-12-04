@@ -10,7 +10,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clsx, bare } from "../util.js";
 
-const ROW_H = 22;
+const ROW_H = 26;
 
 export default function Ladder({ k, meta, book, orders, refPx, refLabel, K, size, onOrder, onCancel, disabled, flash, height = 520, neg }) {
   const scroller = useRef(null);
@@ -75,11 +75,12 @@ export default function Ladder({ k, meta, book, orders, refPx, refLabel, K, size
         className={clsx("lrow", isNeg && "neg", isRef && "ref", p === bb && "bb", p === ba && "ba", k === "fut" && p === 0 && "zero", isK && "krow", p === lastTrade && "lastpx", lastTape && p === lastTape.px && flash && "printed")}
         style={{ height: ROW_H }}
       >
-        <button className={clsx("c mine b", l.myBid && "has")} disabled={!l.myBid || disabled} onClick={() => onCancel(k, "B", p)} title={l.myBid ? "cancel your bid here" : undefined}>
-          {l.myBid ? l.myBid : ""}
+        <button className={clsx("c x b", l.myBid && "has")} disabled={!l.myBid} onClick={() => onCancel(k, "B", p)} title={l.myBid ? `cancel your ${l.myBid} bid at ${bare(p)}` : undefined} aria-label="cancel bid">
+          {l.myBid ? "✕" : ""}
         </button>
-        <button className="c depth b" disabled={disabled} onClick={(e) => onOrder(k, "B", p, e)} title={`buy ${size} at ${bare(p)}`}>
+        <button className="c depth b" disabled={disabled} onClick={(e) => onOrder(k, "B", p, e)} title={`BUY ${size} at ${bare(p)}`}>
           {l.bid ? <i style={{ width: `${Math.min(100, (l.bid / maxQty) * 100)}%` }} /> : null}
+          {l.myBid ? <b className="minebadge">{l.myBid}</b> : null}
           <span>{l.bid ?? ""}</span>
         </button>
         <div className="c price">
@@ -87,12 +88,13 @@ export default function Ladder({ k, meta, book, orders, refPx, refLabel, K, size
           {isK && <em className="ktag">K</em>}
           {bare(p)}
         </div>
-        <button className="c depth a" disabled={disabled} onClick={(e) => onOrder(k, "A", p, e)} title={`sell ${size} at ${bare(p)}`}>
+        <button className="c depth a" disabled={disabled} onClick={(e) => onOrder(k, "A", p, e)} title={`SELL ${size} at ${bare(p)}`}>
           {l.ask ? <i style={{ width: `${Math.min(100, (l.ask / maxQty) * 100)}%` }} /> : null}
           <span>{l.ask ?? ""}</span>
+          {l.myAsk ? <b className="minebadge">{l.myAsk}</b> : null}
         </button>
-        <button className={clsx("c mine a", l.myAsk && "has")} disabled={!l.myAsk || disabled} onClick={() => onCancel(k, "A", p)} title={l.myAsk ? "cancel your offer here" : undefined}>
-          {l.myAsk ? l.myAsk : ""}
+        <button className={clsx("c x a", l.myAsk && "has")} disabled={!l.myAsk} onClick={() => onCancel(k, "A", p)} title={l.myAsk ? `cancel your ${l.myAsk} offer at ${bare(p)}` : undefined} aria-label="cancel offer">
+          {l.myAsk ? "✕" : ""}
         </button>
       </div>
     );
@@ -101,11 +103,11 @@ export default function Ladder({ k, meta, book, orders, refPx, refLabel, K, size
   return (
     <div className="ladder" style={{ "--book": meta.color }}>
       <div className="lhead-cols">
-        <span>MINE</span>
-        <span>BID</span>
+        <span />
+        <span className="hb">◀ BUY</span>
         <span>PRICE</span>
-        <span>ASK</span>
-        <span>MINE</span>
+        <span className="ha">SELL ▶</span>
+        <span />
       </div>
       <div
         className="lbody"
