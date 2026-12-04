@@ -60,9 +60,19 @@ export default function App() {
   // A newer build is deployed: reload between rounds; mid-round, just flag it.
   const [stale, setStale] = useState(false);
   const checkVersion = useCallback((r) => {
-    if (!r?.version || r.version === GAME_VERSION) return;
-    if (r.status === "live" || r.status === "spin") setStale(true);
-    else location.reload();
+    // Only a NEWER server build triggers a reload, and at most once a minute,
+    // so a page that is briefly ahead of the server can never loop.
+    if (!r?.version || r.version <= GAME_VERSION) return;
+    if (r.status === "live" || r.status === "spin") return setStale(true);
+    let last = 0;
+    try {
+      last = Number(sessionStorage.getItem("ndtc:reloadAt") || 0);
+    } catch {}
+    if (Date.now() - last < 60_000) return setStale(true);
+    try {
+      sessionStorage.setItem("ndtc:reloadAt", String(Date.now()));
+    } catch {}
+    location.reload();
   }, []);
 
   const pull = useCallback(async () => {

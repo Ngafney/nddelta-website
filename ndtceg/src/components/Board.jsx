@@ -26,7 +26,18 @@ export default function Board() {
       try {
         const r = await api.get("board");
         skew.current = r.round.serverNow - Date.now();
-        if (r.round.version && r.round.version !== GAME_VERSION && r.round.status !== "live" && r.round.status !== "spin") location.reload();
+        if (r.round.version && r.round.version > GAME_VERSION && r.round.status !== "live" && r.round.status !== "spin") {
+          let last = 0;
+          try {
+            last = Number(sessionStorage.getItem("ndtc:reloadAt") || 0);
+          } catch {}
+          if (Date.now() - last > 60_000) {
+            try {
+              sessionStorage.setItem("ndtc:reloadAt", String(Date.now()));
+            } catch {}
+            location.reload();
+          }
+        }
         if (r.round.id !== roundId.current) {
           roundId.current = r.round.id;
           seen.current = null;
