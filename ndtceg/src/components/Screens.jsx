@@ -343,7 +343,7 @@ export function Results({ round, acct, seat, boards, session }) {
                 )}
                 {acct.role === "producer" ? (
                   <span>
-                    vs average <b className={(acct.producer?.execC ?? 0) >= 0 ? "up" : "down"}>{money(acct.producer?.execC ?? 0, { sign: true })}</b> · bell <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "in band ✓"}</b>
+                    execution <b className={(acct.producer?.execC ?? 0) >= 0 ? "up" : "down"}>{money(acct.producer?.execC ?? 0, { sign: true })}</b> · band <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "$0"}</b> · in band {acct.producer?.inBandPct ?? 0}%
                   </span>
                 ) : (
                   <span>

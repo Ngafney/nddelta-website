@@ -78,42 +78,51 @@ function mkState(w) {
   ok(sp.scoreC === sp.hedge.execC - sp.riskC, "producer score = execution − bell penalty");
 }
 
-// Operators: benchmark scoring, production arriving, the bell mandate.
-{
-  // A falling round: selling forward early beats the average; doing nothing pays the penalty.
-  let w;
-  for (let i = 0; i < 50; i++) {
-    w = buildWorld(`prod-fall-${i}`, { scenario: "pandemic", T: 300 });
-    if (w.path[300] < w.s0 - 2000) break;
-  }
+// Operators: execution vs fair at the fill + time outside the hedge band.
+// Whichever way oil goes, the seat that keeps its tank hedged beats the gambler.
+for (const sc of ["pandemic", "strait", "whipsaw"]) {
+  const w = buildWorld(`band-${sc}`, { scenario: sc, T: 300 });
   const now = 1_000_000;
   const round = { no: 1, id: "r", world: w, K: w.K, liveAt: now, endsAt: now + w.T * 1000, lastAccrueAt: now, negForced: false, impliedSdC: 1200, books: newBooks(), accounts: {}, settleS: null };
-  const state = { status: "live", round, seats: { E: { name: "E" }, L: { name: "L" }, N: { name: "N" }, X: { name: "X" } }, seq: 1, nextOrderId: 1 };
-  for (const id of ["E", "L", "N"]) round.accounts[id] = newAccount(id, "producer", w.s0, 0, { world: w });
-  round.accounts.X = newAccount("X", "mm", w.s0, 0, { bot: true }); // deep-pocketed counterparty
-  const E = round.accounts.E;
-  ok(E.pos.phys === 20 && E.cash + 10_000 * w.s0 === 100_000_000, `operator opens with 2,000 bbl and is worth $1M against expected production (${E.pos.phys})`);
-  const px0 = Math.round(w.s0 / 100) * 100;
-  // E pre-hedges the whole expected 10,000 bbl at the open.
-  for (let i = 0; i < 2; i++) placeOrder(state, "X", "fut", "B", px0 - 100, 50, now + 500);
-  for (let i = 0; i < 2; i++) placeOrder(state, "E", "fut", "A", px0 - 100, 50, now + 500);
-  ok(E.pos.fut === -100, "pre-hedging production that hasn't arrived is allowed (margin counts expected barrels)");
-  for (let t = 1; t < 290; t++) accrue(state, now + t * 1000, 1200);
-  // L hedges at the very end, after the crash.
-  const late = Math.round(w.path[289] / 100) * 100;
-  for (let i = 0; i < 2; i++) placeOrder(state, "X", "fut", "B", late, 50, now + 289_500);
-  for (let i = 0; i < 2; i++) placeOrder(state, "L", "fut", "A", late, 50, now + 289_500);
-  for (let t = 290; t <= w.T; t++) accrue(state, now + t * 1000, 1200);
+  const state = { status: "live", round, seats: { H: { name: "H" }, N: { name: "N" }, X: { name: "X" } }, seq: 1, nextOrderId: 1 };
+  round.accounts.H = newAccount("H", "producer", w.s0, 0, { world: w });
+  round.accounts.N = newAccount("N", "producer", w.s0, 0, { world: w });
+  round.accounts.X = newAccount("X", "mm", w.s0, 0, { bot: true });
+  const H = round.accounts.H;
+  ok(H.pos.phys === 20 && H.cash + 10_000 * w.s0 === 100_000_000, `${sc}: operator opens with 2,000 bbl, worth $1M`);
+  for (let t = 1; t <= w.T; t++) {
+    const at = now + t * 1000;
+    accrue(state, at, 1200);
+    // H keeps up with the tank: sell whatever is unhedged, at the bid (a dollar under spot)
+    const gap = H.pos.phys + H.pos.fut;
+    if (gap > 0 && t < w.T) {
+      const px = Math.round(w.path[t] / 100) * 100 - 100;
+      placeOrder(state, "X", "fut", "B", px, gap, at);
+      placeOrder(state, "H", "fut", "A", px, gap, at);
+    }
+  }
   settle(state, w.path[w.T], now + w.T * 1000);
   const mk = marks(round, w.T, 1200);
-  const sE = scoreOf(round, E, mk);
-  const sL = scoreOf(round, round.accounts.L, mk);
+  const sH = scoreOf(round, H, mk);
   const sN = scoreOf(round, round.accounts.N, mk);
-  ok(sE.hedge.producedBbl === producedBbl(w, w.T) && sE.hedge.producedBbl > 4000, `production arrived by truck (${sE.hedge.producedBbl} bbl)`);
-  ok(sE.hedge.execC > 0, `early seller beats the average in a falling round (${sE.hedge.execC})`);
-  ok(sL.hedge.execC < 0, `late seller loses to the average (${sL.hedge.execC})`);
-  ok(sN.hedge.execC === 0 && sN.riskC > 0, `no hedge: no execution score, bell penalty ${sN.riskC}`);
-  ok(sE.scoreC > sN.scoreC && sE.scoreC > sL.scoreC, "early hedger wins the role");
+  ok(sH.hedge.inBandPct > 90 && sN.hedge.inBandPct < 5, `${sc}: in band ${sH.hedge.inBandPct}% vs ${sN.hedge.inBandPct}%`);
+  ok(sH.hedge.execC < 0 && sH.hedge.execC > -sH.hedge.soldBbl * 200, `${sc}: hitting the bid costs about the half-spread (${sH.hedge.execC})`);
+  ok(sN.riskC > 3_000_000, `${sc}: gambler's band penalty ${sN.riskC}`);
+  ok(sH.scoreC > sN.scoreC, `${sc}: hedger ${sH.scoreC} beats gambler ${sN.scoreC}`);
+}
+
+// Selling above fair scores; dumping below it costs.
+{
+  const w = buildWorld("exec-1", { scenario: "choppy", T: 300 });
+  const { state, round, now } = mkState(w);
+  round.impliedSdC = 1200;
+  round.accounts.P = newAccount("P", "producer", w.s0, 0, { world: w });
+  const spot = w.path[0];
+  const hi = Math.ceil(spot / 100) * 100 + 200;
+  placeOrder(state, "M", "fut", "B", hi, 5, now);
+  placeOrder(state, "P", "fut", "A", hi, 5, now);
+  const e = round.accounts.P.hedge.a3;
+  ok(Math.abs(e - (hi - spot) * 5 * 100) < 1, `selling 5 lots $${((hi - spot) / 100).toFixed(2)} over spot scores +${e}`);
 }
 
 // Puts count through their delta.

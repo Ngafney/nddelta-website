@@ -23,6 +23,11 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
   const hot = round?.status === "live" && left <= 30;
   return (
     <header className={clsx("hud", round?.neg && "negmode")}>
+      {round?.status === "live" && (
+        <div className={clsx("timebar", left <= 30 && "hot", left <= 60 && left > 30 && "warm")}>
+          <i style={{ width: `${frac * 100}%` }} />
+        </div>
+      )}
       <div className="brand">
         <Logo size={38} />
         <div>
@@ -38,12 +43,15 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
         </b>
       </div>
       {round?.id && round.status !== "lobby" && (
-      <div className={clsx("hud-timer", hot && "hot")} style={{ "--frac": frac }} data-tour="timer">
+      <div className={clsx("hud-timer", hot && "hot", round?.status === "live" && "running")} style={{ "--frac": frac }} data-tour="timer">
         <svg viewBox="0 0 44 44">
           <circle cx="22" cy="22" r="19" className="trk" />
           <circle cx="22" cy="22" r="19" className="val" style={{ strokeDashoffset: `${119.4 * (1 - frac)}` }} />
         </svg>
-        <span>{round?.status === "live" ? mmss(left) : round?.status === "spin" ? "DEAL" : "END"}</span>
+        <span>
+          <small>{round?.status === "live" ? "TIME LEFT" : ""}</small>
+          {round?.status === "live" ? mmss(left) : round?.status === "spin" ? "DEAL" : "END"}
+        </span>
       </div>
       )}
       {spot != null && round?.id && (
@@ -77,9 +85,6 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
           <b>{seat.total}</b>
         </div>
       )}
-      <button className="iconbtn" onClick={onSound} title="sound">
-        {sound ? "🔊" : "🔇"}
-      </button>
       <button className="iconbtn" onClick={onRules} title="rules">
         ?
       </button>
@@ -185,77 +190,68 @@ export function RolePanel({ acct, round, market, onQuick, size }) {
 function ProducerWidget({ acct, market, onQuick, size }) {
   const p = acct.producer;
   if (!p) return null;
-  const st = p.storagePct ?? 0;
-  const trend = p.storageHist?.length > 1 ? st - p.storageHist[0] : 0;
   const pct = Math.max(0, Math.min(150, p.hedgedPct ?? 0));
   const twH = useTween(pct, 500);
-  const inBand = Math.abs(100 - pct) <= p.bandPct;
-  const edge = p.avgPriceC != null ? p.avgPriceC - p.benchmarkC : null;
+  const inBand = (p.outsideBbl ?? 0) === 0;
   const lastTruck = p.arrivals?.[0];
   return (
     <div className="pw">
       <div className="field">
         <div className="field-tank">
-          <i>PRODUCED</i>
+          <i>IN YOUR TANK</i>
           <b>{(p.producedBbl ?? 0).toLocaleString()}</b>
-          <small>bbl · {p.trucks} trucks</small>
+          <small>bbl · {p.trucks} trucks so far</small>
         </div>
-        <div className="field-tank exp">
-          <i>STILL COMING</i>
-          <b>~{(p.expRemBbl ?? 0).toLocaleString()}</b>
-          <small>bbl expected</small>
+        <div className="field-tank exp dispatch">
+          <i>🚚 DISPATCH BOARD</i>
+          {(p.upcoming ?? []).length ? (
+            (p.upcoming ?? []).slice(0, 3).map((u, k) => (
+              <span key={k} className={clsx("eta", u.in <= 5 && "soon")}>
+                +{u.bbl} in {Math.ceil(u.in)}s
+              </span>
+            ))
+          ) : (
+            <small>no trucks in the next 45s</small>
+          )}
         </div>
         <div className="trucks">
-          {(p.arrivals ?? []).slice(0, 4).map((a, i) => (
-            <span key={`${a.t}-${a.bbl}`} className={clsx("truck", i === 0 && lastTruck && "fresh")}>
+          {(p.arrivals ?? []).slice(0, 4).map((a, k) => (
+            <span key={`${a.t}-${a.bbl}`} className={clsx("truck", k === 0 && lastTruck && "fresh")}>
               🚛 +{a.bbl}
             </span>
           ))}
         </div>
       </div>
-      <div className="tank-wrap">
-        <div className={clsx("tank", st > 90 && "danger", st > 75 && st <= 90 && "warn")}>
-          <div className="tank-fill" style={{ height: `${st}%` }}>
-            <div className="wave" />
-          </div>
-          <span>{st.toFixed(0)}%</span>
-        </div>
-        <div className="tank-label">
-          <b>CUSHION HUB STORAGE</b>
-          <small className={trend > 0.5 ? "down" : trend < -0.5 ? "up" : ""}>{trend > 0.5 ? "▲ filling — prices about to fall: sell" : trend < -0.5 ? "▼ draining — prices about to rise: wait" : "steady"}</small>
-          <small>Your field desk sees tanks ~20s before the screen.</small>
-        </div>
-      </div>
       <div className="meter">
         <div className="meter-top">
-          <span>HEDGED vs EXPECTED PRODUCTION</span>
-          <b className={inBand ? "up" : ""}>{twH.toFixed(0)}%</b>
+          <span>HEDGED vs YOUR TANK</span>
+          <b className={inBand ? "up" : "down"}>{twH.toFixed(0)}%</b>
         </div>
         <div className="meter-bar band">
           <i style={{ width: `${(Math.min(150, twH) / 150) * 100}%` }} className={inBand ? "good" : pct > 100 ? "bad" : "mid"} />
           <em style={{ left: `${((100 - p.bandPct) / 150) * 100}%`, width: `${((2 * p.bandPct) / 150) * 100}%` }} />
+        </div>
+        <div className={clsx("bandstate", inBand ? "in" : "out")}>
+          {inBand ? "✓ IN THE BAND" : `⚠ ${p.outsideBbl.toLocaleString()} bbl outside the band — ${pct < 100 ? "SELL" : "BUY BACK"}`}
+        </div>
+        <div className="kv">
+          <span>Time in band</span>
+          <b className={p.inBandPct >= 80 ? "up" : ""}>{p.inBandPct}%</b>
+        </div>
+        <div className="kv">
+          <span>Band penalty so far</span>
+          <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "$0"}</b>
         </div>
         <div className="kv">
           <span>Sold forward</span>
           <b>{(p.soldBbl ?? 0).toLocaleString()} bbl</b>
         </div>
         <div className="kv">
-          <span>Your avg price · benchmark</span>
-          <b>
-            {p.avgPriceC != null ? bare(p.avgPriceC) : "—"} · {bare(p.benchmarkC)}
+          <span>Execution vs fair</span>
+          <b className={p.execC >= 0 ? "up" : "down"}>
+            {money(p.execC, { sign: true })}
+            {p.edgePerBblC != null ? ` (${px(p.edgePerBblC, { sign: true })}/bbl)` : ""}
           </b>
-        </div>
-        <div className="kv">
-          <span>Edge per barrel</span>
-          <b className={edge > 0 ? "up" : edge < 0 ? "down" : ""}>{edge == null ? "—" : px(edge, { sign: true })}</b>
-        </div>
-        <div className="kv">
-          <span>Execution score</span>
-          <b className={p.execC >= 0 ? "up" : "down"}>{money(p.execC, { sign: true })}</b>
-        </div>
-        <div className="kv">
-          <span>Bell penalty (if it rang now)</span>
-          <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "in band ✓"}</b>
         </div>
       </div>
       <div className="quick">
@@ -267,7 +263,7 @@ function ProducerWidget({ acct, market, onQuick, size }) {
         </button>
       </div>
       <small className="hint">
-        Score = (avg hedge price − round's average spot) × barrels sold, minus {money(p.penaltyC)}/bbl outside {100 - p.bandPct}–{100 + p.bandPct}% at the bell.
+        Score = execution (each fill vs spot / theo when it traded) − {money(p.penaltyC)}/bbl × average barrels outside {100 - p.bandPct}–{100 + p.bandPct}% of your tank. Which way oil goes doesn't matter.
       </small>
     </div>
   );
@@ -380,8 +376,8 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
       </div>
       <div className="score-break">
         {acct.role === "producer" ? (
-          <div title="(your average hedge price − the round's average spot) × barrels sold forward">
-            <i>VS AVERAGE</i>
+          <div title="every fill scored against fair value (spot / theo) at the moment it traded">
+            <i>EXECUTION</i>
             <b className={(acct.producer?.execC ?? 0) >= 0 ? "up" : "down"}>{money(acct.producer?.execC ?? 0, { sign: true })}</b>
           </div>
         ) : (
@@ -396,9 +392,9 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
             <b className="up">+{money(acct.bonusC)}</b>
           </div>
         ) : (
-          <div title="penalty per barrel outside the hedge band if the bell rang now">
-            <i>BELL PENALTY</i>
-            <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "✓"}</b>
+          <div title="time-averaged barrels outside the 90–110% band × $8">
+            <i>BAND PENALTY</i>
+            <b className={acct.riskC ? "down" : "up"}>{acct.riskC ? `−${money(acct.riskC)}` : "$0"}</b>
           </div>
         )}
         <div className="total">
@@ -432,7 +428,7 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
           <b>{money(acct.valueC)}</b>
         </div>
         <div className="kv" title={acct.role === "producer" ? "net barrels of exposure, counting production still expected by the bell" : undefined}>
-          <span>{acct.role === "producer" ? "Net exposure (incl. expected)" : "Net delta"}</span>
+          <span>{acct.role === "producer" ? "Net exposure (unhedged bbl)" : "Net delta"}</span>
           <b>{(acct.role === "producer" ? acct.producer?.netBbl : acct.deltaBbl)?.toLocaleString() ?? 0} bbl</b>
         </div>
         {acct.freeC != null && (

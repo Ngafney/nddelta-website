@@ -25,7 +25,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [size, setSize] = useState(() => loadPref("size", 5));
-  const [sound, setSound] = useState(() => loadPref("sound", true));
+  const sound = true;
   const [rules, setRules] = useState(false);
   const [shock, setShock] = useState(null);
   const [spunFor, setSpunFor] = useState(null);
@@ -48,7 +48,7 @@ export default function App() {
   const lastProduced = useRef(null);
   const now = useNow(250) + skew.current;
 
-  useEffect(() => setEnabled(sound), [sound]);
+  useEffect(() => setEnabled(true), []);
 
   const closeShock = useCallback(() => setShock(null), []);
   const toast = useCallback((text, kind = "") => {
@@ -292,7 +292,7 @@ export default function App() {
   }
 
   const acct = st.acct;
-  const hud = <Hud session={session} round={round} acct={status === "live" || status === "spin" ? acct : null} seat={st.seat} now={now} sound={sound} onSound={() => (setSound(!sound), savePref("sound", !sound))} onRules={() => setRules(true)} />;
+  const hud = <Hud session={session} round={round} acct={status === "live" || status === "spin" ? acct : null} seat={st.seat} now={now} sound={sound} onSound={() => {}} onRules={() => setRules(true)} />;
 
   if (status === "final") {
     return (
@@ -374,8 +374,28 @@ export default function App() {
         mTab={mTab}
         deskLocked={deskLocked}
       />
+      <FinalCount endsAt={round.endsAt} now={now} />
       <ShockOverlay shock={shock} onDone={closeShock} lockSec={acct.role === "mm" ? MM_NEWS_LAG : 0} />
       {common}
+    </div>
+  );
+}
+
+/** The last ten seconds: a huge countdown over the floor (clicks pass through). */
+function FinalCount({ endsAt, now }) {
+  const left = Math.ceil((endsAt - now) / 1000);
+  const last = useRef(null);
+  useEffect(() => {
+    if (left > 0 && left <= 10 && left !== last.current) {
+      last.current = left;
+      sfx.countdown();
+    }
+  }, [left]);
+  if (!(left > 0 && left <= 10)) return null;
+  return (
+    <div className="final10" key={left}>
+      <b>{left}</b>
+      <small>{left <= 3 ? "LAST CALL" : "SECONDS TO THE BELL"}</small>
     </div>
   );
 }
