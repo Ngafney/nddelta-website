@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-04.5";
+export const GAME_VERSION = "2026-12-04.6";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -225,4 +225,6 @@ export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise
 
 **Trading.** Click the **left (bid) side** of a ladder to buy there, the **right (offer) side** to sell. Cross the spread and you trade at once. Click your own size to cancel it. House bots quote wide and trade a little at random — the students are the market.
 
-**Scoring.** Each round you earn **0–100 points**: your percentile among seats with the same role. The session winner has the most points across all rounds. Join late and you simply start from zero.`;
+**Fair prices only.** Bids can't be more than $5 over spot (options: 30% of theo, min $1) and offers can't be that far under — no passing money to a friend.
+
+**Scoring.** Each round you earn **0–100 points**: your percentile among seats with the same role. A seat that never trades gets **0**. The session winner has the most points across all rounds. Join late and you simply start from zero.`;

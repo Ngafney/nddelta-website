@@ -45,7 +45,8 @@ function mkState(w) {
   placeOrder(state, "M", "fut", "A", px0, 50, now);
   placeOrder(state, "M", "fut", "A", px0, 50, now);
   ok(true, "mm can show 100 lots on credit");
-  throws(() => placeOrder(state, "A", "fut", "B", px0 + 2000, 50, now) && placeOrder(state, "A", "fut", "B", px0 + 2000, 50, now) && placeOrder(state, "A", "fut", "B", px0 + 2000, 50, now) && placeOrder(state, "A", "fut", "B", px0 + 2000, 50, now), "margin", `analyst capped near ${maxLots} lots resting`);
+  throws(() => placeOrder(state, "A", "fut", "B", px0 + 400, 50, now) && placeOrder(state, "A", "fut", "B", px0 + 400, 50, now) && placeOrder(state, "A", "fut", "B", px0 + 400, 50, now) && placeOrder(state, "A", "fut", "B", px0 + 400, 50, now), "margin", `analyst capped near ${maxLots} lots resting`);
+  throws(() => placeOrder(state, "A", "fut", "B", px0 + 2000, 1, now), "off-band", "a bid $20 over spot is refused (no passing cash to a friend)");
   // Producer is already hedge-able: selling futures always reduces risk.
   const P = round.accounts.P;
   placeOrder(state, "A2", "fut", "B", px0 - 100, 50, now);
@@ -127,7 +128,7 @@ for (const sc of ["pandemic", "strait", "whipsaw"]) {
   placeOrder(state, "M", "fut", "B", hi, 5, now);
   placeOrder(state, "P", "fut", "A", hi, 5, now);
   const e = round.accounts.P.hedge.a3;
-  ok(Math.abs(e - (hi - spot) * 5 * 100) < 1, `selling 5 lots $${((hi - spot) / 100).toFixed(2)} over spot scores +${e}`);
+  ok(Math.abs(e - Math.min(200, hi - spot) * 5 * 100) < 1, `selling 5 lots $${((hi - spot) / 100).toFixed(2)} over spot scores +${e} (credit capped at $2/bbl)`);
 }
 
 // Puts count through their delta.
@@ -223,7 +224,7 @@ for (const sc of ["pandemic", "strait", "whipsaw"]) {
   placeOrder(state, "H", "put", "A", 4000, 5, now);
   let e3 = null;
   try { placeOrder(state, "M", "put", "B", 4000, 5, now); } catch (e) { e3 = e.code; }
-  ok(e3 === "margin", `a buyback at $40 for a ~$${(mk.put / 100).toFixed(2)} put is refused (${e3})`);
+  ok(e3 === "margin" || e3 === "off-band", `a buyback at $40 for a ~$${(mk.put / 100).toFixed(2)} put is refused (${e3})`);
 }
 
 console.log(fails ? `\n${fails} FAILURE(S)` : "engine: all good");

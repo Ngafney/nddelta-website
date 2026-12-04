@@ -151,7 +151,12 @@ export const SCENARIOS = {
           ? { a: 0.35, b: 0.45, lo: 8, hi: 15, glide: 5, sev: 2, head: "OPAX+ ANNOUNCES SURPRISE 2M BBL/DAY CUT", sub: "The biggest reduction since 2008.", cat: "cartel" }
           : { a: 0.35, b: 0.45, lo: -15, hi: -8, glide: 5, sev: 2, head: "OPAX+ MEETING ENDS WITHOUT A DEAL", sub: "Members free to pump at will from next month.", cat: "cartel" },
         { a: 0.55, b: 0.65, lo: cut ? -7 : 3, hi: cut ? -3 : 7, glide: 4, sev: 1, head: cut ? "Two members signal they won't comply" : "Largest member pledges unilateral restraint", sub: "The market doubts the follow-through.", cat: "cartel" },
-        { a: 0.75, b: 0.85, lo: -5, hi: 5, glide: 3, sev: 1, ...pickObj(rand, SMALL_UP, SMALL_DOWN) },
+        (() => {
+          // the headline and the move agree
+          const h = pickObj(rand, SMALL_UP, SMALL_DOWN);
+          const up = h.cat === "supply";
+          return { a: 0.75, b: 0.85, lo: up ? 2 : -5, hi: up ? 5 : -2, glide: 3, sev: 1, ...h };
+        })(),
       ];
     },
   },
