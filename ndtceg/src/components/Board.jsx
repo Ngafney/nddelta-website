@@ -115,7 +115,7 @@ export default function Board() {
 
       {status === "spin" && (
         <div className="bd-spin">
-          <h1 className="title-glow">{now < (round.spinEndsAt ?? round.liveAt) ? "DEALING ROLES" : "READ YOUR ROLE — PIT OPENS IN"}</h1>
+          <h1 className="title-glow">{now < (round.tutorialEndsAt ?? 0) ? "✈️ TUTORIAL ON YOUR SCREEN — ROLES DEALT IN" : now < (round.spinEndsAt ?? round.liveAt) ? "DEALING ROLES" : "READ YOUR ROLE — PIT OPENS IN"}</h1>
           <div className="bd-roles">
             {ROLE_ORDER.map((r) => (
               <div key={r} className="bd-role spinning" style={{ "--rc": ROLES[r].color }}>
@@ -125,7 +125,14 @@ export default function Board() {
               </div>
             ))}
           </div>
-          <div className="bd-count">{Math.max(0, Math.ceil((round.liveAt - now) / 1000))}</div>
+          <div className="bd-count">
+            {now < (round.tutorialEndsAt ?? 0)
+              ? (() => {
+                  const l = Math.ceil((round.tutorialEndsAt - now) / 1000);
+                  return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")}`;
+                })()
+              : Math.max(0, Math.ceil((round.liveAt - now) / 1000))}
+          </div>
         </div>
       )}
 

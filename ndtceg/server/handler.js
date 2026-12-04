@@ -191,6 +191,7 @@ function readSessionParams(body, base = {}) {
     roundSeconds: Math.round(clamp(numOr(body.roundSeconds, b.roundSeconds), ...BOUNDS.roundSeconds)),
     spinSeconds: Math.round(clamp(numOr(body.spinSeconds, b.spinSeconds), ...BOUNDS.spinSeconds)),
     revealSeconds: Math.round(clamp(numOr(body.revealSeconds, b.revealSeconds ?? DEFAULTS.revealSeconds), ...BOUNDS.revealSeconds)),
+    tutorialSeconds: Math.round(clamp(numOr(body.tutorialSeconds, b.tutorialSeconds ?? DEFAULTS.tutorialSeconds), ...BOUNDS.tutorialSeconds)),
     scenario: body.scenario && (SCENARIOS[body.scenario] || body.scenario === "random") ? body.scenario : b.scenario,
     showTheo: body.showTheo != null ? !!body.showTheo : b.showTheo,
     lateEntry: body.lateEntry != null ? !!body.lateEntry : b.lateEntry,
@@ -297,7 +298,9 @@ function dealRound(state, now, scenario) {
   );
   // The wheel spins for spinSeconds, then the role card stays up for
   // revealSeconds so everyone can read their role before the pit opens.
-  const spinEndsAt = now + ss.spinSeconds * 1000;
+  // Round 1 of a session opens with the tutorial for everyone, then the wheel.
+  const tutorialEndsAt = now + (no === 1 ? ss.tutorialSeconds ?? DEFAULTS.tutorialSeconds : 0) * 1000;
+  const spinEndsAt = tutorialEndsAt + ss.spinSeconds * 1000;
   const liveAt = spinEndsAt + (ss.revealSeconds ?? DEFAULTS.revealSeconds) * 1000;
   const round = {
     no,
@@ -306,6 +309,7 @@ function dealRound(state, now, scenario) {
     K: world.K,
     impliedSdC: ss.impliedSdC,
     dealtAt: now,
+    tutorialEndsAt,
     spinEndsAt,
     liveAt,
     endsAt: liveAt + world.T * 1000,
@@ -793,6 +797,7 @@ function publicRound(state, now) {
     T: round.world.T,
     t: Math.round(t * 10) / 10,
     dealtAt: round.dealtAt,
+    tutorialEndsAt: round.tutorialEndsAt ?? round.dealtAt,
     spinEndsAt: round.spinEndsAt ?? round.liveAt,
     liveAt: round.liveAt,
     endsAt: round.endsAt,
@@ -1302,7 +1307,7 @@ export async function handle(method, route, body, query, nowArg) {
       const r = state.round;
       return {
         ...base,
-        session: { ...publicSession(state), scenario: state.session.scenario, bots: state.session.bots, impliedSdC: state.session.impliedSdC, spinSeconds: state.session.spinSeconds, revealSeconds: state.session.revealSeconds ?? DEFAULTS.revealSeconds },
+        session: { ...publicSession(state), scenario: state.session.scenario, bots: state.session.bots, impliedSdC: state.session.impliedSdC, spinSeconds: state.session.spinSeconds, revealSeconds: state.session.revealSeconds ?? DEFAULTS.revealSeconds, tutorialSeconds: state.session.tutorialSeconds ?? DEFAULTS.tutorialSeconds },
         round: publicRound(state, now),
         market: marketView(state, null),
         boards: boards(state, now),

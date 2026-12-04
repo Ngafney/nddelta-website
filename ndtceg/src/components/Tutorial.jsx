@@ -127,7 +127,7 @@ function demoData(now) {
   return { round, market, acct, boards, session: { name: "Tutorial", rounds: 5, roundNo: 0 }, seat: { id: "me", name: "You", total: 0 } };
 }
 
-export default function Tutorial({ onClose }) {
+export default function Tutorial({ onClose, startsInMs = null }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
   const [vw, setVw] = useState({ w: innerWidth, h: innerHeight });
@@ -318,6 +318,11 @@ export default function Tutorial({ onClose }) {
 
   return (
     <div className="tutorial">
+      {startsInMs != null && (
+        <div className="tut-start">
+          ROUND 1 STARTS IN <b>{Math.floor(Math.max(0, startsInMs) / 60000)}:{String(Math.floor((Math.max(0, startsInMs) % 60000) / 1000)).padStart(2, "0")}</b>
+        </div>
+      )}
       {/* the demo floor, frozen and unclickable */}
       <div className={clsx("tut-stage", task && "live")} ref={stage} aria-hidden={task ? undefined : "true"}>
         <Hud session={demo.session} round={demo.round} acct={demo.acct} seat={demo.seat} now={now} demo onRules={() => {}} />
