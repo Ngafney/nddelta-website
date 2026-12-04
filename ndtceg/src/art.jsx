@@ -157,3 +157,98 @@ export function Barrel({ size = 18 }) {
     </svg>
   );
 }
+
+/**
+ * The tutorial pilot: an original cartoon leprechaun (green top hat, ginger
+ * beard, waving) riding on top of a little oil-gold prop plane with a
+ * shamrock on the tail. The propeller spins and the plane bobs (CSS).
+ */
+export function LeprechaunPlane({ size = 220, facing = 1 }) {
+  return (
+    <svg viewBox="0 0 260 170" width={size} height={(size * 170) / 260} className="lep-plane" aria-label="a leprechaun riding a plane" style={{ transform: facing < 0 ? "scaleX(-1)" : undefined }}>
+      <defs>
+        <linearGradient id="lp-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe08a" />
+          <stop offset="0.55" stopColor="#ffb020" />
+          <stop offset="1" stopColor="#d96a00" />
+        </linearGradient>
+        <linearGradient id="lp-wing" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#1f9d55" />
+          <stop offset="1" stopColor="#2fd27a" />
+        </linearGradient>
+        <linearGradient id="lp-hat" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2fd27a" />
+          <stop offset="1" stopColor="#127a3e" />
+        </linearGradient>
+      </defs>
+      {/* banner trail */}
+      <path d="M8 104 Q-2 98 -10 104" stroke="#fff" strokeOpacity="0.4" strokeWidth="2" fill="none" className="lp-trail" />
+      {/* tail */}
+      <path d="M30 98 L14 62 L40 66 L58 96 Z" fill="url(#lp-wing)" stroke="#0d5c2e" strokeWidth="2" />
+      <g transform="translate(29 76) scale(0.7)">
+        <circle cx="-5" cy="0" r="5" fill="#fff" />
+        <circle cx="5" cy="0" r="5" fill="#fff" />
+        <circle cx="0" cy="-8" r="5" fill="#fff" />
+        <path d="M0 0 L2 9" stroke="#fff" strokeWidth="2" />
+      </g>
+      {/* fuselage */}
+      <path d="M40 92 Q60 76 150 78 Q196 80 214 96 Q206 118 150 120 Q70 122 40 108 Z" fill="url(#lp-body)" stroke="#8a4300" strokeWidth="2.5" />
+      <path d="M70 98 H190" stroke="#8a4300" strokeOpacity="0.35" strokeWidth="2" />
+      {[100, 122, 144].map((x) => (
+        <circle key={x} cx={x} cy="96" r="6" fill="#7dd3fc" stroke="#8a4300" strokeWidth="2" />
+      ))}
+      {/* lower wing */}
+      <path d="M96 108 L170 108 L156 132 L86 128 Z" fill="url(#lp-wing)" stroke="#0d5c2e" strokeWidth="2" />
+      {/* nose + propeller */}
+      <circle cx="216" cy="98" r="8" fill="#ff6a00" stroke="#8a4300" strokeWidth="2" />
+      <g className="lp-prop" style={{ transformOrigin: "222px 98px" }}>
+        <ellipse cx="222" cy="98" rx="4" ry="26" fill="#fff" fillOpacity="0.55" />
+      </g>
+      {/* wheels */}
+      <path d="M120 120 L114 140 M150 120 L156 140" stroke="#3b2a1a" strokeWidth="3" />
+      <circle cx="114" cy="142" r="7" fill="#222" stroke="#666" strokeWidth="2" />
+      <circle cx="156" cy="142" r="7" fill="#222" stroke="#666" strokeWidth="2" />
+
+      {/* the leprechaun, sitting on top */}
+      <g className="lp-rider">
+        {/* legs over the side */}
+        <path d="M118 80 L112 92 M132 80 L138 92" stroke="#127a3e" strokeWidth="7" strokeLinecap="round" />
+        <ellipse cx="110" cy="94" rx="6" ry="3.5" fill="#3b2a1a" />
+        <ellipse cx="141" cy="94" rx="6" ry="3.5" fill="#3b2a1a" />
+        {/* body: green coat, gold buttons */}
+        <path d="M110 80 Q112 52 125 50 Q140 52 142 80 Z" fill="url(#lp-hat)" stroke="#0d5c2e" strokeWidth="2" />
+        <circle cx="126" cy="62" r="2" fill="#ffd36a" />
+        <circle cx="126" cy="71" r="2" fill="#ffd36a" />
+        <rect x="111" y="74" width="30" height="5" rx="2" fill="#3b2a1a" />
+        <rect x="122" y="73" width="8" height="7" rx="1.5" fill="none" stroke="#ffd36a" strokeWidth="2" />
+        {/* waving arm */}
+        <g className="lp-wave" style={{ transformOrigin: "140px 58px" }}>
+          <path d="M140 58 L156 42" stroke="#127a3e" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="158" cy="39" r="5" fill="#ffd9b3" stroke="#c98a5a" strokeWidth="1.5" />
+        </g>
+        <path d="M112 60 L102 70" stroke="#127a3e" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="100" cy="72" r="4.5" fill="#ffd9b3" stroke="#c98a5a" strokeWidth="1.5" />
+        {/* head */}
+        <circle cx="126" cy="38" r="12" fill="#ffd9b3" stroke="#c98a5a" strokeWidth="1.5" />
+        <circle cx="121" cy="36" r="1.8" fill="#1a1a1a" />
+        <circle cx="131" cy="36" r="1.8" fill="#1a1a1a" />
+        <circle cx="118" cy="41" r="2.6" fill="#ff8a8a" opacity="0.6" />
+        <circle cx="134" cy="41" r="2.6" fill="#ff8a8a" opacity="0.6" />
+        {/* ginger beard */}
+        <path d="M114 40 Q116 58 126 60 Q136 58 138 40 Q132 47 126 47 Q120 47 114 40 Z" fill="#ff7a1a" stroke="#c4500a" strokeWidth="1.5" />
+        <path d="M121 46 Q126 49 131 46" stroke="#7a2a00" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        {/* top hat with buckle */}
+        <rect x="110" y="24" width="32" height="5" rx="2" fill="#0d5c2e" />
+        <path d="M115 25 L117 6 L135 6 L137 25 Z" fill="url(#lp-hat)" stroke="#0d5c2e" strokeWidth="2" />
+        <rect x="116" y="18" width="20" height="5" fill="#1a1a1a" />
+        <rect x="122" y="17" width="8" height="7" rx="1" fill="none" stroke="#ffd36a" strokeWidth="2" />
+        {/* shamrock on the hat */}
+        <g transform="translate(133 10) scale(0.35)" fill="#ffd36a">
+          <circle cx="-5" cy="0" r="5" />
+          <circle cx="5" cy="0" r="5" />
+          <circle cx="0" cy="-8" r="5" />
+        </g>
+      </g>
+    </svg>
+  );
+}

@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-03.6";
+export const GAME_VERSION = "2026-12-04.1";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -94,7 +94,7 @@ export const ROLES = {
     physBbl: 0,
     creditC: 0,
     goal: "Use the in-house model to pick off mispriced quotes. The PM pays you for conviction: every lot you TAKE earns a bonus.",
-    edge: "A private model that calls where spot is heading over the next 90 seconds, plus whispers before headlines. When news is coming it is right about direction roughly two times in three.",
+    edge: "A private model that calls where spot is heading over the next minute and a half or so, plus whispers before headlines. When news is coming it is right about direction roughly two times in three.",
     score: "P&L plus a conviction bonus per contract you take (lift offers / hit bids), capped per round.",
     tips: ["Take, don't make — the bonus is on aggressive fills", "Limit orders are fine — they just don't earn the bonus", "The model is 65% right when news is coming. Size accordingly", "A whisper comes ~15s before the headline"],
   },

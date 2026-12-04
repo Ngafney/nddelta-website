@@ -38,7 +38,7 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
         </b>
       </div>
       {round?.id && round.status !== "lobby" && (
-      <div className={clsx("hud-timer", hot && "hot")} style={{ "--frac": frac }}>
+      <div className={clsx("hud-timer", hot && "hot")} style={{ "--frac": frac }} data-tour="timer">
         <svg viewBox="0 0 44 44">
           <circle cx="22" cy="22" r="19" className="trk" />
           <circle cx="22" cy="22" r="19" className="val" style={{ strokeDashoffset: `${119.4 * (1 - frac)}` }} />
@@ -47,7 +47,7 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
       </div>
       )}
       {spot != null && round?.id && (
-      <div className={clsx("hud-spot", chg > 0 && "up", chg < 0 && "down", spot < 0 && "below")}>
+      <div className={clsx("hud-spot", chg > 0 && "up", chg < 0 && "down", spot < 0 && "below")} data-tour="spot">
         <i>
           SPOT <Barrel size={12} /> WTI-style
         </i>
@@ -66,7 +66,7 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
         </div>
       )}
       {acct && (
-        <div className={clsx("hud-score", acct.scoreC >= 0 ? "up" : "down")}>
+        <div className={clsx("hud-score", acct.scoreC >= 0 ? "up" : "down")} data-tour="score">
           <i>ROUND SCORE</i>
           <Roll value={acct.scoreC} fmt={(v) => money(v, { sign: true })} />
         </div>
@@ -320,7 +320,7 @@ function AnalystWidget({ acct, round }) {
     <div className="aw">
       {last ? (
         <div className={clsx("model", last.strong && (last.targetC > spot ? "up" : "down"))}>
-          <i>IN-HOUSE MODEL · NEXT {last.horizon ?? 90}s</i>
+          <i>IN-HOUSE MODEL · NEXT {last.horizon ?? 84}s</i>
           <b>{px(last.targetC)}</b>
           {last.strong ? (
             <em>
@@ -470,7 +470,11 @@ export function Portfolio({ acct, round, onCancel, onCancelAll }) {
 
 /* ── leaderboards ─────────────────────────────────────────────────────── */
 
-export function Boards({ boards, mySeat, myRole, initialTab = null, big = false, limit = 12 }) {
+/**
+ * `fixed`: show only `initialTab`, with a title instead of tabs (results
+ * screen and projector: four boards side by side, one per role + session).
+ */
+export function Boards({ boards, mySeat, myRole, initialTab = null, big = false, limit = 12, fixed = false }) {
   const [tab, setTab] = useState(initialTab ?? (myRole ? myRole : "overall"));
   useEffect(() => {
     if (myRole && !initialTab) setTab(myRole);
@@ -479,7 +483,10 @@ export function Boards({ boards, mySeat, myRole, initialTab = null, big = false,
   const tabs = [...ROLE_ORDER, "overall"];
   const rows = tab === "overall" ? boards.overall : boards.byRole[tab] ?? [];
   return (
-    <div className={clsx("panel boards", big && "big")}>
+    <div className={clsx("panel boards", big && "big", fixed && "fixed")} style={fixed && tab !== "overall" ? { "--rc": ROLES[tab].color } : undefined}>
+      {fixed ? (
+        <div className="board-title">{tab === "overall" ? "🏆 SESSION" : ROLES[tab].name}</div>
+      ) : (
       <div className="tabs">
         {tabs.map((t) => (
           <button key={t} className={clsx(tab === t && "on", t === myRole && "mine")} onClick={() => setTab(t)} style={t !== "overall" ? { "--rc": ROLES[t].color } : undefined}>
@@ -487,6 +494,7 @@ export function Boards({ boards, mySeat, myRole, initialTab = null, big = false,
           </button>
         ))}
       </div>
+      )}
       <div className="brows">
         {!rows.length && <div className="empty">No one here yet.</div>}
         {tab === "overall"

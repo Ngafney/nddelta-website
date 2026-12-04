@@ -98,7 +98,7 @@ export default function Board() {
               </div>
             ))}
           </div>
-          {d?.boards && <Boards boards={d.boards} initialTab="overall" big limit={15} />}
+          {d?.boards && <Boards boards={d.boards} initialTab="overall" big limit={15} fixed />}
         </div>
       )}
 
@@ -144,7 +144,7 @@ export default function Board() {
           </div>
           <div className="bd-boards">
             {ROLE_ORDER.map((r) => (
-              <Boards key={r} boards={d.boards} initialTab={r} limit={6} />
+              <Boards key={r} boards={d.boards} initialTab={r} limit={6} fixed />
             ))}
           </div>
         </div>
@@ -162,9 +162,9 @@ export default function Board() {
           <SpotChart round={round} height={260} big />
           <div className="bd-boards">
             {ROLE_ORDER.map((r) => (
-              <Boards key={r} boards={d.boards} initialTab={r} limit={6} />
+              <Boards key={r} boards={d.boards} initialTab={r} limit={6} fixed />
             ))}
-            <Boards boards={d.boards} initialTab="overall" limit={10} />
+            <Boards boards={d.boards} initialTab="overall" limit={10} fixed />
           </div>
           <Confetti fire={round.id} />
         </div>
@@ -185,7 +185,7 @@ export default function Board() {
               ) : null
             )}
           </div>
-          <Boards boards={d.boards} initialTab="overall" big limit={20} />
+          <Boards boards={d.boards} initialTab="overall" big limit={20} fixed />
           <Confetti fire={session?.id} count={320} />
         </div>
       )}

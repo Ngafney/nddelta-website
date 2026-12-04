@@ -7,15 +7,15 @@ import { api, deviceId, loadPlayer, savePlayer, clearPlayer, withPlayer, loadPre
 import { bare, clsx, useNow } from "./util.js";
 import { sfx, unlock, setEnabled } from "./sfx.js";
 import { Bursts, shake } from "./fx.jsx";
-import Ladder from "./components/Ladder.jsx";
 import SpotChart from "./components/SpotChart.jsx";
+import Floor from "./components/Floor.jsx";
+import Tutorial from "./components/Tutorial.jsx";
 import { Hud, Headlines, ShockOverlay, RolePanel, Portfolio, Boards, Toasts } from "./components/Live.jsx";
 import { Gate, SeatPicker, Lobby, Spin, Results, Final, Rules } from "./components/Screens.jsx";
 import { BOOKS, BOOK_ORDER, ROLES, SCORING, GAME_VERSION } from "../shared/rules.js";
 
 const MM_NEWS_LAG = SCORING.mmNewsLagSec;
 
-const SIZES = [1, 5, 10, 25, 50];
 
 export default function App() {
   const [player, setPlayer] = useState(loadPlayer);
@@ -31,6 +31,14 @@ export default function App() {
   const [spunFor, setSpunFor] = useState(null);
   const [flash, setFlash] = useState({});
   const [mTab, setMTab] = useState("books");
+  // the flyover: once per browser before the first round (or ?tutorial=1)
+  const [tutorial, setTutorial] = useState(() => new URLSearchParams(location.search).has("tutorial"));
+  const tutorialSeen = useRef(loadPref("tutorialSeen", false));
+  const closeTutorial = useCallback(() => {
+    setTutorial(false);
+    tutorialSeen.current = true;
+    savePref("tutorialSeen", true);
+  }, []);
   const skew = useRef(0);
   const since = useRef(0);
   const seenHeads = useRef(null);
@@ -227,6 +235,15 @@ export default function App() {
     }
   };
 
+  const statusNow = (st?.round ?? cfg?.round)?.status;
+  useEffect(() => {
+    if (!player || !st?.seat) return;
+    if (!tutorialSeen.current && (statusNow === "lobby" || statusNow === "settled" || statusNow === "idle")) setTutorial(true);
+  }, [player, st?.seat, statusNow]);
+  useEffect(() => {
+    if (tutorial && (statusNow === "spin" || statusNow === "live") && !new URLSearchParams(location.search).has("tutorial")) closeTutorial();
+  }, [tutorial, statusNow, closeTutorial]);
+
   /* ── routing ── */
 
   const session = st?.session ?? cfg?.session ?? null;
@@ -238,6 +255,7 @@ export default function App() {
       <Toasts toasts={toasts} />
       {rules && <Rules onClose={() => setRules(false)} />}
       {err && player && <div className="neterr">⚠ {err}</div>}
+      {tutorial && <Tutorial onClose={closeTutorial} />}
       {stale && (
         <button className="stalebar" onClick={() => location.reload()}>
           ⟳ The game was updated — tap to reload (it reloads by itself after this round)
@@ -308,7 +326,7 @@ export default function App() {
             <SpotChart round={round} height={260} />
           </div>
         ) : (
-          <Lobby session={session} seat={st.seat} boards={st.boards} round={round} />
+          <Lobby session={session} seat={st.seat} boards={st.boards} round={round} onTutorial={() => setTutorial(true)} />
         )}
         {common}
       </div>
@@ -316,7 +334,6 @@ export default function App() {
   }
 
   /* ── the live floor ── */
-  const refOf = (k) => (k === "fut" ? round.spotC : round.theo?.[k] ?? null);
   const deskLocked = acct.role === "mm" && acct.mm?.lock && acct.mm.lock.until > now;
   const role = ROLES[acct.role];
   return (
@@ -329,99 +346,24 @@ export default function App() {
           </button>
         ))}
       </div>
-      <main className={clsx("floor", `m-${mTab}`)}>
-        <section className="col left">
-          <div className="panel chartpanel">
-            <div className="panel-title">
-              <span>📈 SPOT</span>
-              <em>
-                K = {bare(round.K, 0)} · {round.theo ? `σ left ±$${(round.theo.sd / 100).toFixed(2)}` : ""}
-              </em>
-            </div>
-            <SpotChart round={round} height={230} />
-          </div>
-          <Headlines round={round} />
-        </section>
-
-        <section className="col center">
-          <div className="tradebar">
-            <span className="lbl">LOTS</span>
-            <div className="sizes">
-              {SIZES.map((n) => (
-                <button key={n} className={clsx(size === n && "on")} onClick={() => (setSize(n), savePref("size", n))}>
-                  {n}
-                </button>
-              ))}
-            </div>
-            <span className="hint">1 lot = 100 bbl · click LEFT to buy · RIGHT to sell</span>
-            <button className="chip red" disabled={!acct.orders.length || deskLocked} onClick={cancelAll}>
-              CANCEL ALL ({acct.orders.length})
-            </button>
-          </div>
-          <div className="ladders">
-            {BOOK_ORDER.map((k) => {
-              const m = st.market[k];
-              const meta = { ...round.books[k], color: BOOKS[k].color };
-              const ref = refOf(k);
-              const pos = acct.pos[k];
-              return (
-                <div key={k} className={clsx("book", flash[k] && now - flash[k] < 900 && "hit")} ref={(el) => (ladderEls.current[k] = el)} style={{ "--book": BOOKS[k].color }}>
-                  <div className="book-head">
-                    <div className="bh-name">
-                      <b>{BOOKS[k].name}</b>
-                      <small>{k === "fut" ? "pays spot at the bell" : `${k === "call" ? "S − K" : "K − S"} if positive · K ${bare(round.K, 0)}`}</small>
-                    </div>
-                    <div className="bh-quote">
-                      <span className="b">{bare(m.bestBid)}</span>
-                      <span className="sep">/</span>
-                      <span className="a">{bare(m.bestAsk)}</span>
-                    </div>
-                    <div className="bh-meta">
-                      <span>
-                        last <b>{bare(m.last)}</b>
-                      </span>
-                      <span>
-                        {k === "fut" ? "spot" : "theo"} <b>{ref == null ? "—" : bare(ref)}</b>
-                      </span>
-                      <span className={clsx(pos > 0 && "up", pos < 0 && "down")}>
-                        pos <b>{pos > 0 ? `+${pos}` : pos}</b>
-                      </span>
-                    </div>
-                  </div>
-                  <Ladder
-                    k={k}
-                    meta={meta}
-                    book={m}
-                    refPx={ref}
-                    refLabel={k === "fut" ? "SPOT" : "THEO"}
-                    K={round.K}
-                    size={size}
-                    onOrder={order}
-                    onCancel={cancelLevel}
-                    disabled={deskLocked}
-                    flash={flash[k] && now - flash[k] < 900}
-                    neg={round.neg}
-                    height={440}
-                  />
-                  <div className="tape">
-                    {m.tape.slice(0, 6).map((t) => (
-                      <span key={t.s} className={t.aggr === "B" ? "up" : "down"}>
-                        {t.qty}@{bare(t.px)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="col right">
-          <RolePanel acct={acct} round={round} market={st.market} size={size} onQuick={(k, side, px) => px != null && order(k, side, px)} />
-          <Portfolio acct={acct} round={round} onCancel={cancelId} onCancelAll={cancelAll} />
-          <Boards boards={st.boards} mySeat={st.seat.id} myRole={acct.role} />
-        </section>
-      </main>
+      <Floor
+        round={round}
+        acct={acct}
+        market={st.market}
+        boards={st.boards}
+        seatId={st.seat.id}
+        size={size}
+        onSize={(n) => (setSize(n), savePref("size", n))}
+        onOrder={order}
+        onCancelLevel={cancelLevel}
+        onCancelId={cancelId}
+        onCancelAll={cancelAll}
+        flash={flash}
+        now={now}
+        ladderEls={ladderEls}
+        mTab={mTab}
+        deskLocked={deskLocked}
+      />
       <ShockOverlay shock={shock} onDone={closeShock} lockSec={acct.role === "mm" ? MM_NEWS_LAG : 0} />
       {common}
     </div>
