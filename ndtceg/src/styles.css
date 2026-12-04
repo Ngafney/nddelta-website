@@ -3494,3 +3494,13 @@ details summary {
 .tut-toasts {
   z-index: 130;
 }
+/* hands-on steps: keep the whole board lit so it doesn't look disabled */
+.tut-spot.light {
+  box-shadow: 0 0 0 9999px rgba(3, 4, 12, 0.22), 0 0 0 3px var(--oil), 0 0 30px 6px rgba(255, 176, 32, 0.55);
+  animation: spotpulse-light 1.6s ease-in-out infinite;
+}
+@keyframes spotpulse-light {
+  50% {
+    box-shadow: 0 0 0 9999px rgba(3, 4, 12, 0.22), 0 0 0 3px #ffd36a, 0 0 46px 12px rgba(255, 176, 32, 0.75);
+  }
+}
