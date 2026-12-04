@@ -1,5 +1,5 @@
 /**
- * The one-minute flyover. A leprechaun in a little oil-gold plane flies from
+ * The three-minute flyover. A leprechaun in a little oil-gold plane flies from
  * part to part of a demo trading floor, spotlighting each one with a speech
  * bubble. Auto-advances (~60 s total); Back / Next / Skip any time. Shown once
  * per browser before the first round; the lobby has a button to replay it.

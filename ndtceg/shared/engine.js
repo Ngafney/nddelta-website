@@ -246,7 +246,7 @@ function planMatch(book, sid, side, px, qty) {
   return { steps, left, fills };
 }
 
-function afterPlan(round, t, acct, mkt, side, px, plan, restQty) {
+function portfolioAfter(round, t, acct, mkt, side, px, plan, restQty) {
   const dir = side === "B" ? 1 : -1;
   const killed = new Set(plan.steps.filter((s) => s.kill != null).map((s) => s.kill));
   let cash = acct.cash;
@@ -258,7 +258,34 @@ function afterPlan(round, t, acct, mkt, side, px, plan, restQty) {
   }
   const orders = myOrders(round, acct.seatId).filter((o) => !killed.has(o.id));
   if (restQty > 0) orders.push({ mkt, side, px, qty: restQty });
-  return worstPoint(round, t, cash, pos, orders).min;
+  return { cash, pos, orders };
+}
+
+function wAt(S, K, p) {
+  let w = p.cash;
+  for (const k of POS_KEYS) if (p.pos[k]) w += p.pos[k] * payoff(k, S, K) * MULT;
+  for (const o of p.orders) w -= reserveAt(o, S, K);
+  return w;
+}
+
+/**
+ * The margin rule, checked at every settlement price where W can kink:
+ * after the order, W(S) must stay ≥ −credit — or, where the seat was
+ * already past its limit at that S, must not get any worse there. (A rule on
+ * the global minimum alone let a seat underwater at $0 pile on risk at $160.)
+ * Returns null when fine, else the worst breach { S, shortC }.
+ */
+function marginBreach(round, t, acct, before, after) {
+  const { floor, cap } = priceRange(round, t);
+  const K = round.K;
+  const pts = new Set([...candidates(floor, cap, K, before.orders), ...candidates(floor, cap, K, after.orders)]);
+  let worst = null;
+  for (const S of pts) {
+    const need = Math.min(wAt(S, K, before), -acct.creditC);
+    const short = need - wAt(S, K, after);
+    if (short > 0 && (!worst || short > worst.shortC)) worst = { S, shortC: short };
+  }
+  return worst;
 }
 
 function removeOrder(book, id) {
@@ -339,32 +366,55 @@ export function placeOrder(state, sid, mkt, side, px, qty, now, { ioc = false, b
   if (!Number.isInteger(qty) || qty < 1 || qty > (acct.bot ? 500 : LIMITS.maxLotsPerOrder)) {
     throw new EngineError(`size must be 1 to ${LIMITS.maxLotsPerOrder} lots`);
   }
-  let open = 0;
-  for (const k of BOOK_ORDER) open += round.books[k].orders.length;
-  if (!ioc && open >= LIMITS.maxOpenOrders) throw new EngineError("the book is full", "book-full");
-  if (!ioc && !acct.bot && myOrders(round, sid).length >= LIMITS.maxOrdersPerSeat) {
-    throw new EngineError(`you already have ${LIMITS.maxOrdersPerSeat} resting orders — cancel some first`, "too-many");
-  }
-
-  const plan = planMatch(book, sid, side, px, qty);
+  let plan = planMatch(book, sid, side, px, qty);
+  let planned = qty;
   let restQty = ioc ? 0 : plan.left;
   let dropped = ioc ? plan.left : 0;
   if (!acct.bot) {
-    const before = worstPoint(round, t, acct.cash, marginPos(round, t, acct), myOrders(round, sid)).min;
-    const ok = (w) => w >= -acct.creditC || w >= before;
-    const whole = afterPlan(round, t, acct, mkt, side, px, plan, restQty);
-    if (!ok(whole)) {
-      const crossOnly = restQty > 0 && plan.fills > 0 ? afterPlan(round, t, acct, mkt, side, px, plan, 0) : whole;
-      if (restQty > 0 && plan.fills > 0 && ok(crossOnly)) {
+    const before = { cash: acct.cash, pos: marginPos(round, t, acct), orders: myOrders(round, sid) };
+    const breach = (pl, rq) => marginBreach(round, t, acct, before, portfolioAfter(round, t, acct, mkt, side, px, pl, rq));
+    const b = breach(plan, restQty);
+    if (b) {
+      // Closing is always allowed: buying back what you're short (or selling
+      // what you're long), net of closing orders already resting, at a sane
+      // price — so it can't be used to hand cash to a friend.
+      const held = acct.pos[mkt] ?? 0;
+      const restingSame = before.orders.filter((o) => o.mkt === mkt && o.side === side).reduce((n, o) => n + o.qty, 0);
+      const closable = Math.max(0, (side === "B" ? -held : held) - restingSame);
+      const fair = marks(round, t, round.impliedSdC ?? 1200)[mkt];
+      const tol = mkt === "fut" ? 300 : Math.max(100, Math.round(0.25 * fair));
+      const sane = side === "B" ? px <= fair + tol : px >= fair - tol;
+      if (restQty > 0 && plan.fills > 0 && !breach(plan, 0)) {
         dropped = restQty;
         restQty = 0;
+      } else if (closable > 0 && sane) {
+        if (qty > closable) {
+          plan = planMatch(book, sid, side, px, closable);
+          planned = closable;
+          restQty = ioc ? 0 : plan.left;
+          dropped = (ioc ? plan.left : 0) + (qty - closable);
+        }
       } else {
-        const short = -(whole + acct.creditC);
         throw new EngineError(
-          `not enough margin — ${qty} lot${qty > 1 ? "s" : ""} at ${dollars(px)} could leave you ${money(short)} short in the worst case. Cancel some orders or trade smaller.`,
+          `not enough margin — if oil settled at ${dollars(b.S)}, this order would leave you ${money(b.shortC)} past your limit. Close positions or cancel resting orders first.`,
           "margin"
         );
       }
+    }
+  }
+  // Order-count limits only matter for what would rest; the crossing part still trades.
+  if (restQty > 0) {
+    let open = 0;
+    for (const k of BOOK_ORDER) open += round.books[k].orders.length;
+    const full = open >= LIMITS.maxOpenOrders;
+    const many = !acct.bot && myOrders(round, sid).length >= LIMITS.maxOrdersPerSeat;
+    if (full || many) {
+      if (plan.fills === 0) {
+        if (full) throw new EngineError("the book is full", "book-full");
+        throw new EngineError(`you already have ${LIMITS.maxOrdersPerSeat} resting orders — cancel some first`, "too-many");
+      }
+      dropped += restQty;
+      restQty = 0;
     }
   }
 
@@ -384,7 +434,7 @@ export function placeOrder(state, sid, mkt, side, px, qty, now, { ioc = false, b
     resting = { id: state.nextOrderId++, sid, mkt, side, px, qty: restQty, ts: now, seq: state.seq++, by };
     book.orders.push(resting);
   }
-  return { trades, resting, filled: qty - plan.left, canceled: dropped };
+  return { trades, resting, filled: planned - plan.left, canceled: dropped, selfCanceled: plan.steps.filter((st) => st.kill != null).length };
 }
 
 export function cancelOrder(round, sid, id) {
