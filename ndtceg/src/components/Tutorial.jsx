@@ -20,10 +20,11 @@ const STEPS = [
   { at: "wire", title: "The newswire", text: "Wars, cartel fights, hurricanes. Headlines hit without warning and move the price — but they never say by how much. For 8 seconds after every headline the option THEOs go dark 🙈: you have to reason out which way to trade yourself." },
   { at: "ladders", title: "The order books", text: "Three things trade here. CRUDE pays the final spot price. The CALL pays how far spot ends ABOVE the strike; the PUT pays how far it ends BELOW. Each row of a ladder is a price. The SPOT / THEO tag marks fair value." },
   { at: "sizes", title: "Your turn: lot size", text: "Every click sends this many lots. 1 lot = 100 barrels, so a $1 move is $100 per lot. 👉 Click 10 (or any size) to pick one.", task: "size" },
-  { at: "book-fut", title: "Your turn: BUY", text: "Click the GREEN left side of any CRUDE row to buy there. Below the best offer, your bid rests and waits; at or above it, you trade instantly. 👉 Place a buy.", task: "buy" },
+  { at: "book-fut", title: "Your turn: BUY", text: "Click the GREEN left side of a CRUDE row BELOW the best offer (the pink price at the top of the quote). Your bid rests there and waits for a seller. 👉 Place a bid.", task: "buy" },
   { at: "book-fut", title: "Your turn: SELL", text: "Now click the PINK right side of a row to sell. Above the best bid it rests as an offer; at or below it, it trades right away. 👉 Place a sell.", task: "sell" },
   { at: "book-fut", title: "Your turn: cancel one", text: "Your resting orders glow with a badge showing your size, and a ✕ appears at the very edge of that row. 👉 Click a ✕ to pull one order.", task: "cancel" },
   { at: "cancelall", title: "Your turn: CANCEL ALL", text: "When the news turns against you, pull everything in one click. 👉 Hit CANCEL ALL.", task: "cancelall" },
+  { at: "book-fut", title: "Your turn: cross the spread", text: "Need it NOW? Bid at or above the best offer — {ask} — and you don't wait: you lift the offer and own the oil instantly. You pay the spread for the speed. 👉 Click BUY on the {ask} row (or higher).", task: "cross" },
   { at: "role", title: "Your role", text: "Every round a wheel deals you a role: Oilfield Operator (keep your oil hedged as it arrives), Market Maker (quote both sides, earn rebates) or Hedge Fund Analyst (trade your model's calls). Your role's secret weapon lives in this panel — read your role card when the wheel lands!" },
   { at: "book", title: "Your book", text: "Your positions, cash, margin, and your SCORE for this round. What counts as score depends on your role — it's spelled out on your role card." },
   { at: "boards", title: "Leaderboards", text: "You're ranked against players with the SAME role: best gets 100 points, worst gets 0. Points add up over every round of the session, and the most points wins." },
@@ -158,8 +159,12 @@ export default function Tutorial({ onClose }) {
 
   /* ── the demo floor reacts to real clicks ── */
   const onOrder = (k, side, px) => {
-    if (task !== (side === "B" ? "buy" : "sell")) return;
     const name = k === "fut" ? "CRUDE" : k.toUpperCase();
+    if (task === "cross") {
+      if (side !== "B") return flashFx("that's the SELL side — use the green BUY side on the left", "warn");
+      const ask = demo.market[k].bestAsk;
+      if (px < ask) return flashFx(`${(px / 100).toFixed(2)} is below the best offer — it would just rest. Click ${(ask / 100).toFixed(2)} or higher.`, "warn");
+    } else if (task !== (side === "B" ? "buy" : "sell")) return;
     setDemo((d) => {
       const m = d.market[k];
       const crosses = side === "B" ? m.bestAsk != null && px >= m.bestAsk : m.bestBid != null && px <= m.bestBid;
@@ -172,7 +177,7 @@ export default function Tutorial({ onClose }) {
         const at = side === "B" ? m.bestAsk : m.bestBid;
         book.last = at;
         flashFx(`${side === "B" ? "BOUGHT" : "SOLD"} ${size} ${name} @ ${(at / 100).toFixed(2)}`, side === "B" ? "buy" : "sell");
-        finish(side === "B" ? "✓ Traded instantly — you crossed the offer and took it." : "✓ Traded instantly — you hit the bid.");
+        finish(task === "cross" ? `✓ Filled! You crossed the spread and bought ${size} ${name} at ${(at / 100).toFixed(2)}, the best offer — no waiting.` : side === "B" ? "✓ Traded instantly — your bid was at or above the best offer, so it took it. (That's crossing the spread — more on it soon.)" : "✓ Traded instantly — you hit the bid.");
       } else {
         const lv = side === "B" ? book.bids : book.asks;
         const row = lv.find((l) => l.px === px);
@@ -218,16 +223,17 @@ export default function Tutorial({ onClose }) {
     setSize(n);
     if (task === "size") finish(`✓ Every click now sends ${n} lot${n > 1 ? "s" : ""} (${(n * 100).toLocaleString()} barrels).`);
   };
-  // before the cancel steps, make sure there is something to cancel
+  // on arriving at a cancel step, make sure there is something to cancel
   useEffect(() => {
-    if ((task === "cancel" || task === "cancelall") && !demo.acct.orders.length) {
+    if ((task === "cancel" || task === "cancelall") && !done[i] && !demo.acct.orders.length) {
       setDemo((d) => {
         const m = d.market.fut;
         const bids = m.bids.map((l, k) => (k === 1 ? { ...l, qty: l.qty + 5, mine: 5 } : l));
         return { ...d, market: { ...d.market, fut: { ...m, bids } }, acct: { ...d.acct, orders: [{ id: 9, mkt: "fut", side: "B", px: bids[1].px, qty: 5 }] } };
       });
     }
-  }, [task, demo.acct.orders.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i]);
   const fxShow = fx && Date.now() - fx.key < 2500;
   useEffect(() => {
     if (!fx) return;
@@ -327,7 +333,7 @@ export default function Tutorial({ onClose }) {
 
       {/* the dimmer with a spotlight hole */}
       {rect ? (
-        <div className="tut-spot" style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + pad * 2, height: rect.h + pad * 2 }} />
+        <div className={clsx("tut-spot", task && "light")} style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + pad * 2, height: rect.h + pad * 2 }} />
       ) : (
         <div className="tut-dim" />
       )}
@@ -339,7 +345,7 @@ export default function Tutorial({ onClose }) {
       </div>
       <div className="tut-bubble" ref={bubble} style={{ left: bubbleLeft, top: bubbleTop, width: BUBBLE_W }} key={i}>
         <b>{step.title}</b>
-        <p>{step.text}</p>
+        <p>{step.text.replaceAll("{ask}", ((demo.market.fut.bestAsk ?? 0) / 100).toFixed(2))}</p>
         {task && <div className={clsx("tut-task", done[i] && "done")}>{done[i] ?? "👆 your turn — try it on the board"}</div>}
         <div className="tut-nav">
           <span>
