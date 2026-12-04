@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-04.3";
+export const GAME_VERSION = "2026-12-04.4";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -161,7 +161,7 @@ export const LIMITS = {
 
 export const DEFAULTS = {
   sessionName: "NDTC 2026",
-  rounds: 4,
+  rounds: 5,
   seatSize: 1, // 1 = individuals; 2–4 = teams sharing one account
   roundSeconds: 420,
   spinSeconds: 7,

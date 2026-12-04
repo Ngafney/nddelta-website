@@ -53,7 +53,7 @@ export default function App() {
   const closeShock = useCallback(() => setShock(null), []);
   const toast = useCallback((text, kind = "") => {
     const key = `${Date.now()}-${Math.random()}`;
-    setToasts((t) => [...t.slice(-4), { key, text, kind }]);
+    setToasts((t) => [...t.slice(-2), { key, text, kind }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.key !== key)), 3200);
   }, []);
 

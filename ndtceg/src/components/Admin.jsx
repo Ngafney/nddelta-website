@@ -135,7 +135,7 @@ export default function Admin() {
               <div className="adm-row">
                 <select value={scen} onChange={(e) => setScen(e.target.value)}>
                   <option value="">scenario: session default ({ss.scenario})</option>
-                  <option value="random">random</option>
+                  <option value="random">random — all 5 scenarios before any repeat</option>
                   {d.scenarios.map((s) => (
                     <option key={s.key} value={s.key}>
                       {s.name} — {s.blurb}
@@ -296,7 +296,7 @@ export default function Admin() {
               <label>
                 default scenario
                 <select value={form.scenario} onChange={(e) => set("scenario", e.target.value)}>
-                  <option value="random">random</option>
+                  <option value="random">random — all 5 scenarios before any repeat</option>
                   {d?.scenarios?.map((s) => (
                     <option key={s.key} value={s.key}>
                       {s.name}

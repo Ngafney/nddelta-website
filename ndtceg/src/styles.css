@@ -1525,13 +1525,13 @@ select:focus {
 .toasts {
   position: fixed;
   bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 14px;
+  width: min(330px, calc(100vw - 28px));
   z-index: 80;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  align-items: center;
+  align-items: stretch;
   pointer-events: none;
 }
 .toast {
