@@ -120,6 +120,20 @@ async function playScenario(scenario, nPlayers, seatSize) {
 let traded = 0;
 for (const sc of SCENARIO_ORDER) await playScenario(sc, sc === "strait" ? 12 : 10, sc === "cartel" ? 2 : 1);
 
+// The default session: 5 rounds, "random" deals every scenario exactly once.
+for (let rep = 0; rep < 3; rep++) {
+  await call("POST", "admin/session", { token, name: `Deck${rep}`, roundSeconds: 60, spinSeconds: 3, revealSeconds: 0 });
+  await call("POST", "join", { name: `Deck${rep}p`, deviceId: `dev-deck-${rep}-xxxxxxxx` });
+  const seen = [];
+  for (let r = 0; r < 5; r++) {
+    await call("POST", "admin/deal", { token });
+    clock += 70_000;
+    const ins = await call("GET", "admin/inspect", {}, { token }); // settles the round
+    seen.push(ins.world?.scenario);
+  }
+  ok(new Set(seen).size === 5, `5 default rounds deal all 5 scenarios once (got ${seen.join(",")})`);
+}
+
 ok(traded > 20, `students actually traded (${traded} differing scores)`);
 console.log(fails ? `\n${fails} FAILURE(S)` : "\napi: all good");
 process.exit(fails ? 1 : 0);

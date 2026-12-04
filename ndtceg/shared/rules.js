@@ -161,7 +161,7 @@ export const LIMITS = {
 
 export const DEFAULTS = {
   sessionName: "NDTC 2026",
-  rounds: 4,
+  rounds: 5,
   seatSize: 1, // 1 = individuals; 2–4 = teams sharing one account
   roundSeconds: 420,
   spinSeconds: 7,

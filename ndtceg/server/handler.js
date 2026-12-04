@@ -266,6 +266,20 @@ const roleHistory = (state) =>
     })
   );
 
+/**
+ * "random" deals from a deck: every scenario once before any repeats, in a
+ * random order. Five rounds = all five scenarios, guaranteed.
+ */
+function pickScenario(ss, asked, seed) {
+  const want = asked || ss.scenario;
+  if (want && want !== "random" && SCENARIOS[want]) return want;
+  const counts = Object.fromEntries(SCENARIO_ORDER.map((k) => [k, 0]));
+  for (const h of ss.history ?? []) if (h.scenario in counts) counts[h.scenario]++;
+  const least = Math.min(...Object.values(counts));
+  const deck = SCENARIO_ORDER.filter((k) => counts[k] === least);
+  return deck[Math.floor(rngFrom(`scn|${seed}`)() * deck.length)];
+}
+
 /** Deal and open: roles for every seat with someone in it, a fresh world, the spin clock. */
 function dealRound(state, now, scenario) {
   const ss = state.session;
@@ -273,7 +287,7 @@ function dealRound(state, now, scenario) {
   if (!seats.length) throw httpError(409, "nobody has joined yet");
   const no = ss.roundNo + 1;
   const seed = `${ss.id}-${no}-${rid(4)}`;
-  const world = buildWorld(seed, { scenario: scenario || ss.scenario, T: ss.roundSeconds });
+  const world = buildWorld(seed, { scenario: pickScenario(ss, scenario, seed), T: ss.roundSeconds });
   const rand = rngFrom(`deal|${seed}`);
   const roles = dealRoles(
     seats.map((s) => s.id),
