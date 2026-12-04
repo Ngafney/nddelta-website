@@ -1,8 +1,9 @@
 /**
  * The three-minute flyover. A leprechaun in a little oil-gold plane flies from
  * part to part of a demo trading floor, spotlighting each one with a speech
- * bubble. Auto-advances (~60 s total); Back / Next / Skip any time. Shown once
- * per browser before the first round; the lobby has a button to replay it.
+ * bubble. No timers: the player reads at their own pace, and on the "your
+ * turn" steps actually clicks the demo ladders (buy, sell, size, cancel) to
+ * move on. Shown once per browser before the first round; the lobby replays it.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { clsx } from "../util.js";
@@ -12,19 +13,21 @@ import Floor from "./Floor.jsx";
 import { Hud } from "./Live.jsx";
 
 const STEPS = [
-  { at: null, ms: 12000, title: "Top o' the mornin', trader!", text: "I'm Captain Clover. Climb aboard — I'll fly you round the pit in about three minutes. Use NEXT to go faster, BACK to hear something again, or SKIP if you're a pro already." },
-  { at: "spot", ms: 12000, title: "SPOT", text: "The price of one barrel of crude, right now. Green means up since the open, pink means down. When the clock hits zero, everything settles on this number." },
-  { at: "timer", ms: 10000, title: "The round clock", text: "How long the pit stays open. When it runs out — DING — every contract pays off at the final spot price and the round is scored." },
-  { at: "chart", ms: 13000, title: "The spot chart", text: "Where oil has been this round. The dashed purple line is the options' strike, K. Dots along the top mark each headline, so you can see what moved it." },
-  { at: "wire", ms: 15000, title: "The newswire", text: "Wars, cartel fights, hurricanes, pandemics. Headlines hit without warning and move the price — but they never say by how much. Big ones take over your whole screen for a couple of seconds. Read fast, think faster." },
-  { at: "ladders", ms: 13000, title: "The order books", text: "Three things trade here. CRUDE pays the final spot price. The CALL pays how far spot ends ABOVE the strike; the PUT pays how far it ends BELOW. Each row of a ladder is a price." },
-  { at: "book-fut", ms: 20000, title: "How to trade", text: "Click the GREEN left side of a row to BUY at that price. Click the PINK right side to SELL. If your price crosses the other side of the book you trade instantly — otherwise your order rests there, waiting for someone to hit it. The SPOT / THEO tag shows fair value.", click: true },
-  { at: "sizes", ms: 11000, title: "Lot size", text: "How many lots each click sends. 1 lot = 100 barrels, so a $1 move is $100 per lot — 50 lots is $5,000 a dollar. Size up when you're sure." },
-  { at: "cancelall", ms: 14000, title: "Cancelling", text: "Orders you've left resting show as a glowing badge on the ladder, with a ✕ at the edge of that row — click the ✕ to pull it. Or hit CANCEL ALL to pull everything at once." },
-  { at: "role", ms: 18000, title: "Your role", text: "Every round a wheel deals you a role: Oilfield Operator (keep your oil hedged as it arrives), Market Maker (quote both sides, earn rebates) or Hedge Fund Analyst (trade your model's calls). Your role's secret weapon lives in this panel — read your role card when the wheel lands!" },
-  { at: "book", ms: 13000, title: "Your book", text: "Your positions, cash, margin, and your SCORE for this round. What counts as score depends on your role — it's spelled out on your role card." },
-  { at: "boards", ms: 15000, title: "Leaderboards", text: "You're ranked against players with the SAME role: best gets 100 points, worst gets 0. Points add up over every round of the session, and the most points wins." },
-  { at: null, ms: 12000, title: "That's the pit!", text: "Watch the news, trade sharp, and may the luck o' the Irish be with ye. 🍀 You can replay me any time from the lobby.", outro: true },
+  { at: null, title: "Top o' the mornin', trader!", text: "I'm Captain Clover. Climb aboard — I'll fly you round the pit, and you'll place a few practice trades on the way. Take your time: nothing here is on a clock. NEXT moves on, BACK repeats, SKIP if you're a pro." },
+  { at: "spot", title: "SPOT", text: "The price of one barrel of crude, right now. Green means up since the open, pink means down. When the round ends, everything settles on this number." },
+  { at: "timer", title: "The round clock", text: "How long the pit stays open. When it runs out — DING — every contract pays off at the final spot price and the round is scored." },
+  { at: "chart", title: "The spot chart", text: "Where oil has been this round. The dashed purple line is the options' strike, K. Dots along the top mark each headline, so you can see what moved it." },
+  { at: "wire", title: "The newswire", text: "Wars, cartel fights, hurricanes. Headlines hit without warning and move the price — but they never say by how much. For 8 seconds after every headline the option THEOs go dark 🙈: you have to reason out which way to trade yourself." },
+  { at: "ladders", title: "The order books", text: "Three things trade here. CRUDE pays the final spot price. The CALL pays how far spot ends ABOVE the strike; the PUT pays how far it ends BELOW. Each row of a ladder is a price. The SPOT / THEO tag marks fair value." },
+  { at: "sizes", title: "Your turn: lot size", text: "Every click sends this many lots. 1 lot = 100 barrels, so a $1 move is $100 per lot. 👉 Click 10 (or any size) to pick one.", task: "size" },
+  { at: "book-fut", title: "Your turn: BUY", text: "Click the GREEN left side of any CRUDE row to buy there. Below the best offer, your bid rests and waits; at or above it, you trade instantly. 👉 Place a buy.", task: "buy" },
+  { at: "book-fut", title: "Your turn: SELL", text: "Now click the PINK right side of a row to sell. Above the best bid it rests as an offer; at or below it, it trades right away. 👉 Place a sell.", task: "sell" },
+  { at: "book-fut", title: "Your turn: cancel one", text: "Your resting orders glow with a badge showing your size, and a ✕ appears at the very edge of that row. 👉 Click a ✕ to pull one order.", task: "cancel" },
+  { at: "cancelall", title: "Your turn: CANCEL ALL", text: "When the news turns against you, pull everything in one click. 👉 Hit CANCEL ALL.", task: "cancelall" },
+  { at: "role", title: "Your role", text: "Every round a wheel deals you a role: Oilfield Operator (keep your oil hedged as it arrives), Market Maker (quote both sides, earn rebates) or Hedge Fund Analyst (trade your model's calls). Your role's secret weapon lives in this panel — read your role card when the wheel lands!" },
+  { at: "book", title: "Your book", text: "Your positions, cash, margin, and your SCORE for this round. What counts as score depends on your role — it's spelled out on your role card." },
+  { at: "boards", title: "Leaderboards", text: "You're ranked against players with the SAME role: best gets 100 points, worst gets 0. Points add up over every round of the session, and the most points wins." },
+  { at: null, title: "That's the pit!", text: "Watch the news, trade sharp, and may the luck o' the Irish be with ye. 🍀 You can replay me any time from the lobby.", outro: true },
 ];
 
 /* ── a believable frozen floor ── */
@@ -120,7 +123,7 @@ function demoData(now) {
       { seatId: "g", name: "George", members: 1, points: 0, livePoints: 100, rounds: 0, role: "mm", place: 2 },
     ],
   };
-  return { round, market, acct, boards, session: { name: "Tutorial", rounds: 4, roundNo: 0 }, seat: { id: "me", name: "You", total: 0 } };
+  return { round, market, acct, boards, session: { name: "Tutorial", rounds: 5, roundNo: 0 }, seat: { id: "me", name: "You", total: 0 } };
 }
 
 export default function Tutorial({ onClose }) {
@@ -128,7 +131,10 @@ export default function Tutorial({ onClose }) {
   const [rect, setRect] = useState(null);
   const [vw, setVw] = useState({ w: innerWidth, h: innerHeight });
   const now = useMemo(() => Date.now(), []);
-  const demo = useMemo(() => demoData(now), [now]);
+  const [demo, setDemo] = useState(() => demoData(now));
+  const [size, setSize] = useState(5);
+  const [done, setDone] = useState({}); // step index → feedback text
+  const [fx, setFx] = useState(null);
   const stage = useRef(null);
   const bubble = useRef(null);
   const [bubbleH, setBubbleH] = useState(0);
@@ -142,11 +148,92 @@ export default function Tutorial({ onClose }) {
     };
   }, []);
 
-  // auto-advance
+  const task = step.task;
+  const finish = (msg) => {
+    if (done[i]) return;
+    setDone((d) => ({ ...d, [i]: msg }));
+    sfx.fill?.("B");
+  };
+  const flashFx = (text, kind) => setFx({ text, kind, key: Date.now() });
+
+  /* ── the demo floor reacts to real clicks ── */
+  const onOrder = (k, side, px) => {
+    if (task !== (side === "B" ? "buy" : "sell")) return;
+    const name = k === "fut" ? "CRUDE" : k.toUpperCase();
+    setDemo((d) => {
+      const m = d.market[k];
+      const crosses = side === "B" ? m.bestAsk != null && px >= m.bestAsk : m.bestBid != null && px <= m.bestBid;
+      const acct = { ...d.acct, pos: { ...d.acct.pos }, orders: [...d.acct.orders] };
+      let book = { ...m, bids: m.bids.map((l) => ({ ...l })), asks: m.asks.map((l) => ({ ...l })) };
+      if (crosses) {
+        const lv = side === "B" ? book.asks : book.bids;
+        lv[0].qty = Math.max(1, lv[0].qty - size);
+        acct.pos[k] += side === "B" ? size : -size;
+        const at = side === "B" ? m.bestAsk : m.bestBid;
+        book.last = at;
+        flashFx(`${side === "B" ? "BOUGHT" : "SOLD"} ${size} ${name} @ ${(at / 100).toFixed(2)}`, side === "B" ? "buy" : "sell");
+        finish(side === "B" ? "✓ Traded instantly — you crossed the offer and took it." : "✓ Traded instantly — you hit the bid.");
+      } else {
+        const lv = side === "B" ? book.bids : book.asks;
+        const row = lv.find((l) => l.px === px);
+        if (row) {
+          row.qty += size;
+          row.mine = (row.mine ?? 0) + size;
+        } else lv.push({ px, qty: size, mine: size });
+        lv.sort((a, b) => (side === "B" ? b.px - a.px : a.px - b.px));
+        book = { ...book, bestBid: book.bids[0]?.px, bestAsk: book.asks[0]?.px };
+        acct.orders.push({ id: Date.now(), mkt: k, side, px, qty: size });
+        flashFx(`${side === "B" ? "BID" : "OFFER"} ${size} ${name} @ ${(px / 100).toFixed(2)} — resting`, "rest");
+        finish(side === "B" ? "✓ Your bid is resting — see the glowing badge? It waits there until a seller hits it." : "✓ Your offer is resting — it waits until a buyer lifts it.");
+      }
+      return { ...d, acct, market: { ...d.market, [k]: book } };
+    });
+  };
+  const onCancelLevel = (k, side, px) => {
+    if (task !== "cancel") return;
+    setDemo((d) => {
+      const m = d.market[k];
+      const key = side === "B" ? "bids" : "asks";
+      const lv = m[key].map((l) => (l.px === px ? { ...l, qty: Math.max(0, l.qty - (l.mine ?? 0)), mine: 0 } : l)).filter((l) => l.qty > 0);
+      const acct = { ...d.acct, orders: d.acct.orders.filter((o) => !(o.mkt === k && o.side === side && o.px === px)) };
+      return { ...d, acct, market: { ...d.market, [k]: { ...m, [key]: lv } } };
+    });
+    flashFx("order pulled", "rest");
+    finish("✓ Pulled. That order is gone from the book.");
+  };
+  const onCancelAll = () => {
+    if (task !== "cancelall") return;
+    setDemo((d) => {
+      const market = {};
+      for (const [k, m] of Object.entries(d.market)) {
+        const strip = (lv) => lv.map((l) => ({ ...l, qty: l.qty - (l.mine ?? 0), mine: 0 })).filter((l) => l.qty > 0);
+        market[k] = { ...m, bids: strip(m.bids), asks: strip(m.asks) };
+      }
+      return { ...d, market, acct: { ...d.acct, orders: [] } };
+    });
+    flashFx("pulled every order", "rest");
+    finish("✓ Everything pulled. Clean slate.");
+  };
+  const onSize = (n) => {
+    setSize(n);
+    if (task === "size") finish(`✓ Every click now sends ${n} lot${n > 1 ? "s" : ""} (${(n * 100).toLocaleString()} barrels).`);
+  };
+  // before the cancel steps, make sure there is something to cancel
   useEffect(() => {
-    const t = setTimeout(() => (i < STEPS.length - 1 ? setI(i + 1) : onClose()), step.ms);
+    if ((task === "cancel" || task === "cancelall") && !demo.acct.orders.length) {
+      setDemo((d) => {
+        const m = d.market.fut;
+        const bids = m.bids.map((l, k) => (k === 1 ? { ...l, qty: l.qty + 5, mine: 5 } : l));
+        return { ...d, market: { ...d.market, fut: { ...m, bids } }, acct: { ...d.acct, orders: [{ id: 9, mkt: "fut", side: "B", px: bids[1].px, qty: 5 }] } };
+      });
+    }
+  }, [task, demo.acct.orders.length]);
+  const fxShow = fx && Date.now() - fx.key < 2500;
+  useEffect(() => {
+    if (!fx) return;
+    const t = setTimeout(() => setFx(null), 2500);
     return () => clearTimeout(t);
-  }, [i, step.ms, onClose]);
+  }, [fx]);
 
   useEffect(() => sfx.spinTick(i % 6), [i]);
 
@@ -226,10 +313,17 @@ export default function Tutorial({ onClose }) {
   return (
     <div className="tutorial">
       {/* the demo floor, frozen and unclickable */}
-      <div className="tut-stage" ref={stage} aria-hidden="true">
-        <Hud session={demo.session} round={demo.round} acct={demo.acct} seat={demo.seat} now={now} sound={true} onSound={() => {}} onRules={() => {}} />
-        <Floor round={demo.round} acct={demo.acct} market={demo.market} boards={demo.boards} seatId="me" size={5} onSize={() => {}} onOrder={() => {}} onCancelLevel={() => {}} onCancelId={() => {}} onCancelAll={() => {}} now={now} />
+      <div className={clsx("tut-stage", task && "live")} ref={stage} aria-hidden={task ? undefined : "true"}>
+        <Hud session={demo.session} round={demo.round} acct={demo.acct} seat={demo.seat} now={now} demo onRules={() => {}} />
+        <Floor round={demo.round} acct={demo.acct} market={demo.market} boards={demo.boards} seatId="me" size={size} onSize={onSize} onOrder={onOrder} onCancelLevel={onCancelLevel} onCancelId={() => {}} onCancelAll={onCancelAll} now={now} />
       </div>
+      {fxShow && (
+        <div className="toasts tut-toasts">
+          <div key={fx.key} className={clsx("toast", fx.kind)}>
+            {fx.text}
+          </div>
+        </div>
+      )}
 
       {/* the dimmer with a spotlight hole */}
       {rect ? (
@@ -238,14 +332,6 @@ export default function Tutorial({ onClose }) {
         <div className="tut-dim" />
       )}
 
-      {/* click demo on the ladder */}
-      {step.click && rect && (
-        <div className="tut-click" style={{ left: rect.x + rect.w * 0.3, top: rect.y + rect.h * 0.5 }}>
-          <span className="ripple" />
-          <span className="hand">👆</span>
-          <span className="tut-fill">BOUGHT 5 CRUDE ✓</span>
-        </div>
-      )}
 
       {/* Captain Clover */}
       <div className={clsx("tut-plane", step.outro && "outro", i === 0 && "intro")} style={{ transform: `translate(${px}px, ${py}px)` }}>
@@ -254,9 +340,7 @@ export default function Tutorial({ onClose }) {
       <div className="tut-bubble" ref={bubble} style={{ left: bubbleLeft, top: bubbleTop, width: BUBBLE_W }} key={i}>
         <b>{step.title}</b>
         <p>{step.text}</p>
-        <div className="tut-bar">
-          <i style={{ animationDuration: `${step.ms}ms` }} />
-        </div>
+        {task && <div className={clsx("tut-task", done[i] && "done")}>{done[i] ?? "👆 your turn — try it on the board"}</div>}
         <div className="tut-nav">
           <span>
             {i + 1} / {STEPS.length}
@@ -264,7 +348,7 @@ export default function Tutorial({ onClose }) {
           <button className="chip" disabled={i === 0} onClick={() => setI(i - 1)}>
             ◀ BACK
           </button>
-          <button className="chip on" onClick={() => (i < STEPS.length - 1 ? setI(i + 1) : onClose())}>
+          <button className={clsx("chip", (!task || done[i]) && "on", task && done[i] && "glow")} onClick={() => (i < STEPS.length - 1 ? setI(i + 1) : onClose())}>
             {i < STEPS.length - 1 ? "NEXT ▶" : "LET'S TRADE ▶"}
           </button>
           <button className="chip" onClick={onClose}>

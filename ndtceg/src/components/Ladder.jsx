@@ -12,7 +12,7 @@ import { clsx, bare } from "../util.js";
 
 const ROW_H = 26;
 
-export default function Ladder({ k, meta, book, orders, refPx, refLabel, K, size, onOrder, onCancel, disabled, flash, height = 520, neg }) {
+export default function Ladder({ k, meta, book, orders, refPx, refLabel, refHidden = false, K, size, onOrder, onCancel, disabled, flash, height = 520, neg }) {
   const scroller = useRef(null);
   const [follow, setFollow] = useState(true);
   const userAt = useRef(0);
@@ -67,7 +67,7 @@ export default function Ladder({ k, meta, book, orders, refPx, refLabel, K, size
     const p = top - i * tick;
     const l = levels.get(p) ?? {};
     const isNeg = p < 0;
-    const isRef = p === refRow;
+    const isRef = !refHidden && p === refRow;
     const isK = k === "fut" && p === K;
     rows.push(
       <div

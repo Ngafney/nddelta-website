@@ -348,7 +348,12 @@ function dealLate(state, seat, now) {
   const total = ROLE_ORDER.reduce((s, r) => s + mix[r], 0);
   const n = Object.values(counts).reduce((a, b) => a + b, 0) + 1;
   const hist = roleHistory(state)[seat.id] ?? {};
-  const role = ROLE_ORDER.filter((r) => mix[r] > 0).sort((a, b) => counts[a] - (mix[a] / total) * n - (counts[b] - (mix[b] / total) * n) || (hist[a] ?? 0) - (hist[b] ?? 0))[0];
+  // Joining a live round as an operator would hand you every barrel pumped so
+  // far, unhedged — so late joiners get the other roles when there are any.
+  const tNow = state.status === "live" ? elapsed(round, now) : 0;
+  let pool = ROLE_ORDER.filter((r) => mix[r] > 0);
+  if (tNow > 5 && pool.some((r) => r !== "producer")) pool = pool.filter((r) => r !== "producer");
+  const role = pool.sort((a, b) => counts[a] - (mix[a] / total) * n - (counts[b] - (mix[b] / total) * n) || (hist[a] ?? 0) - (hist[b] ?? 0))[0];
   const t = elapsed(round, now);
   accrue(state, now, state.session.impliedSdC);
   round.accounts[seat.id] = newAccount(seat.id, role, spotAt(round, t), t, { world: round.world });
@@ -365,7 +370,7 @@ function finishRound(state, now) {
   const mk = marks(round, round.world.T, state.session.impliedSdC);
   const rows = Object.values(round.accounts)
     .filter((a) => !a.bot && state.seats[a.seatId])
-    .map((a) => ({ seatId: a.seatId, role: a.role, ...scoreOf(round, a, mk) }));
+    .map((a) => ({ seatId: a.seatId, role: a.role, volume: a.volume, ...scoreOf(round, a, mk) }));
   const pts = rolePoints(rows);
   for (const r of rows) {
     r.points = pts[r.seatId].points;
@@ -690,6 +695,8 @@ async function readAdvanced(now) {
 /* ── admin auth, rate limits ──────────────────────────────────────────── */
 
 async function adminHash() {
+  // An ADMIN_PASSWORD in the environment always wins over a stored hash.
+  if (process.env.ADMIN_PASSWORD) return sha(process.env.ADMIN_PASSWORD);
   let h = await kv.get(ADMIN_HASH);
   if (!h) {
     h = sha(process.env.ADMIN_PASSWORD || "123");
@@ -734,7 +741,7 @@ function headlinesUpTo(round, t) {
     cat: s.cat,
     unlockNeg: !!s.unlockNeg,
     // The size is never announced — only which way spot went over the glide.
-    dir: Math.sign(round.world.path[Math.min(round.world.T, s.t + (s.glide ?? 1))] - round.world.path[Math.max(0, s.t - 1)]),
+    dir: Math.sign(round.world.path[Math.min(t, s.t + (s.glide ?? 1))] - round.world.path[Math.max(0, s.t - 1)]),
   }));
 }
 
@@ -773,6 +780,10 @@ function publicRound(state, now) {
   // Spot history: every second so far, thinned to ≤ 600 points.
   const hist = round.world.path.slice(0, tt + 1);
   const step = Math.max(1, Math.ceil(hist.length / 600));
+  // Theo blackout: for a few seconds after each headline nobody sees fair
+  // value — read the news and decide. (The analyst's model is separate.)
+  const lastNews = Math.max(-Infinity, ...[...round.world.shocks, ...round.world.manual].filter((s) => s.t <= t).map((s) => s.t));
+  const blackout = !settled && t - lastNews < DEFAULTS.theoBlackoutSec ? Math.round((DEFAULTS.theoBlackoutSec - (t - lastNews)) * 10) / 10 : 0;
   const spotHist = hist.filter((_, i) => i % step === 0 || i === hist.length - 1);
   return {
     ...base,
@@ -791,7 +802,8 @@ function publicRound(state, now) {
     spotStep: step,
     neg,
     floorC: neg ? PRICE.negFloorC : PRICE.floorC,
-    theo: state.session.showTheo || settled ? { call: Math.round(mk.call), put: Math.round(mk.put), sd: Math.round(mk.sd), dCall: mk.dCall, dPut: mk.dPut } : null,
+    theoBlackout: blackout,
+    theo: (state.session.showTheo || settled) && !blackout ? { call: Math.round(mk.call), put: Math.round(mk.put), sd: Math.round(mk.sd), dCall: mk.dCall, dPut: mk.dPut } : null,
     books,
     headlines: headlinesUpTo(round, tt),
     settleS: settled ? round.settleS : null,
@@ -862,13 +874,9 @@ function acctView(state, acct, now) {
   }
   if (acct.role === "producer") {
     const tt = Math.floor(t);
-    const stor = [];
-    for (let s = Math.max(0, tt - 60); s <= tt; s += 5) stor.push(storageAt(round.world, s));
     const w = round.world;
     const arrivals = (w.prod?.arrivals ?? []).filter((a) => a.t <= tt && a.t > (acct.joinedT ?? 0) - 1).slice(-6).reverse();
     out.producer = {
-      storagePct: storageAt(w, tt),
-      storageHist: stor,
       ...sc.hedge,
       arrivals,
       upcoming: (w.prod?.arrivals ?? []).filter((a) => a.t > t && a.t <= t + 45).slice(0, 4).map((a) => ({ in: Math.round((a.t - t) * 10) / 10, bbl: a.bbl })),
@@ -893,7 +901,7 @@ function boards(state, now) {
     const mk = marks(round, t, state.session.impliedSdC);
     roleRows = Object.values(round.accounts)
       .filter((a) => !a.bot && seats[a.seatId])
-      .map((a) => ({ seatId: a.seatId, name: seats[a.seatId].name, role: a.role, ...scoreOf(round, a, mk) }));
+      .map((a) => ({ seatId: a.seatId, name: seats[a.seatId].name, role: a.role, volume: a.volume, ...scoreOf(round, a, mk) }));
     livePts = round.results ? {} : rolePoints(roleRows);
     for (const r of roleRows) {
       const p = round.results?.find((x) => x.seatId === r.seatId) ?? livePts[r.seatId];
@@ -902,7 +910,7 @@ function boards(state, now) {
       r.of = p?.of ?? null;
     }
   }
-  const byRole = Object.fromEntries(ROLE_ORDER.map((r) => [r, roleRows.filter((x) => x.role === r).sort((a, b) => b.scoreC - a.scoreC)]));
+  const byRole = Object.fromEntries(ROLE_ORDER.map((r) => [r, roleRows.filter((x) => x.role === r).sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || b.scoreC - a.scoreC)]));
   const settledThis = !!round?.results;
   const overall = Object.values(seats)
     .map((s) => {
@@ -1343,7 +1351,8 @@ export async function nodeHandler(req, res, route) {
     }
     const url = new URL(req.url, "http://x");
     const query = Object.fromEntries(url.searchParams);
-    query.__ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "anon";
+    // Trust only headers our hosts set (Vercel, Cloudflare tunnel); a client can forge X-Forwarded-For.
+    query.__ip = req.headers["x-vercel-forwarded-for"] || req.headers["cf-connecting-ip"] || req.headers["x-real-ip"] || req.socket?.remoteAddress || "anon";
     const result = await handle(req.method, route, body, query);
     res.statusCode = 200;
     res.setHeader("Cache-Control", "no-store");

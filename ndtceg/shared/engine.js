@@ -303,6 +303,11 @@ function execute(state, round, book, takerSid, takerSide, maker, qty, px, now, b
   const buyer = takerSide === "B" ? accts[takerSid] : accts[maker.sid];
   const seller = takerSide === "B" ? accts[maker.sid] : accts[takerSid];
   const cashC = px * qty * MULT;
+  // How much of this trade OPENS risk for the taker (for the analyst bonus).
+  const takerAcct = accts[takerSid];
+  const held0 = takerAcct.pos[book.key] ?? 0;
+  const dirT = takerSide === "B" ? 1 : -1;
+  const opening = Math.max(0, Math.abs(held0 + dirT * qty) - Math.abs(held0));
   buyer.cash -= cashC;
   buyer.pos[book.key] += qty;
   seller.cash += cashC;
@@ -322,13 +327,22 @@ function execute(state, round, book, takerSid, takerSide, maker, qty, px, now, b
     a.hedge ??= { a1: 0, a2: 0, a3: 0 };
     a.hedge.a1 += soldEq * mk.fut;
     a.hedge.a2 += soldEq;
-    a.hedge.a3 += (theo - px) * q * MULT;
+    // Credit per fill is capped so a friend's absurd price can't be farmed.
+    const capEdge = book.key === "fut" ? 200 : Math.max(100, Math.round(0.25 * theo));
+    const edge = Math.sign(q) * (theo - px);
+    a.hedge.a3 += Math.min(capEdge, edge) * Math.abs(q) * MULT;
   }
 
   const taker = accts[takerSid];
   if (taker.role === "analyst") {
-    taker.takeLots += qty;
-    taker.takeBonusC = Math.min(SCORING.analystTakeCapC, taker.takeLots * SCORING.analystTakeC);
+    // Only takes that build a position count, and never more than 3× the
+    // biggest book you've actually carried — washing in and out pays nothing.
+    taker.takeLots += opening;
+    let gross = 0;
+    for (const k of BOOK_ORDER) gross += Math.abs(taker.pos[k] ?? 0);
+    taker.peakLots = Math.max(taker.peakLots ?? 0, gross);
+    const lots = Math.min(taker.takeLots, 3 * taker.peakLots);
+    taker.takeBonusC = Math.min(SCORING.analystTakeCapC, lots * SCORING.analystTakeC);
   }
 
   book.last = px;
@@ -362,6 +376,12 @@ export function placeOrder(state, sid, mkt, side, px, qty, now, { ioc = false, b
   if (!Number.isInteger(px) || px % tick !== 0) throw new EngineError(`${BOOKS[mkt].name} trades in ${tick}¢ steps`, "tick");
   if (px < lim.min || px > lim.max) {
     throw new EngineError(px < 0 && lim.min >= 0 ? "negative prices are not enabled (yet)" : `price must be between ${dollars(lim.min)} and ${dollars(lim.max)}`, "off-range");
+  }
+  if (!acct.bot) {
+    const fair = marks(round, t, round.impliedSdC ?? 1200)[mkt];
+    const band = mkt === "fut" ? 500 : Math.max(100, Math.round(0.3 * fair));
+    if (side === "B" && px > fair + band) throw new EngineError(`that bid is way over fair value — bids can be at most ${dollars(band)} above ${mkt === "fut" ? "spot" : "theo"}`, "off-band");
+    if (side === "A" && px < fair - band) throw new EngineError(`that offer is way under fair value — offers can be at most ${dollars(band)} below ${mkt === "fut" ? "spot" : "theo"}`, "off-band");
   }
   if (!Number.isInteger(qty) || qty < 1 || qty > (acct.bot ? 500 : LIMITS.maxLotsPerOrder)) {
     throw new EngineError(`size must be 1 to ${LIMITS.maxLotsPerOrder} lots`);
@@ -520,6 +540,8 @@ export function topHolders(round, k) {
   for (const side of ["B", "A"]) {
     const best = side === "B" ? out.bid : out.ask;
     if (best == null) continue;
+    // A $0 option bid can never lose: it doesn't count as making a market.
+    if (side === "B" && k !== "fut" && best <= 0) continue;
     for (const o of round.books[k].orders) {
       if (o.side !== side || o.px !== best) continue;
       out[side].lots.set(o.sid, (out[side].lots.get(o.sid) ?? 0) + o.qty);
@@ -715,7 +737,10 @@ export function rolePoints(rows) {
   for (const r of rows) (byRole[r.role] ??= []).push(r);
   const out = {};
   for (const list of Object.values(byRole)) {
-    const sorted = [...list].sort((a, b) => b.scoreC - a.scoreC);
+    // Seats that never traded get 0 and rank last: sitting out is not a strategy.
+    const idle = list.filter((r) => r.volume === 0);
+    const active = list.filter((r) => r.volume !== 0);
+    const sorted = [...active].sort((a, b) => b.scoreC - a.scoreC);
     const n = sorted.length;
     let i = 0;
     while (i < n) {
@@ -723,9 +748,10 @@ export function rolePoints(rows) {
       while (j + 1 < n && sorted[j + 1].scoreC === sorted[i].scoreC) j++;
       const avgRank = (i + j) / 2;
       const pts = n === 1 ? SCORING.maxPoints : Math.round((SCORING.maxPoints * (n - 1 - avgRank)) / (n - 1));
-      for (let k = i; k <= j; k++) out[sorted[k].seatId] = { points: pts, rank: i + 1, of: n };
+      for (let k = i; k <= j; k++) out[sorted[k].seatId] = { points: pts, rank: i + 1, of: list.length };
       i = j + 1;
     }
+    for (const r of idle) out[r.seatId] = { points: 0, rank: list.length, of: list.length, idle: true };
   }
   return out;
 }

@@ -28,7 +28,7 @@ export const BBL_PER_CONTRACT = 100;
  * value; a browser still running an older build reloads itself between
  * rounds (or shows a banner mid-round) so nobody plays on stale code.
  */
-export const GAME_VERSION = "2026-12-04.5";
+export const GAME_VERSION = "2026-12-04.6";
 
 /** The tradeable books. `phys` (physical barrels) is a position, not a book. */
 export const BOOKS = {
@@ -167,6 +167,8 @@ export const DEFAULTS = {
   spinSeconds: 7,
   /** After the wheel lands, the role card stays up this long so people can read it. */
   revealSeconds: 15,
+  /** After every headline, option theos are hidden from everyone for this long. */
+  theoBlackoutSec: 8,
   scenario: "random",
   showTheo: true,
   lateEntry: true,
@@ -214,6 +216,8 @@ export const BOTS = {
 
 export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise, plus **shocks** — headlines that hit without warning. Three books expire at the bell and settle on **spot at the bell (S)**. **CRUDE** pays **S**. **CALL** pays **max(S − K, 0)**. **PUT** pays **max(K − S, 0)**. One contract = **100 barrels**.
 
+**Theo blackout.** For **8 seconds** after every headline, nobody sees the options' theo — read the news and decide which way to trade yourself.
+
 **Roles.** Each round the wheel deals every seat a role. Everyone starts worth **$1,000,000** at opening spot.
 • **Oilfield Operator** — your wells pump ~10,000 barrels over the round (trucks arrive at random). Keep your tank 90–110% hedged all round; scored on execution vs fair value minus time spent outside the band.
 • **Market Maker** — $500k credit line. Paid rebates for every second at the top of the book, pro-rata to your share of the size there, more for both sides tight. When a headline lands your desk is locked for a few seconds: everyone else sees the news first.
@@ -221,4 +225,6 @@ export const RULES_TEXT = `**The asset.** Crude oil. Spot moves all round: noise
 
 **Trading.** Click the **left (bid) side** of a ladder to buy there, the **right (offer) side** to sell. Cross the spread and you trade at once. Click your own size to cancel it. House bots quote wide and trade a little at random — the students are the market.
 
-**Scoring.** Each round you earn **0–100 points**: your percentile among seats with the same role. The session winner has the most points across all rounds. Join late and you simply start from zero.`;
+**Fair prices only.** Bids can't be more than $5 over spot (options: 30% of theo, min $1) and offers can't be that far under — no passing money to a friend.
+
+**Scoring.** Each round you earn **0–100 points**: your percentile among seats with the same role. A seat that never trades gets **0**. The session winner has the most points across all rounds. Join late and you simply start from zero.`;

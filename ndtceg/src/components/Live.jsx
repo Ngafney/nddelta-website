@@ -12,7 +12,7 @@ export const CAT_ICON = { war: "⚔️", pandemic: "🦠", storage: "🛢️", c
 
 /* ── HUD ──────────────────────────────────────────────────────────────── */
 
-export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }) {
+export function Hud({ session, round, acct, seat, now, onRules, demo = false }) {
   const left = round?.endsAt ? (round.endsAt - now) / 1000 : 0;
   const spot = round?.spotC;
   const tw = useTween(spot ?? 0, 450);
@@ -23,7 +23,7 @@ export function Hud({ session, round, acct, seat, now, sound, onSound, onRules }
   const hot = round?.status === "live" && left <= 30;
   return (
     <header className={clsx("hud", round?.neg && "negmode")}>
-      {round?.status === "live" && (
+      {round?.status === "live" && !demo && (
         <div className={clsx("timebar", left <= 30 && "hot", left <= 60 && left > 30 && "warm")}>
           <i style={{ width: `${frac * 100}%` }} />
         </div>

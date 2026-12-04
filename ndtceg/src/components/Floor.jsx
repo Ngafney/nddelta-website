@@ -3,7 +3,7 @@
  * book / boards column. Used by the game and, with demo data, the tutorial.
  * `data-tour` marks what the tutorial flies to.
  */
-import React from "react";
+import React, { useRef } from "react";
 import { bare, clsx } from "../util.js";
 import Ladder from "./Ladder.jsx";
 import SpotChart from "./SpotChart.jsx";
@@ -13,7 +13,11 @@ import { BOOKS, BOOK_ORDER } from "../../shared/rules.js";
 export const SIZES = [1, 5, 10, 25, 50];
 
 export default function Floor({ round, acct, market, boards, seatId, size, onSize, onOrder, onCancelLevel, onCancelId, onCancelAll, flash = {}, now = Date.now(), ladderEls = { current: {} }, mTab = "books", deskLocked = false }) {
-  const refOf = (k) => (k === "fut" ? round.spotC : round.theo?.[k] ?? null);
+  // During a theo blackout the ladders stay centred on the last theo seen, but the tag is hidden.
+  const lastTheo = useRef({});
+  if (round.theo) lastTheo.current = round.theo;
+  const blackout = round.theoBlackout > 0;
+  const refOf = (k) => (k === "fut" ? round.spotC : round.theo?.[k] ?? lastTheo.current[k] ?? null);
   return (
     <main className={clsx("floor", `m-${mTab}`)}>
       <section className="col left">
@@ -69,7 +73,8 @@ export default function Floor({ round, acct, market, boards, seatId, size, onSiz
                       last <b>{bare(m.last)}</b>
                     </span>
                     <span>
-                      {k === "fut" ? "spot" : "theo"} <b>{ref == null ? "—" : bare(ref)}</b>
+                      {k === "fut" ? "spot" : "theo"}{" "}
+                      {k !== "fut" && blackout ? <b className="blackout">🙈 {Math.ceil(round.theoBlackout)}s</b> : <b>{ref == null ? "—" : bare(ref)}</b>}
                     </span>
                     <span className={clsx(pos > 0 && "up", pos < 0 && "down")}>
                       pos <b>{pos > 0 ? `+${pos}` : pos}</b>
@@ -82,6 +87,7 @@ export default function Floor({ round, acct, market, boards, seatId, size, onSiz
                   book={m}
                   refPx={ref}
                   refLabel={k === "fut" ? "SPOT" : "THEO"}
+                  refHidden={k !== "fut" && blackout}
                   K={round.K}
                   size={size}
                   onOrder={onOrder}
