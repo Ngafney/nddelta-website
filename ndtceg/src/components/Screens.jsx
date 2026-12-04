@@ -127,7 +127,7 @@ export function Lobby({ session, seat, boards, round, onTutorial }) {
         {onTutorial && (
           <div className="tut-open">
             <button className="btn go" onClick={onTutorial}>
-              ✈️ WATCH THE 1-MIN TUTORIAL
+              ✈️ WATCH THE 3-MIN TUTORIAL
             </button>
           </div>
         )}

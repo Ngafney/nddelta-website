@@ -443,13 +443,30 @@ function runTaker(state, m, now) {
     if (dir && rand() < 0.8) side = want;
     boost = 2;
   }
-  const touch = side === "B" ? bestAsk(round, k) : bestBid(round, k);
-  if (touch == null) return;
-  const tick = BOOKS[k].tickC;
-  const lim = orderBounds(round, k, elapsed(round, now));
-  const px = clamp(side === "B" ? touch + tick * 2 : touch - tick * 2, lim.min, lim.max);
+  const px = protectedTakePx(state, k, side, t);
+  if (px == null) return;
   const qty = Math.min(25, (1 + Math.floor(rand() * round.bots.cfg.takerMaxLots)) * boost);
   quiet(() => placeOrder(state, m.id, k, side, px, qty, now, { ioc: true, by: "bot" }));
+}
+
+/**
+ * Price protection for every bot / sim that crosses the spread: never pay more
+ * than fair + tol (or sell below fair − tol). tol = $2 crude, max(50¢, 15%
+ * of theo) options. Without it, noise flow lifts any absurd resting offer.
+ * Returns the IOC limit price, or null when the touch is already outside it.
+ */
+function protectedTakePx(state, k, side, t) {
+  const round = state.round;
+  const touch = side === "B" ? bestAsk(round, k) : bestBid(round, k);
+  if (touch == null) return null;
+  const tick = BOOKS[k].tickC;
+  const fair = marks(round, t, state.session.impliedSdC)[k];
+  const tol = k === "fut" ? 200 : Math.max(50, Math.round(0.15 * fair));
+  const cap = side === "B" ? Math.floor((fair + tol) / tick) * tick : Math.ceil((fair - tol) / tick) * tick;
+  if (side === "B" ? touch > cap : touch < cap) return null;
+  const lim = orderBounds(round, k, t);
+  const px = side === "B" ? Math.min(touch + tick * 2, cap) : Math.max(touch - tick * 2, cap);
+  return clamp(px, lim.min, lim.max);
 }
 
 function quiet(fn) {
@@ -547,10 +564,9 @@ function simAct(state, seat, now) {
   const snap = (k, v, dir) => (dir > 0 ? Math.ceil(v / tick(k)) : Math.floor(v / tick(k))) * tick(k);
   const lim = (k) => orderBounds(round, k, t);
   const take = (k, side, qty) => {
-    const touch = side === "B" ? bestAsk(round, k) : bestBid(round, k);
-    if (touch == null || qty <= 0) return;
-    const L = lim(k);
-    const px = clamp(side === "B" ? touch + tick(k) * 2 : touch - tick(k) * 2, L.min, L.max);
+    if (qty <= 0) return;
+    const px = protectedTakePx(state, k, side, t);
+    if (px == null) return;
     quiet(() => placeOrder(state, seat.id, k, side, px, Math.min(50, Math.round(qty)), now, { ioc: true, by: "sim" }));
   };
 
