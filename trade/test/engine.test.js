@@ -1,0 +1,492 @@
+/** Rules tests: `node test/engine.test.js`. No network, no clock. */
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import * as E from "../shared/engine.js";
+import { LIMITS } from "../shared/engine.js";
+import { sha256, proofOf, gestureProblem } from "../shared/proof.js";
+import { FERMI, DRAWS } from "../shared/fermi.js";
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+  } catch (e) {
+    console.error(`FAIL ${name}`);
+    throw e;
+  }
+}
+const throwsCode = (fn, code, status) => {
+  try {
+    fn();
+  } catch (e) {
+    assert.ok(e instanceof E.GameError, `expected GameError, got ${e}`);
+    if (code) assert.equal(e.code, code, e.message);
+    if (status) assert.equal(e.status, status, e.message);
+    return e;
+  }
+  assert.fail("expected a throw");
+};
+
+const T0 = 1_800_000_000_000;
+function room(settings = {}, names = ["Ann", "Bob", "Cy", "Di"]) {
+  const s = E.newRoom({ ...E.DEFAULTS, ...settings }, T0, "r1");
+  const ids = names.map((n, i) => {
+    const pid = `p${i}`;
+    E.addPlayer(s, pid, n, T0);
+    return pid;
+  });
+  return { s, ids };
+}
+const snap = (s) => JSON.stringify(s);
+const totalCash = (s) => Object.values(s.players).reduce((a, p) => a + p.cashC, 0);
+const totalPos = (s, id) => Object.values(s.players).reduce((a, p) => a + (p.pos[id] ?? 0), 0);
+
+test("sha256 matches node's", () => {
+  for (const m of ["", "abc", "x".repeat(55), "x".repeat(56), "x".repeat(64), "x".repeat(1000), "héllo ✓ 你好", "a|b|{\"tr\":true}"]) {
+    assert.equal(sha256(m), crypto.createHash("sha256").update(m).digest("hex"), m.slice(0, 20));
+  }
+  assert.equal(proofOf("n", "offer", "{}"), sha256("n|offer|{}"));
+});
+
+test("money parsing", () => {
+  assert.equal(E.toCents("12"), 1200);
+  assert.equal(E.toCents("12.5"), 1250);
+  assert.equal(E.toCents("12.34"), 1234);
+  assert.equal(E.toCents("0.07"), 7);
+  assert.equal(E.toCents(3), 300);
+  assert.equal(E.toCents("$1,250.00"), 125000);
+  assert.equal(E.toCents("1.234"), null);
+  assert.equal(E.toCents("-5"), null);
+  assert.equal(E.toCents("-5", { signed: true }), -500);
+  assert.equal(E.toCents("abc"), null);
+  assert.equal(E.toCents(NaN), null);
+  assert.equal(E.toCents(1e30), null);
+  assert.equal(E.toCents("99999999999999"), null);
+  assert.equal(E.toCents(null), null);
+  assert.equal(E.toCents({}), null);
+  assert.equal(E.toQty("7"), 7);
+  assert.equal(E.toQty(7.5), null);
+  assert.equal(E.toQty(-1), null);
+  assert.equal(E.toQty(true), null);
+  assert.equal(E.fmtC(123456), "$1,234.56");
+  assert.equal(E.fmtC(-500), "-$5");
+});
+
+test("joining: kit, unique names, closed door", () => {
+  const { s } = room({ startCashC: 500_00 });
+  const a = E.addAsset(s, { name: "ACME", startQty: 3 }, T0);
+  E.addPlayer(s, "late", "Eve", T0 + 1);
+  assert.equal(s.players.late.cashC, 500_00);
+  assert.equal(s.players.late.pos[a.id], 3);
+  assert.equal(s.players.p0.pos[a.id], 3);
+  throwsCode(() => E.addPlayer(s, "x", " ann ", T0), "name", 409);
+  throwsCode(() => E.addPlayer(s, "x", "   ", T0));
+  s.settings.joinOpen = false;
+  throwsCode(() => E.addPlayer(s, "x", "Zed", T0), "closed", 403);
+  assert.equal(E.cleanName("  <b>Hi</b>\n there  ", 24), "bHi/b there");
+});
+
+test("a request, accepted: cash and units move, P&L is zero-sum", () => {
+  const { s, ids } = room();
+  const [a, b] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 5 }, T0);
+  const o = E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 2, priceC: 30_00 }, T0 + 1000);
+  assert.equal(E.playerView(s, b, T0 + 1500).incoming.length, 1);
+  const res = E.acceptOffer(s, b, o.id, T0 + 2000);
+  assert.equal(res.ok, true);
+  assert.equal(s.players[a].cashC, 10_000_00 - 60_00);
+  assert.equal(s.players[b].cashC, 10_000_00 + 60_00);
+  assert.equal(s.players[a].pos[x.id], 7);
+  assert.equal(s.players[b].pos[x.id], 3);
+  assert.equal(s.assets[x.id].lastC, 30_00);
+  assert.equal(E.pnlC(s, s.players[a]) + E.pnlC(s, s.players[b]), 0);
+  assert.equal(E.pnlC(s, s.players[a]), 0); // bought at the mark
+  E.settleAsset(s, x.id, 50_00, T0 + 3000);
+  assert.equal(E.pnlC(s, s.players[a]), 2 * 20_00);
+  assert.equal(E.pnlC(s, s.players[b]), -2 * 20_00);
+  assert.equal(E.pnlC(s, s.players[ids[2]]), 0);
+  assert.equal(totalPos(s, x.id), 0);
+  throwsCode(() => E.acceptOffer(s, b, o.id, T0 + 4000), "gone");
+});
+
+test("no margin: can't spend or sell what you don't have, at send and at accept", () => {
+  const { s, ids } = room({ startCashC: 100_00 });
+  const [a, b, c] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 1 }, T0);
+  throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 2, priceC: 60_00 }, T0), "funds");
+  throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 2, priceC: 1_00 }, T0), "funds");
+  // sender is good when sending, then spends the cash elsewhere
+  const o1 = E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 1, priceC: 80_00 }, T0 + 400);
+  const o2 = E.sendOffer(s, a, { to: c, asset: x.id, side: "buy", qty: 1, priceC: 80_00 }, T0 + 800);
+  assert.equal(E.acceptOffer(s, b, o1.id, T0 + 1200).ok, true);
+  const before = snap({ p: s.players, t: s.trades });
+  const res = E.acceptOffer(s, c, o2.id, T0 + 1600);
+  assert.equal(res.ok, false);
+  assert.equal(s.offers[o2.id].status, "failed");
+  assert.equal(snap({ p: { ...s.players, [a]: { ...s.players[a], notes: JSON.parse(before).p[a].notes, noteSeq: JSON.parse(before).p[a].noteSeq } }, t: s.trades }), before);
+  // the accepter is short: the offer stays open
+  const o3 = E.sendOffer(s, b, { to: c, asset: x.id, side: "buy", qty: 2, priceC: 1_00 }, T0 + 2000);
+  throwsCode(() => E.acceptOffer(s, c, o3.id, T0 + 2400), "funds");
+  assert.equal(s.offers[o3.id].status, "pending");
+});
+
+test("margin on: shorts and negative cash are allowed", () => {
+  const { s, ids } = room({ startCashC: 10_00, margin: true });
+  const [a, b] = ids;
+  const x = E.addAsset(s, { name: "FERMI" }, T0);
+  const o = E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 4, priceC: 100_00 }, T0);
+  assert.equal(E.acceptOffer(s, b, o.id, T0 + 500).ok, true);
+  assert.equal(s.players[a].pos[x.id], -4);
+  assert.equal(s.players[b].cashC, 10_00 - 400_00);
+  E.settleAsset(s, x.id, 150_00, T0 + 1000);
+  assert.equal(s.players[a].cashC, 10_00 + 400_00 - 600_00);
+  assert.equal(s.players[b].cashC, 10_00 - 400_00 + 600_00);
+  assert.equal(totalCash(s), 4 * 10_00);
+});
+
+test("requests expire, can be cancelled and declined", () => {
+  const { s, ids } = room({ offerTtlSec: 60 });
+  const [a, b] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 5 }, T0);
+  const o1 = E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 5_00 }, T0);
+  const o2 = E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 6_00 }, T0 + 500);
+  const o3 = E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 7_00 }, T0 + 900);
+  throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 8_00 }, T0 + 1300), "pair");
+  E.cancelOffer(s, a, o2.id, T0 + 2000);
+  E.declineOffer(s, b, o3.id, T0 + 2000);
+  throwsCode(() => E.cancelOffer(s, b, o1.id, T0 + 2000), "gone");
+  throwsCode(() => E.acceptOffer(s, a, o1.id, T0 + 2000), "gone");
+  assert.equal(E.isDue(s, T0 + 59_000), false);
+  assert.equal(E.isDue(s, T0 + 60_000), true);
+  throwsCode(() => E.acceptOffer(s, b, o1.id, T0 + 60_000), "gone");
+  assert.equal(E.applyDue(s, T0 + 60_000), true);
+  assert.equal(s.offers[o1.id].status, "expired");
+  E.applyDue(s, T0 + 60_000 + LIMITS.offerKeepMs + 1);
+  assert.equal(Object.keys(s.offers).length, 0);
+});
+
+test("bad requests are refused and change nothing", () => {
+  const { s, ids } = room();
+  const [a, b] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 5 }, T0);
+  const before = snap(s);
+  const base = { to: b, asset: x.id, side: "buy", qty: 1, priceC: 1_00 };
+  for (const patch of [{ to: a }, { to: "nobody" }, { asset: "zz" }, { side: "hold" }, { qty: 0 }, { qty: 1.5 }, { qty: -2 }, { qty: 2_000_000 }, { priceC: -1 }, { priceC: 1.5 }, { priceC: LIMITS.priceC + 1 }, { qty: 1_000_000, priceC: LIMITS.priceC }]) {
+    throwsCode(() => E.sendOffer(s, a, { ...base, ...patch }, T0));
+    assert.equal(snap(s), before, JSON.stringify(patch));
+  }
+  throwsCode(() => E.sendOffer(s, "ghost", base, T0), "auth", 401);
+  s.settings.tradingOpen = false;
+  throwsCode(() => E.sendOffer(s, a, base, T0), "paused");
+});
+
+test("rate limit: 10 a minute, report button after 5, two reports ban for 2 minutes, then it resets", () => {
+  const { s, ids } = room({}, ["Ann", "Bob", "Cy", "Di", "Ed", "Flo"]);
+  const [a, b, c, d, e, f] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 50 }, T0);
+  const send = (to, t) => E.sendOffer(s, a, { to, asset: x.id, side: "sell", qty: 1, priceC: 1_00 }, t);
+  const targets = [b, c, d, e, b, c, d, e, b, c];
+  for (let i = 0; i < 5; i++) send(targets[i], T0 + i * 1000);
+  assert.equal(E.playerView(s, b, T0 + 5000).incoming.every((o) => !o.canReport), true, "5 in a minute is still fine");
+  send(targets[5], T0 + 5000); // the 6th
+  assert.equal(E.playerView(s, a, T0 + 5001).me.flagged, true);
+  assert.equal(E.playerView(s, b, T0 + 5001).incoming[0].canReport, true);
+  assert.equal(E.playerView(s, c, T0 + 5001).incoming[0].canReport, true);
+  for (let i = 6; i < 10; i++) send(targets[i], T0 + i * 1000);
+  const err = throwsCode(() => send(d, T0 + 10_000), "rate", 429);
+  assert.ok(err.extra.wait > 0 && err.extra.wait <= 60);
+  assert.equal(E.playerView(s, a, T0 + 10_000).me.sendsLeft, 0);
+  // someone who never got a request from Ann can't report her; nor can she report herself
+  throwsCode(() => E.reportSpam(s, f, a, T0 + 11_000));
+  throwsCode(() => E.reportSpam(s, a, a, T0 + 11_000));
+  assert.deepEqual(E.reportSpam(s, b, a, T0 + 11_000), { banned: false, reports: 1 });
+  throwsCode(() => E.reportSpam(s, b, a, T0 + 11_500)); // the same person twice doesn't count
+  assert.equal(E.playerView(s, b, T0 + 11_600).incoming[0].reported, true);
+  assert.equal(s.players[a].bannedUntil, 0);
+  assert.deepEqual(E.reportSpam(s, c, a, T0 + 12_000), { banned: true, reports: 2 });
+  assert.equal(s.players[a].bannedUntil, T0 + 12_000 + LIMITS.banMs);
+  assert.equal(Object.values(s.offers).filter((o) => o.from === a && o.status === "pending").length, 0, "pending requests cancelled");
+  throwsCode(() => send(b, T0 + 13_000), "banned", 403);
+  assert.ok(E.playerView(s, a, T0 + 13_000).me.bannedUntil > 0);
+  // she can still accept what others send her
+  const o = E.sendOffer(s, b, { to: a, asset: x.id, side: "buy", qty: 1, priceC: 2_00 }, T0 + 14_000);
+  assert.equal(E.acceptOffer(s, a, o.id, T0 + 15_000).ok, true);
+  // two minutes later: clean slate
+  const later = T0 + 12_000 + LIMITS.banMs;
+  assert.equal(E.playerView(s, a, later).me.bannedUntil, 0);
+  assert.equal(E.playerView(s, a, later).me.flagged, false);
+  assert.equal(E.playerView(s, a, later).me.sendsLeft, 10);
+  for (let i = 0; i < 5; i++) send(targets[i], later + i * 1000);
+  assert.equal(E.playerView(s, b, later + 5000).incoming.some((o) => o.canReport), false);
+});
+
+test("the report button goes away when the burst is over, and old reports don't carry", () => {
+  const { s, ids } = room();
+  const [a, b, c] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 50 }, T0);
+  const send = (to, t) => E.sendOffer(s, a, { to, asset: x.id, side: "sell", qty: 1, priceC: 1_00 }, t);
+  [b, c, b, c, b, c].forEach((to, i) => send(to, T0 + i * 500));
+  E.reportSpam(s, b, a, T0 + 4000);
+  const quiet = T0 + 2500 + LIMITS.spamHoldMs + 1;
+  assert.equal(E.playerView(s, a, quiet).me.flagged, false);
+  throwsCode(() => E.reportSpam(s, c, a, quiet));
+  E.applyDue(s, quiet + 200_000);
+  [b, c, b, c, b, c].forEach((to, i) => send(to, quiet + 300_000 + i * 500));
+  assert.deepEqual(E.reportSpam(s, c, a, quiet + 304_000), { banned: false, reports: 1 }, "b's old report is gone");
+});
+
+test("options settle off the stock; adding assets mid-game grants everyone", () => {
+  const { s, ids } = room({ margin: true });
+  const [a, b] = ids;
+  const x = E.addAsset(s, { name: "SUM" }, T0);
+  const o1 = E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 1, priceC: 40_00 }, T0);
+  E.acceptOffer(s, b, o1.id, T0 + 500);
+  const call = E.addAsset(s, { kind: "option", underlying: x.id, optType: "call", strikeC: 50_00, startQty: 2 }, T0 + 1000);
+  const put = E.addAsset(s, { kind: "option", underlying: x.id, optType: "put", strikeC: 50_00, name: "SUM P50" }, T0 + 1000);
+  assert.equal(call.name, "SUM 50 CALL");
+  assert.equal(s.players[a].pos[call.id], 2);
+  throwsCode(() => E.addAsset(s, { kind: "option", underlying: call.id, optType: "call", strikeC: 1_00 }, T0));
+  throwsCode(() => E.addAsset(s, { name: "sum" }, T0), null, 409);
+  const o2 = E.sendOffer(s, b, { to: a, asset: put.id, side: "sell", qty: 3, priceC: 2_00 }, T0 + 2000);
+  E.acceptOffer(s, a, o2.id, T0 + 2500);
+  const pend = E.sendOffer(s, b, { to: a, asset: call.id, side: "sell", qty: 1, priceC: 2_00 }, T0 + 3000);
+  const cashBefore = totalCash(s);
+  const settled = E.settleAsset(s, x.id, 65_00, T0 + 4000);
+  assert.deepEqual(settled.map((z) => z.settleC), [65_00, 15_00, 0]);
+  assert.equal(s.offers[pend.id].status, "expired");
+  assert.equal(s.assets[put.id].status, "settled");
+  // everyone was granted 2 calls worth 15 each: 4 players x 2 x 15 of new money, nothing else created
+  assert.equal(totalCash(s) - cashBefore, 4 * 2 * 15_00);
+  for (const p of Object.values(s.players)) assert.deepEqual(p.pos, {});
+  assert.equal(Object.values(s.players).reduce((t, p) => t + E.pnlC(s, p), 0), 0);
+  assert.equal(E.pnlC(s, s.players[a]), 25_00 - 6_00); // long 1 SUM from 40 to 65, paid 6 for worthless puts
+  throwsCode(() => E.settleAsset(s, x.id, 1_00, T0 + 5000));
+  throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 1, priceC: 1_00 }, T0 + 5000));
+});
+
+test("host adjustments never count as P&L; removing and editing assets", () => {
+  const { s, ids } = room();
+  const [a] = ids;
+  const x = E.addAsset(s, { name: "ACME", refC: 10_00 }, T0);
+  E.adjust(s, { pid: a, cashC: 500_00, asset: x.id, qty: 4 }, T0);
+  assert.equal(s.players[a].cashC, 10_500_00);
+  assert.equal(E.pnlC(s, s.players[a]), 0);
+  assert.equal(E.wealthC(s, s.players[a]), 10_500_00 + 40_00);
+  E.adjust(s, { pid: "all", cashC: -100_00 }, T0);
+  assert.equal(s.players[ids[1]].cashC, 9_900_00);
+  throwsCode(() => E.adjust(s, { pid: "nobody", cashC: 1 }, T0));
+  throwsCode(() => E.adjust(s, { pid: a }, T0));
+  E.editAsset(s, x.id, { name: "ACME2", note: "hello", refC: null }, T0);
+  assert.equal(s.assets[x.id].name, "ACME2");
+  E.removeAsset(s, x.id, T0);
+  assert.equal(s.assetOrder.length, 0);
+  assert.deepEqual(s.players[a].pos, {});
+  assert.deepEqual(s.players[a].granted.pos, {});
+});
+
+test("the hidden answer never reaches a player", () => {
+  const { s, ids } = room();
+  const f = FERMI[0];
+  E.addAsset(s, { name: f.name, note: f.q, secretC: f.a * 100, secretNote: f.q, source: "fermi" }, T0);
+  const view = JSON.stringify(E.playerView(s, ids[0], T0));
+  assert.equal(view.includes("secret"), false);
+  assert.equal(view.includes(String(f.a * 100)), false);
+  assert.equal(E.adminView(s, T0).assets[0].secretC, f.a * 100);
+  assert.ok(FERMI.length >= 20);
+  assert.equal(new Set(FERMI.map((x) => x.name)).size, FERMI.length);
+  for (const q of FERMI) assert.ok(Number.isInteger(q.a) && q.a > 0 && q.name.length <= LIMITS.assetNameLen);
+  let i = 0;
+  const seq = () => ((i++ * 0.37) % 1);
+  for (const d of Object.values(DRAWS)) assert.ok(Number.isInteger(d.roll(seq)) && d.roll(seq) >= 0);
+  assert.equal(DRAWS.d6x2.roll(() => 0.999), 12);
+  assert.equal(DRAWS.u100.roll(() => 0), 1);
+});
+
+test("trade or tighten: the full auction", () => {
+  const { s, ids } = room({ startCashC: 100_00 }, ["Ann", "Bob", "Cy", "Di", "Ed"]);
+  const [a, b, c, d, e] = ids;
+  const x = E.addAsset(s, { name: "FERMI" }, T0);
+  const pend = E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 1, priceC: 1_00 }, T0);
+  E.totStart(s, { asset: x.id, bidSec: 60, lot: 10, quoteSec: 30, tradeSec: 20 }, T0 + 1000);
+  assert.equal(s.offers[pend.id].status, "expired");
+  throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "buy", qty: 1, priceC: 1_00 }, T0 + 1500), "tot");
+  throwsCode(() => E.totStart(s, { asset: x.id }, T0 + 1500));
+  E.totBid(s, a, 50_00, T0 + 2000);
+  throwsCode(() => E.totBid(s, b, 50_00, T0 + 2100), "outbid");
+  throwsCode(() => E.totBid(s, b, 60_00, T0 + 2100), "outbid");
+  throwsCode(() => E.totBid(s, b, 0, T0 + 2100));
+  E.totBid(s, b, 20_00, T0 + 3000);
+  E.totBid(s, a, 10_00, T0 + 4000);
+  E.totBid(s, c, 4_00, T0 + 5000);
+  const v = E.playerView(s, d, T0 + 5500).tot;
+  assert.equal(v.phase, "bidding");
+  assert.equal(v.bestC, 4_00);
+  assert.deepEqual(v.bids.map((z) => [z.name, z.widthC]), [["Cy", 4_00], ["Ann", 10_00], ["Bob", 20_00], ["Ann", 50_00]]);
+  throwsCode(() => E.totQuote(s, c, 1_00, 2_00, T0 + 6000), "phase");
+  // the timer runs out
+  throwsCode(() => E.totBid(s, d, 1_00, T0 + 61_000), "phase");
+  assert.equal(E.isDue(s, T0 + 61_000), true);
+  E.applyDue(s, T0 + 61_000);
+  assert.equal(s.tot.phase, "quoting");
+  assert.equal(s.tot.winner, c);
+  assert.equal(s.tot.widthC, 4_00);
+  throwsCode(() => E.totQuote(s, a, 100_00, 104_00, T0 + 62_000), null, 403);
+  throwsCode(() => E.totQuote(s, c, 100_00, 104_01, T0 + 62_000)); // wider than the bid
+  throwsCode(() => E.totQuote(s, c, 100_00, 100_00, T0 + 62_000));
+  for (const p of Object.values(s.players)) p.seenAt = T0 + 60_000;
+  s.players[e].seenAt = T0 - 600_000; // Ed walked off before the quote
+  E.totQuote(s, c, 100_00, 103_00, T0 + 62_000); // tighter than promised is fine
+  assert.equal(s.tot.phase, "trading");
+  assert.deepEqual(s.tot.eligible.sort(), [a, b, d].sort());
+  throwsCode(() => E.totChoose(s, c, "buy", T0 + 63_000));
+  throwsCode(() => E.totChoose(s, e, "buy", T0 + 63_000), null, 403);
+  E.totChoose(s, a, "buy", T0 + 63_000); // 10 at 103 with only $100: margin lets it through
+  assert.equal(s.players[a].cashC, 100_00 - 1030_00);
+  assert.equal(s.players[a].pos[x.id], 10);
+  throwsCode(() => E.totChoose(s, a, "sell", T0 + 63_500));
+  E.totChoose(s, b, "sell", T0 + 64_000);
+  assert.equal(s.players[b].pos[x.id], -10);
+  assert.equal(E.playerView(s, b, T0 + 64_500).tot.myChoice, "sell");
+  // Di never picks: the clock flips a coin for her
+  E.applyDue(s, T0 + 62_000 + 20_000, () => 0.1);
+  assert.equal(s.tot.phase, "done");
+  assert.equal(s.tot.choices[d].side, "buy");
+  assert.equal(s.tot.choices[d].forced, true);
+  assert.equal(s.players[c].pos[x.id], -10); // sold 20, bought 10
+  assert.equal(s.players[c].cashC, 100_00 + 2 * 1030_00 - 1000_00);
+  assert.equal(totalPos(s, x.id), 0);
+  assert.equal(totalCash(s), 5 * 100_00);
+  assert.equal(s.trades.filter((t) => t.via === "tot").length, 3);
+  E.totEnd(s, T0 + 90_000);
+  assert.equal(s.tot, null);
+  E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 1_00 }, T0 + 91_000); // regular trading is back (Ann is long 10)
+  E.settleAsset(s, x.id, 101_00, T0 + 95_000);
+  assert.equal(E.pnlC(s, s.players[c]), 10 * 2_00 + 10 * 2_00 + 10 * 1_00); // sold 20 at 103 and bought 10 at 100, against 101
+});
+
+test("trade or tighten: no bids, a winner who won't quote, the host's buttons", () => {
+  const { s, ids } = room({}, ["Ann", "Bob", "Cy"]);
+  const [a, b, c] = ids;
+  const x = E.addAsset(s, { name: "FERMI" }, T0);
+  E.totStart(s, { asset: x.id, bidSec: 0, lot: 1, quoteSec: 10, tradeSec: 0, maxWidthC: 30_00 }, T0);
+  assert.equal(E.isDue(s, T0 + 10 * 60_000), false, "no timer: bidding runs until the host stops it");
+  E.totStop(s, T0 + 1000);
+  assert.equal(s.tot.phase, "done");
+  assert.equal(s.tot.result, "nobids");
+  E.totEnd(s, T0 + 2000);
+
+  E.totStart(s, { asset: x.id, bidSec: 0, lot: 1, quoteSec: 10, tradeSec: 0, maxWidthC: 30_00 }, T0 + 3000);
+  throwsCode(() => E.totBid(s, a, 31_00, T0 + 3500));
+  E.totBid(s, a, 30_00, T0 + 3500);
+  E.totBid(s, b, 12_00, T0 + 4000);
+  E.totBid(s, a, 9_00, T0 + 4500);
+  E.totStop(s, T0 + 5000);
+  assert.equal(s.tot.winner, a);
+  // Ann stalls: the clock passes it to Bob at HIS width
+  E.applyDue(s, T0 + 15_000);
+  assert.equal(s.tot.winner, b);
+  assert.equal(s.tot.widthC, 12_00);
+  assert.equal(s.tot.quoteEndsAt, T0 + 25_000);
+  E.totPass(s, T0 + 16_000); // host skips Bob too: nobody left
+  assert.equal(s.tot.phase, "done");
+  assert.equal(s.tot.result, "noquote");
+  E.totEnd(s, T0 + 17_000);
+
+  for (const p of Object.values(s.players)) p.seenAt = T0 + 20_000;
+  E.totStart(s, { asset: x.id, bidSec: 0, lot: 2, quoteSec: 0, tradeSec: 0 }, T0 + 20_000);
+  E.totBid(s, c, 5_00, T0 + 20_500);
+  E.totStop(s, T0 + 21_000);
+  throwsCode(() => E.settleAsset(s, x.id, 1_00, T0 + 21_500)); // not while it's in play
+  throwsCode(() => E.kickPlayer(s, c, T0 + 21_500));
+  E.totQuote(s, c, 0, 5_00, T0 + 22_000);
+  assert.equal(E.isDue(s, T0 + 999_000), false, "no trading timer either");
+  E.totChoose(s, a, "sell", T0 + 23_000);
+  E.totClose(s, T0 + 24_000, () => 0.9); // host closes: Bob gets a coin flip
+  assert.equal(s.tot.choices[b].side, "sell");
+  assert.equal(s.tot.phase, "done");
+  assert.equal(s.players[c].pos[x.id], 4);
+  assert.equal(s.players[c].cashC, 10_000_00);
+  // everyone picking ends it without the host
+  E.totEnd(s, T0 + 25_000);
+  E.totStart(s, { asset: x.id, bidSec: 0, lot: 1, quoteSec: 0, tradeSec: 0 }, T0 + 26_000);
+  E.totBid(s, a, 1_00, T0 + 26_500);
+  E.totStop(s, T0 + 27_000);
+  for (const p of Object.values(s.players)) p.seenAt = T0 + 27_000;
+  E.totQuote(s, a, 7_00, 8_00, T0 + 27_500);
+  E.totChoose(s, b, "buy", T0 + 28_000);
+  assert.equal(s.tot.phase, "trading");
+  E.totChoose(s, c, "sell", T0 + 28_500);
+  assert.equal(s.tot.phase, "done");
+  assert.equal(s.tot.result, "complete");
+});
+
+test("kicking, unbanning and restarting the round", () => {
+  const { s, ids } = room();
+  const [a, b, c] = ids;
+  const x = E.addAsset(s, { name: "ACME", startQty: 5 }, T0);
+  const o = E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 1_00 }, T0);
+  E.kickPlayer(s, b, T0 + 100);
+  assert.equal(s.offers[o.id].status, "cancelled");
+  throwsCode(() => E.playerView(s, b, T0 + 200), "kicked", 403);
+  throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 1_00 }, T0 + 500), null, 404);
+  E.addPlayer(s, "p9", "Bob", T0 + 600); // the name is free again
+  assert.equal(E.playerView(s, a, T0 + 700).players.filter((p) => p.name === "Bob").length, 1);
+  const o2 = E.sendOffer(s, a, { to: c, asset: x.id, side: "sell", qty: 2, priceC: 9_00 }, T0 + 1000);
+  E.acceptOffer(s, c, o2.id, T0 + 1500);
+  s.players[a].bannedUntil = T0 + 99_000;
+  E.unban(s, a, T0 + 2000);
+  assert.equal(s.players[a].bannedUntil, 0);
+  E.settleAsset(s, x.id, 3_00, T0 + 2500);
+  E.restartRound(s, T0 + 3000);
+  assert.equal(s.assets[x.id].status, "live");
+  assert.equal(s.trades.length, 0);
+  for (const p of Object.values(s.players)) {
+    assert.equal(p.cashC, 10_000_00);
+    assert.equal(p.pos[x.id], 5);
+    assert.equal(E.pnlC(s, p), 0);
+  }
+});
+
+test("views are JSON-safe and sized", () => {
+  const { s, ids } = room({}, Array.from({ length: 40 }, (_, i) => `Player ${i}`));
+  const x = E.addAsset(s, { name: "ACME", startQty: 100 }, T0);
+  let t = T0;
+  for (let i = 0; i < 900; i++) {
+    const a = ids[i % 40];
+    const b = ids[(i * 7 + 3) % 40];
+    if (a === b) continue;
+    t += 7000;
+    const o = E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 100 + (i % 9) }, t);
+    E.acceptOffer(s, b, o.id, t + 10);
+    E.applyDue(s, t);
+  }
+  assert.ok(s.trades.length <= LIMITS.tradesKeep);
+  assert.equal(totalPos(s, x.id), 40 * 100);
+  assert.equal(totalCash(s), 40 * 10_000_00);
+  const doc = JSON.stringify(s);
+  assert.ok(doc.length < 400_000, `document is ${doc.length} bytes`);
+  const v = E.playerView(s, ids[0], t);
+  assert.equal(v.board.length, 40);
+  assert.ok(JSON.stringify(v).length < 40_000, `player view is ${JSON.stringify(v).length} bytes`);
+  assert.ok(E.adminView(s, t).players.length === 40);
+});
+
+test("gesture checks", () => {
+  const ok = { tr: true, wd: false, vis: "visible", k: "p", d: 1000, u: 1090, age: 40, x: 200, y: 500, w: 390, h: 800 };
+  const j = (o) => JSON.stringify(o);
+  assert.equal(gestureProblem(j(ok)), null);
+  assert.equal(gestureProblem(j({ ...ok, k: "k", u: 0 })), null);
+  assert.ok(gestureProblem(j({ ...ok, tr: false })));
+  assert.ok(gestureProblem(j({ ...ok, wd: true })));
+  assert.ok(gestureProblem(j({ ...ok, vis: "hidden" })));
+  assert.ok(gestureProblem(j({ ...ok, u: 990 })));
+  assert.ok(gestureProblem(j({ ...ok, age: 60_000 })));
+  assert.ok(gestureProblem(j({ ...ok, x: 9999 })));
+  assert.ok(gestureProblem(j({ ...ok, d: "1000" })));
+  assert.ok(gestureProblem("{}"));
+  assert.ok(gestureProblem(undefined));
+  assert.ok(gestureProblem("not json at all"));
+});
+
+console.log(`engine: ${passed} tests passed`);

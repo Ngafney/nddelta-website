@@ -64,6 +64,12 @@ ndtceg/.data
 public/ndtceg
 ndtceg/.env
 
+# trade (the trading floor)
+trade/node_modules
+trade/.data
+public/trade
+trade/.env
+
 # solo builds
 solo/node_modules
 public/solo

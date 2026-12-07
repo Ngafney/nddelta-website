@@ -91,6 +91,14 @@
     {
       "source": "/ndtceg/admin",
       "destination": "/ndtceg/index.html"
+    },
+    {
+      "source": "/api/trade/:path*",
+      "destination": "/api/trade/router?__path=:path*"
+    },
+    {
+      "source": "/trade/admin",
+      "destination": "/trade/index.html"
     }
   ],
   "headers": [
@@ -417,6 +425,42 @@
           "value": "no-store, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/trade",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/trade/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/trade/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/trade/admin",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     }
   ],
   "functions": {
@@ -431,6 +475,9 @@
     },
     "api/ndtceg/router.mjs": {
       "maxDuration": 60
+    },
+    "api/trade/router.mjs": {
+      "maxDuration": 30
     }
   },
   "redirects": [
