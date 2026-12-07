@@ -51,6 +51,7 @@ async function upstash(cmd) {
     method: "POST",
     headers: { Authorization: `Bearer ${REST_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify(cmd),
+    signal: AbortSignal.timeout(8000), // a hung call must not stall every write behind it
   });
   if (!res.ok) throw new Error(`upstash ${res.status}: ${await res.text()}`);
   const data = await res.json();

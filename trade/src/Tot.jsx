@@ -306,7 +306,7 @@ function Trading({ tot, now, run, asset }) {
           </div>
         </>
       ) : (
-        <p className="explain">You joined after this market was quoted, so you sit this one out.</p>
+        <p className="explain">You weren't in the game when this market was quoted, so you sit this one out.</p>
       )}
       <h2>Trades</h2>
       <Fills tot={tot} />

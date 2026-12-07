@@ -289,6 +289,18 @@ function Floor({ view, run, skewRef, onLeave }) {
                 <b>Blocked for {clock(banned)}.</b> Two players reported you for spam. You can still accept requests.
               </div>
             )}
+            {(view.reportable ?? [])
+              .filter((x) => !incoming.some((o) => o.from === x.id && o.canReport))
+              .map((x) => (
+                <div key={x.id} className="banner warn spamrow">
+                  <span>
+                    <b>{x.name}</b> is sending a lot of requests.
+                  </span>
+                  <button className="report inline" type="button" onClick={() => run("report", { target: x.id })}>
+                    Report spam
+                  </button>
+                </div>
+              ))}
             {!banned && me.flagged && <div className="banner warn">You are sending requests fast. People you send to can now report you for spam. Two reports block you for 2 minutes.</div>}
 
             <button className="cta" type="button" disabled={!canTrade} onClick={() => openTrade()}>

@@ -51,12 +51,13 @@ export const LIMITS = {
   acceptMinAgeMs: 1500, // a request can't be accepted faster than a person could read it
   legAssets: 12, // different assets on one side of a swap
   bidGapMs: 1500, // one auction bid per player per 1.5 s
-  onlineMs: 25_000,
-  eligibleMs: 45_000,
+  onlineMs: 45_000,
+  eligibleMs: 300_000, // forced to trade in trade-or-tighten unless gone this long (a sleeping phone doesn't get you out of it)
+  marginX: 100, // with margin on, a regular trade can't take cash below -100x the starting cash
   tradesKeep: 800,
-  notesKeep: 30,
+  notesKeep: 12,
   logKeep: 200,
-  offerKeepMs: 600_000,
+  offerKeepMs: 120_000,
 };
 
 export const DEFAULTS = {
@@ -80,7 +81,11 @@ export function toCents(x, { signed = false, max = LIMITS.priceC } = {}) {
     x = String(x);
   }
   if (typeof x !== "string") return null;
-  const s = x.trim().replace(/[$,\s]/g, "");
+  let s = x.trim().replace(/[$\s]/g, "");
+  if (s.includes(",")) {
+    if (!/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) return null; // "1,000" yes, "1,5" no
+    s = s.replace(/,/g, "");
+  }
   const m = s.match(/^([+-]?)(\d{0,13})(?:\.(\d{0,2}))?$/);
   if (!m || !(m[2] || m[3])) return null; // ".5" and "5." are fine; "" and "." are not
   if (m[1] && !signed) return null;
@@ -234,25 +239,30 @@ export function getPlayer(state, pid) {
 }
 
 export function kickPlayer(state, pid, now) {
-  const p = state.players[pid];
+  const p = own(state.players, pid);
   if (!p) throw bad("No such player.", 404);
   if (state.tot && state.tot.phase !== "done" && state.tot.winner === pid) throw bad("That player is the market maker right now. End trade-or-tighten first.");
   p.kicked = true;
   for (const o of Object.values(state.offers)) {
     if (o.status === "pending" && (o.from === pid || o.to === pid)) closeOffer(o, "cancelled", now);
   }
-  if (state.tot?.eligible) state.tot.eligible = state.tot.eligible.filter((x) => x !== pid);
+  if (state.tot && state.tot.phase !== "done") {
+    // their bids no longer count, and nobody waits on them to pick a side
+    state.tot.bids = state.tot.bids.filter((b) => b.pid !== pid);
+    if (state.tot.eligible) state.tot.eligible = state.tot.eligible.filter((x) => x !== pid);
+    if (state.tot.phase === "trading") totMaybeDone(state, now);
+  }
   logAdmin(state, now, `Removed ${p.name}`);
 }
 
 /** Admin: add (or take) cash or units for one player or everyone. Counts as a grant, so it never shows up as P&L. */
 export function adjust(state, { pid, cashC = 0, asset = null, qty = 0 }, now) {
-  const targets = pid === "all" ? activePlayers(state) : [state.players[pid]].filter(Boolean);
+  const targets = pid === "all" ? activePlayers(state) : [own(state.players, pid)].filter(Boolean);
   if (!targets.length) throw bad("No such player.", 404);
   if (!isInt(cashC) || !isInt(qty)) throw bad("Whole numbers only.");
   if (!cashC && !qty) throw bad("Nothing to change.");
   if (qty) {
-    const a = state.assets[asset];
+    const a = own(state.assets, asset);
     if (!a) throw bad("Pick an asset.");
     if (a.status !== "live") throw bad(`${a.name} is already settled.`);
   }
@@ -370,12 +380,16 @@ export function editAsset(state, id, patch, now) {
 
 /** Only an asset nobody holds and nobody traded can vanish; anything else must be settled. */
 export function removeAsset(state, id, now) {
-  const a = state.assets[id];
+  const a = own(state.assets, id);
   if (!a) throw bad("No such asset.", 404);
   if (state.tot && state.tot.asset === id) throw bad("Trade-or-tighten is using that asset.");
-  if (state.trades.some((t) => touches(t, id))) throw bad(`${a.name} has traded. Settle it instead (at 0 if you like).`);
+  if (a.lastC != null || state.trades.some((t) => touches(t, id))) throw bad(`${a.name} has traded. Settle it instead (at 0 if you like).`);
   if (Object.values(state.assets).some((x) => x.underlying === id)) throw bad("Remove its options first.");
+  // the list of trades is trimmed over a long night, so also check holdings: anyone holding something other than what they were handed got it in a trade
+  if (a.status === "live" && Object.values(state.players).some((p) => (p.pos[id] ?? 0) !== (p.granted.pos[id] ?? 0))) throw bad(`${a.name} has traded. Settle it instead (at 0 if you like).`);
   for (const p of Object.values(state.players)) {
+    // a settled asset already paid out: keep that payout counted as handed out, so nobody's profit jumps
+    if (a.status === "settled" && p.granted.pos[id]) p.granted.cashC += p.granted.pos[id] * a.settleC;
     delete p.pos[id];
     delete p.granted.pos[id];
   }
@@ -469,12 +483,16 @@ function exec(state, { buyer, seller, asset, qty, priceC, via, forced = false },
   return t;
 }
 
+/** With margin on, how far below zero a regular trade may take someone's cash. */
+const marginFloorC = (state) => LIMITS.marginX * Math.max(state.settings.startCashC, 1_000_000);
+
 /** Why this player can't take this side, or null. `free` skips the margin rule (trade-or-tighten). */
 function shortfall(state, p, side, asset, qty, priceC, free) {
   const cost = qty * priceC;
   if (side === "buy") {
     if (Math.abs(p.cashC - cost) > LIMITS.walletC) return "too large";
-    if (!free && !state.settings.margin && p.cashC < cost) return "Not enough cash";
+    if (!free && !state.settings.margin && cost > 0 && p.cashC < cost) return "Not enough cash";
+    if (!free && state.settings.margin && cost > 0 && p.cashC - cost < -marginFloorC(state)) return "That would put you too far in debt";
   } else {
     if (Math.abs(p.cashC + cost) > LIMITS.walletC) return "too large";
     if (!free && !state.settings.margin && (p.pos[asset] ?? 0) < qty) return `Not enough ${state.assets[asset].name}`;
@@ -541,8 +559,8 @@ function legsOf(o) {
 /** Why this player can't hand over `out` (and take `inn`), or null. */
 function legLack(state, p, out, inn) {
   if (Math.abs(p.cashC - out.cashC + inn.cashC) > LIMITS.walletC) return "too large";
-  if (state.settings.margin) return null;
-  if (p.cashC < out.cashC) return "Not enough cash";
+  if (state.settings.margin) return out.cashC > inn.cashC && p.cashC - out.cashC + inn.cashC < -marginFloorC(state) ? "That would put you too far in debt" : null;
+  if (out.cashC > 0 && p.cashC < out.cashC) return "Not enough cash";
   for (const [id, q] of Object.entries(out.pos)) if ((p.pos[id] ?? 0) < q) return `Not enough ${state.assets[id]?.name ?? "of that"}`;
   return null;
 }
@@ -627,7 +645,11 @@ export function sendOffer(state, pid, spec, now) {
     if (get.cashC && give.cashC) throw bad("Cash can only be on one side.");
     for (const id of Object.keys(get.pos)) if (hasId(give, id)) throw bad(`${state.assets[id].name} is on both sides.`);
     const priced = asPriced(get, give);
-    if (priced && priced.priceC <= LIMITS.priceC) ({ asset, side, qty, priceC } = priced);
+    // one asset for cash prints a price, so it obeys the price cap whether or not the cash divides evenly
+    const gU = Object.values(get.pos);
+    const vU = Object.values(give.pos);
+    if ((gU.length === 1 && vU.length === 0 && give.cashC / gU[0] > LIMITS.priceC) || (vU.length === 1 && gU.length === 0 && get.cashC / vU[0] > LIMITS.priceC)) throw bad("That trade is too large.");
+    if (priced) ({ asset, side, qty, priceC } = priced);
     else swap = { get, give };
   }
   if (!swap) {
@@ -662,6 +684,7 @@ export function sendOffer(state, pid, spec, now) {
 
   sends.push(now);
   p.sends = sends;
+  for (const [id, t] of Object.entries(p.sentTo)) if (now - t >= LIMITS.reportReachMs) delete p.sentTo[id];
   p.sentTo[to] = now;
   if (sends.length > LIMITS.spamOver) {
     if (p.spamUntil <= now) {
@@ -779,7 +802,7 @@ export function reportSpam(state, pid, targetId, now) {
 }
 
 export function unban(state, pid, now) {
-  const p = state.players[pid];
+  const p = own(state.players, pid);
   if (!p) throw bad("No such player.", 404);
   p.bannedUntil = 0;
   p.reports = {};
@@ -1249,6 +1272,9 @@ export function playerView(state, pid, now) {
     outgoing: outgoing.slice(0, 30),
     trades: mine,
     tape: state.trades.slice(-40).reverse().map((t) => tradeView(state, t)),
+    reportable: activePlayers(state)
+      .filter((x) => x.id !== pid && canReport(state, p, x, now))
+      .map((x) => ({ id: x.id, name: x.name })),
     board: state.settings.showBoard ? boardView(state, pid) : null,
     tot: totView(state, pid, now),
   };

@@ -12,7 +12,11 @@ export function money(c, { sign = false } = {}) {
 
 /** "12.5" → 1250, or null. Mirrors the server's parser so the form can preview. */
 export function cents(x) {
-  const s = String(x ?? "").trim().replace(/[$,\s]/g, "");
+  let s = String(x ?? "").trim().replace(/[$\s]/g, "");
+  if (s.includes(",")) {
+    if (!/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) return null; // "1,000" yes, "1,5" no
+    s = s.replace(/,/g, "");
+  }
   const m = s.match(/^(\d{0,13})(?:\.(\d{0,2}))?$/);
   if (!m || !(m[1] || m[2])) return null; // ".5" and "5." are fine; "" and "." are not
   return Number(m[1] || 0) * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0);

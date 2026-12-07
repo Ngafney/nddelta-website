@@ -1584,3 +1584,16 @@ button.row:active {
   flex-direction: column;
   align-items: stretch;
 }
+
+.spamrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.report.inline {
+  width: auto;
+  margin: 0;
+  flex: 0 0 auto;
+  padding: 8px 14px;
+}

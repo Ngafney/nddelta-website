@@ -649,4 +649,87 @@ test("you get / you give: swaps of any mix of assets and cash", () => {
   assert.equal(view.includes("secret"), false);
 });
 
+test("fixes from the rules audit", () => {
+  const s = E.newRoom({ ...E.DEFAULTS, startCashC: 1000_00 }, T0, "r1");
+  for (const [id, name] of [["a", "Ann"], ["b", "Bob"], ["c", "Cy"], ["d", "Dee"]]) E.addPlayer(s, id, name, T0);
+  const x = E.addAsset(s, { name: "X", startQty: 10 }, T0);
+  const y = E.addAsset(s, { name: "Y", startQty: 10 }, T0);
+  // money typed with commas: thousands only
+  assert.equal(E.toCents("1,000"), 100000);
+  assert.equal(E.toCents("1,5"), null);
+  assert.equal(E.toCents("12,34.5"), null);
+  // someone in debt (after making a market) can still sell what they hold, on either screen
+  s.players.a.cashC = -500_00;
+  let o = E.sendOffer(s, "a", { to: "b", get: { cashC: 100_00 }, give: { pos: { [x.id]: 3 } } }, T0 + 1000);
+  E.cancelOffer(s, "a", o.id, T0 + 1100);
+  o = E.sendOffer(s, "a", { to: "b", get: { pos: { [y.id]: 2 } }, give: { pos: { [x.id]: 2 } } }, T0 + 1200);
+  assert.equal(E.acceptOffer(s, "b", o.id, T0 + 3000).ok, true);
+  o = E.sendOffer(s, "b", { to: "a", get: { pos: { [x.id]: 1 } }, give: { cashC: 40_00 } }, T0 + 4000);
+  assert.equal(E.acceptOffer(s, "a", o.id, T0 + 6000).ok, true);
+  throwsCode(() => E.sendOffer(s, "a", { to: "b", get: { pos: { [y.id]: 1 } }, give: { cashC: 1_00 } }, T0 + 7000), "funds");
+  s.players.a.cashC = 1000_00;
+  // a swap can't print a price above the cap
+  s.settings.margin = true;
+  throwsCode(() => E.sendOffer(s, "a", { to: "b", get: { pos: { [x.id]: 1 } }, give: { cashC: LIMITS.priceC + 1 } }, T0 + 8000));
+  throwsCode(() => E.sendOffer(s, "a", { to: "b", get: { cashC: 3 * LIMITS.priceC + 3 }, give: { pos: { [x.id]: 3 } } }, T0 + 8000));
+  // margin has a floor: 100x the starting cash (at least $1,000,000) below zero
+  throwsCode(() => E.sendOffer(s, "a", { to: "b", asset: x.id, side: "buy", qty: 1, priceC: 2_000_000_00 }, T0 + 9000), "funds");
+  throwsCode(() => E.sendOffer(s, "a", { to: "b", get: { pos: { [x.id]: 1, [y.id]: 1 } }, give: { cashC: 2_000_000_00 } }, T0 + 9000), "funds");
+  o = E.sendOffer(s, "a", { to: "b", asset: x.id, side: "buy", qty: 5, priceC: 9000_00 }, T0 + 9000); // an ordinary Fermi-sized trade on margin is fine
+  E.cancelOffer(s, "a", o.id, T0 + 9100);
+  s.settings.margin = false;
+  // an asset can't be removed while someone holds more or fewer than they were handed, even after the tape forgot the trade
+  const w = E.addAsset(s, { name: "W", startQty: 5 }, T0 + 10_000);
+  s.players.a.pos[w.id] = 6;
+  s.players.b.pos[w.id] = 4;
+  throwsCode(() => E.removeAsset(s, w.id, T0 + 11_000));
+  s.players.a.pos[w.id] = 5;
+  s.players.b.pos[w.id] = 5;
+  // settled then removed: nobody's profit moves
+  const pnl = () => ["a", "b", "c", "d"].map((id) => E.playerView(s, id, T0 + 12_000).me.pnlC);
+  const before = pnl();
+  E.settleAsset(s, w.id, 50_00, T0 + 11_500);
+  assert.deepEqual(pnl(), before);
+  E.removeAsset(s, w.id, T0 + 11_600);
+  assert.deepEqual(pnl(), before);
+  for (const id of ["__proto__", "constructor", null, ["a"]]) {
+    throwsCode(() => E.kickPlayer(s, id, T0));
+    throwsCode(() => E.unban(s, id, T0));
+    throwsCode(() => E.adjust(s, { pid: id, cashC: 100 }, T0));
+    throwsCode(() => E.removeAsset(s, id, T0));
+  }
+  assert.equal({}.kicked, undefined);
+  // a spammer who cancels at once can still be reported: the button doesn't depend on a request still being on screen
+  const t = T0 + 20 * 60_000;
+  for (let i = 0; i < 6; i++) {
+    const q = E.sendOffer(s, "c", { to: i % 2 ? "a" : "b", asset: x.id, side: "sell", qty: 1, priceC: 100 + i }, t + i * 400);
+    E.cancelOffer(s, "c", q.id, t + i * 400 + 50);
+  }
+  const va = E.playerView(s, "a", t + 5000);
+  assert.equal(va.incoming.length, 0);
+  assert.deepEqual(va.reportable, [{ id: "c", name: "Cy" }]);
+  assert.deepEqual(E.playerView(s, "d", t + 5000).reportable, []);
+  E.reportSpam(s, "a", "c", t + 6000);
+  assert.deepEqual(E.playerView(s, "a", t + 6500).reportable, []);
+  assert.equal(E.reportSpam(s, "b", "c", t + 7000).banned, true);
+  // trade or tighten: a removed player's bid no longer sets the bar, and nobody waits on them
+  const t2 = t + 10 * 60_000;
+  E.totStart(s, { asset: x.id, lot: 1, bidSec: 0, quoteSec: 0, tradeSec: 0 }, t2);
+  E.totBid(s, "a", 5_00, t2 + 1000);
+  E.totBid(s, "d", 5, t2 + 2000);
+  throwsCode(() => E.totBid(s, "b", 1_00, t2 + 3000), "outbid");
+  E.kickPlayer(s, "d", t2 + 4000);
+  E.totBid(s, "b", 1_00, t2 + 5000);
+  E.totStop(s, t2 + 6000);
+  assert.equal(s.tot.winner, "b");
+  s.players.a.seenAt = t2 + 6500;
+  s.players.c.seenAt = t2 - 60_000; // Cy's phone has been asleep for a minute: still has to trade
+  E.totQuote(s, "b", 10_00, 11_00, t2 + 7000);
+  assert.deepEqual([...s.tot.eligible].sort(), ["a", "c"]);
+  E.totChoose(s, "a", "buy", t2 + 8000);
+  assert.equal(s.tot.phase, "trading");
+  E.kickPlayer(s, "c", t2 + 9000);
+  assert.equal(s.tot.phase, "done", "the round finishes when the last person it was waiting on is removed");
+});
+
 console.log(`engine: ${passed} tests passed`);

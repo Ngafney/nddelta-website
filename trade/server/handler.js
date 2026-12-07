@@ -102,8 +102,8 @@ function tx(fn, now) {
         cacheStore(res.value, res.version);
         return result;
       }
+      // the store just handed us the newest room: retry on it at once (waiting only lets it go stale again)
       cur = { value: res.value, version: res.version };
-      if (i > 0) await sleep(Math.min(60, 4 + Math.floor(Math.random() * 12) * i));
     }
     throw http(503, "The floor is busy. Try that again.", "busy");
   });
@@ -181,7 +181,7 @@ const whole = (x, what, opts) => {
 
 /* ── routes ───────────────────────────────────────────────────────────── */
 
-const PRESENCE_MS = 10_000;
+const PRESENCE_MS = 20_000; // each "I'm here" rewrites the whole room, so not too often
 
 export async function handle(method, route, body, meta = {}, nowArg) {
   const now = nowArg ?? Date.now();
@@ -209,7 +209,15 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     case "POST state": {
       const pid = requireCreds(body);
       rateLimit(`state:${pid}`, 240, 60_000);
-      const state = await readRoom(now);
+      let state = await readRoom(now);
+      if (!Object.hasOwn(state.players, pid)) {
+        // this copy may be a moment older than their join (another server wrote it): look again before saying no
+        const cur = await kv.casGet(DOC, DOCV);
+        if (cur.value) {
+          cacheStore(cur.value, cur.version);
+          state = JSON.parse(cur.value);
+        }
+      }
       const p = E.getPlayer(state, pid);
       if (E.isDue(state, now) || now - p.seenAt > PRESENCE_MS) {
         return tx((s) => {
@@ -438,7 +446,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
 
     case "POST admin/draw": {
       requireAdmin(body);
-      const d = DRAWS[body.type];
+      const d = typeof body.type === "string" && Object.hasOwn(DRAWS, body.type) ? DRAWS[body.type] : null;
       if (!d) throw http(400, "Pick a kind of random draw.");
       return tx((state) => {
         let name = E.cleanName(body.name, LIMITS.assetNameLen);
