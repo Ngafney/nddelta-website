@@ -7,6 +7,11 @@ room at `nddelta.com/trade/admin` (password `123`, or `TRADE_ADMIN_PASSWORD` if 
 
 - **Person-to-person trade requests.** Pick buy or sell, an asset, units, a price and a counterparty.
   They accept, decline or counter. Requests expire (3 minutes by default).
+- **Two trade screens; the host picks one** ("Trade screen players use" on the host page).
+  The default is buy or sell one asset at a price. The other is the trading competition's
+  "You get / You give" flow: pick a person, tap what you get, tap what you give, confirm. That one
+  allows any mix of assets and cash on each side, and shows the price per unit when it is one
+  asset for cash. Both can be switched mid-game; open requests carry over.
 - **Host sets everything.** Starting cash, any number of custom-named assets, options on them
   (cash-settled calls and puts), all addable mid-round. Assets can carry a hidden answer that only the
   host sees, for Fermi games; there is a built-in deck of Fermi questions and random draws (dice,

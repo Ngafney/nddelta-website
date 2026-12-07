@@ -504,7 +504,7 @@ test("gesture checks", () => {
 
 test("speed floors, odd ids and look-alike names", () => {
   Object.assign(LIMITS, FLOORS);
-  const s = E.newRoom({ startCash: "1000" }, T0, "r1");
+  const s = E.newRoom({ ...E.DEFAULTS, startCashC: 1000_00 }, T0, "r1");
   for (const [id, name] of [["a", "Ann"], ["b", "Bob"], ["c", "Cy"], ["d", "Dee"], ["e", "Eve"], ["f", "Fay"]]) E.addPlayer(s, id, name, T0);
   const x = E.addAsset(s, { name: "X", startQty: 10 }, T0);
   // a request can't be accepted in its first second and a half
@@ -548,6 +548,105 @@ test("speed floors, odd ids and look-alike names", () => {
   assert.equal(E.reportSpam(s, "b", "c", t + 8000).banned, true);
   LIMITS.acceptMinAgeMs = 0;
   LIMITS.bidGapMs = 0;
+});
+
+test("you get / you give: swaps of any mix of assets and cash", () => {
+  const s = E.newRoom({ ...E.DEFAULTS, startCashC: 1000_00 }, T0, "r1");
+  for (const [id, name] of [["a", "Ann"], ["b", "Bob"], ["c", "Cy"]]) E.addPlayer(s, id, name, T0);
+  const x = E.addAsset(s, { name: "X", startQty: 10 }, T0);
+  const y = E.addAsset(s, { name: "Y", startQty: 10 }, T0);
+  const z = E.addAsset(s, { name: "Z", startQty: 0 }, T0);
+  assert.equal(E.playerView(s, "a", T0).room.tradeUi, "price", "the price screen is the default");
+  s.settings = E.readSettings({ tradeUi: "swap" }, s.settings);
+  assert.equal(E.playerView(s, "a", T0).room.tradeUi, "swap");
+  throwsCode(() => E.readSettings({ tradeUi: "other" }, s.settings));
+  const total = () => ({ cash: Object.values(s.players).reduce((t, p) => t + p.cashC, 0), x: Object.values(s.players).reduce((t, p) => t + (p.pos[x.id] ?? 0), 0), y: Object.values(s.players).reduce((t, p) => t + (p.pos[y.id] ?? 0), 0) });
+  const before = total();
+
+  // one asset for cash that divides evenly is a normal priced request, with a price
+  let o = E.sendOffer(s, "a", { to: "b", get: { pos: { [x.id]: 2 } }, give: { cashC: 50_00 } }, T0 + 1000);
+  assert.equal(o.kind, undefined);
+  assert.deepEqual([o.asset, o.side, o.qty, o.priceC], [x.id, "buy", 2, 25_00]);
+  let inc = E.playerView(s, "b", T0 + 1500).incoming[0];
+  assert.deepEqual(inc.get, { cashC: 50_00, pos: {} }, "Bob sees what HE gets");
+  assert.deepEqual(inc.give, { cashC: 0, pos: { [x.id]: 2 } });
+  E.acceptOffer(s, "b", o.id, T0 + 2000);
+  assert.equal(s.assets[x.id].lastC, 25_00);
+  assert.deepEqual([s.players.a.cashC, s.players.a.pos[x.id], s.players.b.cashC, s.players.b.pos[x.id]], [950_00, 12, 1050_00, 8]);
+
+  // a real swap: 3 X plus $10 for 2 Y
+  o = E.sendOffer(s, "a", { to: "c", get: { pos: { [y.id]: 2 } }, give: { pos: { [x.id]: 3 }, cashC: 10_00 } }, T0 + 3000);
+  assert.equal(o.kind, "swap");
+  inc = E.playerView(s, "c", T0 + 3500).incoming[0];
+  assert.equal(inc.kind, "swap");
+  assert.deepEqual(inc.get, { cashC: 10_00, pos: { [x.id]: 3 } });
+  assert.deepEqual(inc.give, { cashC: 0, pos: { [y.id]: 2 } });
+  assert.deepEqual(E.playerView(s, "a", T0 + 3500).outgoing[0].get, { cashC: 0, pos: { [y.id]: 2 } });
+  const yLast = s.assets[y.id].lastC;
+  assert.equal(E.acceptOffer(s, "c", o.id, T0 + 4000).ok, true);
+  assert.deepEqual([s.players.a.cashC, s.players.a.pos[x.id], s.players.a.pos[y.id]], [940_00, 9, 12]);
+  assert.deepEqual([s.players.c.cashC, s.players.c.pos[x.id], s.players.c.pos[y.id]], [1010_00, 13, 8]);
+  assert.equal(s.assets[y.id].lastC, yLast, "a barter doesn't print a price");
+  assert.deepEqual(total(), before, "nothing made or lost");
+  const mine = E.playerView(s, "c", T0 + 5000).trades[0];
+  assert.deepEqual([mine.kind, mine.from, mine.to], ["swap", "a", "c"]);
+  assert.equal(E.playerView(s, "b", T0 + 5000).tape[0].kind, "swap");
+  assert.equal(E.adminView(s, T0 + 5000).assets.find((q) => q.id === y.id).trades, 1);
+  throwsCode(() => E.removeAsset(s, y.id, T0 + 5000));
+
+  // cash that doesn't divide stays a swap and prints the rounded price
+  o = E.sendOffer(s, "b", { to: "a", get: { cashC: 10_00 }, give: { pos: { [x.id]: 3 } } }, T0 + 6000);
+  assert.equal(o.kind, "swap");
+  E.acceptOffer(s, "a", o.id, T0 + 6500);
+  assert.equal(s.assets[x.id].lastC, 333);
+  assert.deepEqual(total(), before);
+
+  // what is refused
+  const bad = (spec, code) => throwsCode(() => E.sendOffer(s, "a", { to: "b", ...spec }, T0 + 7000), code);
+  bad({ get: { pos: { [x.id]: 1 } }, give: {} });
+  bad({ get: {}, give: { cashC: 5_00 } });
+  bad({ get: { cashC: 1_00, pos: { [x.id]: 1 } }, give: { cashC: 2_00 } });
+  bad({ get: { pos: { [x.id]: 1 } }, give: { pos: { [x.id]: 1 } } });
+  bad({ get: { pos: { nope: 1 } }, give: { cashC: 1_00 } });
+  bad({ get: { pos: { __proto__: 1, constructor: 1 } }, give: { cashC: 1_00 } });
+  bad({ get: { pos: [[x.id, 1]] }, give: { cashC: 1_00 } });
+  bad({ get: { pos: { [x.id]: 1.5 } }, give: { cashC: 1_00 } });
+  bad({ get: { pos: { [x.id]: -1 } }, give: { cashC: 1_00 } });
+  bad({ get: { pos: { [x.id]: 1 } }, give: { cashC: -5 } });
+  bad({ get: [1], give: { cashC: 1_00 } });
+  bad({ get: { pos: { [y.id]: 1 } }, give: { pos: { [z.id]: 1 } } }, "funds"); // she holds no Z
+  bad({ get: { pos: { [y.id]: 1 } }, give: { cashC: 5000_00 } }, "funds");
+  bad({ get: { pos: { [y.id]: 1 } }, give: { pos: { [x.id]: 99 } } }, "funds");
+  assert.equal(Object.values(s.offers).filter((q) => q.status === "pending").length, 0);
+
+  // the accepter can't cover: the request stays open. The sender can't: it fails.
+  o = E.sendOffer(s, "a", { to: "b", get: { pos: { [z.id]: 1 } }, give: { pos: { [y.id]: 1 } } }, T0 + 8000);
+  throwsCode(() => E.acceptOffer(s, "b", o.id, T0 + 9000), "funds");
+  assert.equal(s.offers[o.id].status, "pending");
+  E.cancelOffer(s, "a", o.id, T0 + 9500);
+  o = E.sendOffer(s, "a", { to: "b", get: { pos: { [x.id]: 1 } }, give: { pos: { [y.id]: 12 } } }, T0 + 10_000);
+  const o2 = E.sendOffer(s, "a", { to: "c", get: { cashC: 1_00 }, give: { pos: { [y.id]: 12 } } }, T0 + 10_100);
+  assert.equal(E.acceptOffer(s, "c", o2.id, T0 + 11_000).ok, true);
+  assert.equal(E.acceptOffer(s, "b", o.id, T0 + 12_000).ok, false);
+  assert.equal(s.offers[o.id].status, "failed");
+  assert.deepEqual(total(), before);
+
+  // with margin on you can give what you don't hold
+  s.settings.margin = true;
+  o = E.sendOffer(s, "a", { to: "b", get: { cashC: 30_00 }, give: { pos: { [z.id]: 4 } } }, T0 + 13_000);
+  E.acceptOffer(s, "b", o.id, T0 + 14_000);
+  assert.equal(s.players.a.pos[z.id], -4);
+  assert.equal(s.players.b.pos[z.id], 4);
+
+  // settling an asset closes swaps that include it, and declines read sensibly
+  o = E.sendOffer(s, "a", { to: "b", get: { pos: { [x.id]: 1 } }, give: { pos: { [y.id]: 1 }, cashC: 1_00 } }, T0 + 15_000);
+  const o3 = E.sendOffer(s, "a", { to: "c", get: { pos: { [x.id]: 1 } }, give: { pos: { [z.id]: 1 }, cashC: 1_00 } }, T0 + 15_100);
+  E.declineOffer(s, "c", o3.id, T0 + 15_500);
+  assert.match(s.players.a.notes.at(-1).text, /declined your request \(get 1 X for 1 Z \+ \$1\)/);
+  E.settleAsset(s, y.id, 7_00, T0 + 16_000);
+  assert.equal(s.offers[o.id].status, "expired");
+  const view = JSON.stringify(E.playerView(s, "b", T0 + 17_000));
+  assert.equal(view.includes("secret"), false);
 });
 
 console.log(`engine: ${passed} tests passed`);

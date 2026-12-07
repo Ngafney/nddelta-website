@@ -49,6 +49,7 @@ export const LIMITS = {
   reportReachMs: 300_000, // you can report someone who sent you a request this recently
   minActGapMs: 300,
   acceptMinAgeMs: 1500, // a request can't be accepted faster than a person could read it
+  legAssets: 12, // different assets on one side of a swap
   bidGapMs: 1500, // one auction bid per player per 1.5 s
   onlineMs: 25_000,
   eligibleMs: 45_000,
@@ -66,6 +67,7 @@ export const DEFAULTS = {
   joinOpen: true,
   showBoard: true,
   offerTtlSec: 180,
+  tradeUi: "price", // "price": buy/sell at a price. "swap": the "you get / you give" screen from the trading competition.
 };
 
 const isInt = (n) => Number.isInteger(n);
@@ -119,6 +121,10 @@ export function readSettings(body = {}, base = DEFAULTS) {
     out.startCashC = c;
   }
   for (const k of ["margin", "tradingOpen", "joinOpen", "showBoard"]) if (body[k] != null) out[k] = !!body[k];
+  if (body.tradeUi != null) {
+    if (body.tradeUi !== "price" && body.tradeUi !== "swap") throw bad("Trade screen must be price or swap.");
+    out.tradeUi = body.tradeUi;
+  }
   if (body.offerTtlSec != null) {
     const t = toQty(body.offerTtlSec, { max: 3600 });
     if (t == null || t < 15) throw bad("Request lifetime must be 15 to 3600 seconds.");
@@ -141,6 +147,7 @@ export function newRoom(settings, now, id) {
       joinOpen: !!s.joinOpen,
       showBoard: !!s.showBoard,
       offerTtlSec: s.offerTtlSec,
+      tradeUi: s.tradeUi === "swap" ? "swap" : "price",
     },
     assets: {},
     assetOrder: [],
@@ -366,13 +373,13 @@ export function removeAsset(state, id, now) {
   const a = state.assets[id];
   if (!a) throw bad("No such asset.", 404);
   if (state.tot && state.tot.asset === id) throw bad("Trade-or-tighten is using that asset.");
-  if (state.trades.some((t) => t.asset === id)) throw bad(`${a.name} has traded. Settle it instead (at 0 if you like).`);
+  if (state.trades.some((t) => touches(t, id))) throw bad(`${a.name} has traded. Settle it instead (at 0 if you like).`);
   if (Object.values(state.assets).some((x) => x.underlying === id)) throw bad("Remove its options first.");
   for (const p of Object.values(state.players)) {
     delete p.pos[id];
     delete p.granted.pos[id];
   }
-  for (const o of Object.values(state.offers)) if (o.asset === id) delete state.offers[o.id];
+  for (const o of Object.values(state.offers)) if (touches(o, id)) delete state.offers[o.id];
   delete state.assets[id];
   state.assetOrder = state.assetOrder.filter((x) => x !== id);
   logAdmin(state, now, `Removed ${a.name}`);
@@ -414,7 +421,7 @@ export function settleAsset(state, id, valueC, now) {
         note(p, now, "settle", `${x.name} settled at ${fmtC(v)}.`);
       }
     }
-    for (const o of Object.values(state.offers)) if (o.asset === x.id && o.status === "pending") closeOffer(o, "expired", now);
+    for (const o of Object.values(state.offers)) if (touches(o, x.id) && o.status === "pending") closeOffer(o, "expired", now);
     logAdmin(state, now, `Settled ${x.name} at ${fmtC(v)}`);
   }
   return chain.map(([x, v]) => ({ id: x.id, name: x.name, settleC: v }));
@@ -475,6 +482,114 @@ function shortfall(state, p, side, asset, qty, priceC, free) {
   return null;
 }
 
+/* ── swaps: "you get / you give", any mix of assets and cash ───────────── */
+
+const emptyLeg = (leg) => !leg.cashC && Object.keys(leg.pos).length === 0;
+const hasId = (leg, id) => !!leg && Object.hasOwn(leg.pos, id);
+/** Does this offer or trade involve this asset? */
+const touches = (x, id) => x.asset === id || (x.kind === "swap" && (hasId(x.get, id) || hasId(x.give, id)));
+
+/** One side of a swap, checked: { cashC, pos: { assetId: units } }. */
+function readLeg(state, raw) {
+  const leg = { cashC: 0, pos: {} };
+  if (raw == null) return leg;
+  if (typeof raw !== "object" || Array.isArray(raw)) throw bad("That trade doesn't make sense.");
+  if (raw.cashC != null) {
+    if (!isInt(raw.cashC) || raw.cashC < 0 || raw.cashC > LIMITS.notionalC) throw bad("Cash must be a dollar amount of 0 or more.");
+    leg.cashC = raw.cashC;
+  }
+  if (raw.pos != null) {
+    if (typeof raw.pos !== "object" || Array.isArray(raw.pos)) throw bad("That trade doesn't make sense.");
+    const ids = Object.keys(raw.pos);
+    if (ids.length > LIMITS.legAssets) throw bad(`At most ${LIMITS.legAssets} different assets on one side.`);
+    for (const id of ids) {
+      const a = own(state.assets, id);
+      if (!a) throw bad("Pick an asset.");
+      if (a.status !== "live") throw bad(`${a.name} is settled and no longer trades.`);
+      const q = toQty(raw.pos[id]);
+      if (q == null) throw bad("Units must be a whole number.");
+      if (q > 0) leg.pos[id] = q;
+    }
+  }
+  return leg;
+}
+
+/** "2 ACME + $50" */
+export function legText(state, leg) {
+  const parts = Object.entries(leg.pos).map(([id, q]) => `${q} ${state.assets[id]?.name ?? "?"}`);
+  if (leg.cashC) parts.push(fmtC(leg.cashC));
+  return parts.length ? parts.join(" + ") : "nothing";
+}
+
+/** One asset for cash that divides evenly is just a priced request; say it that way so it prints a price. */
+function asPriced(get, give) {
+  const g = Object.entries(get.pos);
+  const v = Object.entries(give.pos);
+  if (g.length === 1 && v.length === 0 && !get.cashC && give.cashC % g[0][1] === 0) return { asset: g[0][0], side: "buy", qty: g[0][1], priceC: give.cashC / g[0][1] };
+  if (v.length === 1 && g.length === 0 && !give.cashC && get.cashC % v[0][1] === 0) return { asset: v[0][0], side: "sell", qty: v[0][1], priceC: get.cashC / v[0][1] };
+  return null;
+}
+
+/** The two sides of any offer, from the sender's point of view. */
+function legsOf(o) {
+  if (o.kind === "swap") return { get: o.get, give: o.give };
+  const units = { cashC: 0, pos: { [o.asset]: o.qty } };
+  const cash = { cashC: o.qty * o.priceC, pos: {} };
+  return o.side === "buy" ? { get: units, give: cash } : { get: cash, give: units };
+}
+
+/** Why this player can't hand over `out` (and take `inn`), or null. */
+function legLack(state, p, out, inn) {
+  if (Math.abs(p.cashC - out.cashC + inn.cashC) > LIMITS.walletC) return "too large";
+  if (state.settings.margin) return null;
+  if (p.cashC < out.cashC) return "Not enough cash";
+  for (const [id, q] of Object.entries(out.pos)) if ((p.pos[id] ?? 0) < q) return `Not enough ${state.assets[id]?.name ?? "of that"}`;
+  return null;
+}
+
+function moveLeg(a, b, leg) {
+  a.cashC -= leg.cashC;
+  b.cashC += leg.cashC;
+  for (const [id, q] of Object.entries(leg.pos)) {
+    a.pos[id] = (a.pos[id] ?? 0) - q;
+    b.pos[id] = (b.pos[id] ?? 0) + q;
+    if (!a.pos[id]) delete a.pos[id];
+    if (!b.pos[id]) delete b.pos[id];
+  }
+}
+
+function acceptSwap(state, p, o, now) {
+  const from = state.players[o.from];
+  if (!from || from.kicked) throw bad("That player left the game.", 409, "gone");
+  for (const id of [...Object.keys(o.get.pos), ...Object.keys(o.give.pos)]) {
+    if (state.assets[id]?.status !== "live") throw bad("One of those assets no longer trades.", 409, "gone");
+  }
+  // the sender gets o.get and gives o.give; the accepter does the reverse
+  const mine = legLack(state, p, o.get, o.give);
+  if (mine) throw bad(mine === "too large" ? "That trade is too large." : `${mine}.`, 400, "funds");
+  const theirs = legLack(state, from, o.give, o.get);
+  if (theirs) {
+    closeOffer(o, "failed", now);
+    note(from, now, "failed", `Your request to ${p.name} failed: you no longer have enough to cover it.`);
+    return { ok: false, error: `${from.name} can no longer cover that trade.` };
+  }
+  moveLeg(from, p, o.give);
+  moveLeg(p, from, o.get);
+  // a price is only implied when one asset went for cash and nothing else
+  const g = Object.entries(o.get.pos);
+  const v = Object.entries(o.give.pos);
+  if (g.length === 1 && v.length === 0 && !o.get.cashC) state.assets[g[0][0]].lastC = Math.round(o.give.cashC / g[0][1]);
+  if (v.length === 1 && g.length === 0 && !o.give.cashC) state.assets[v[0][0]].lastC = Math.round(o.get.cashC / v[0][1]);
+  const t = { id: nextId(state, "t"), t: now, kind: "swap", from: o.from, to: p.id, get: o.get, give: o.give, via: "offer" };
+  state.trades.push(t);
+  if (state.trades.length > LIMITS.tradesKeep) state.trades.splice(0, state.trades.length - LIMITS.tradesKeep);
+  closeOffer(o, "accepted", now);
+  o.trade = t.id;
+  note(from, now, "trade", `${p.name} accepted. You got ${legText(state, o.get)} for ${legText(state, o.give)}.`);
+  note(p, now, "trade", `You got ${legText(state, o.give)} from ${from.name} for ${legText(state, o.get)}.`);
+  return { ok: true, trade: t };
+}
+
 /* ── offers (trade requests) ──────────────────────────────────────────── */
 
 function closeOffer(o, status, now) {
@@ -493,7 +608,8 @@ export function sendCount(p, now) {
   return p.sends.filter((t) => now - t < LIMITS.spamWindowMs).length;
 }
 
-export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
+export function sendOffer(state, pid, spec, now) {
+  let { to, asset, side, qty, priceC } = spec ?? {};
   const p = getPlayer(state, pid);
   requireOpen(state);
   if (p.bannedUntil > now) {
@@ -502,13 +618,27 @@ export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
   if (to === pid) throw bad("You can't trade with yourself.");
   const r = own(state.players, to);
   if (!r || r.kicked) throw bad("That player is not in the game.", 404);
-  const a = own(state.assets, asset);
-  if (!a) throw bad("Pick an asset.");
-  if (a.status !== "live") throw bad(`${a.name} is settled and no longer trades.`);
-  if (side !== "buy" && side !== "sell") throw bad("Buy or sell?");
-  if (!isInt(qty) || qty < 1 || qty > LIMITS.qty) throw bad("Quantity must be a whole number of 1 or more.");
-  if (!isInt(priceC) || priceC < 0 || priceC > LIMITS.priceC) throw bad("Price must be a dollar amount of 0 or more.");
-  if (qty * priceC > LIMITS.notionalC) throw bad("That trade is too large.");
+  let swap = null;
+  if (spec.get !== undefined || spec.give !== undefined) {
+    const get = readLeg(state, spec.get);
+    const give = readLeg(state, spec.give);
+    if (emptyLeg(get)) throw bad("Pick what you get.");
+    if (emptyLeg(give)) throw bad("Pick what you give.");
+    if (get.cashC && give.cashC) throw bad("Cash can only be on one side.");
+    for (const id of Object.keys(get.pos)) if (hasId(give, id)) throw bad(`${state.assets[id].name} is on both sides.`);
+    const priced = asPriced(get, give);
+    if (priced && priced.priceC <= LIMITS.priceC) ({ asset, side, qty, priceC } = priced);
+    else swap = { get, give };
+  }
+  if (!swap) {
+    const a = own(state.assets, asset);
+    if (!a) throw bad("Pick an asset.");
+    if (a.status !== "live") throw bad(`${a.name} is settled and no longer trades.`);
+    if (side !== "buy" && side !== "sell") throw bad("Buy or sell?");
+    if (!isInt(qty) || qty < 1 || qty > LIMITS.qty) throw bad("Quantity must be a whole number of 1 or more.");
+    if (!isInt(priceC) || priceC < 0 || priceC > LIMITS.priceC) throw bad("Price must be a dollar amount of 0 or more.");
+    if (qty * priceC > LIMITS.notionalC) throw bad("That trade is too large.");
+  }
 
   const sends = p.sends.filter((t) => now - t < LIMITS.spamWindowMs);
   if (sends.length >= LIMITS.sendsPerMin) {
@@ -527,7 +657,7 @@ export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
   if (pair >= LIMITS.pendingPair) throw bad(`You already have ${LIMITS.pendingPair} requests waiting with ${r.name}.`, 409, "pair");
   if (out >= LIMITS.pendingOut) throw bad("You have too many requests waiting. Cancel some first.", 409);
   if (inc >= LIMITS.pendingIn) throw bad(`${r.name} has too many requests waiting.`, 409);
-  const lack = shortfall(state, p, side, asset, qty, priceC, false);
+  const lack = swap ? legLack(state, p, swap.give, swap.get) : shortfall(state, p, side, asset, qty, priceC, false);
   if (lack) throw bad(lack === "too large" ? "That trade is too large." : `${lack}.`, 400, "funds");
 
   sends.push(now);
@@ -544,10 +674,7 @@ export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
     id: nextId(state, "o"),
     from: pid,
     to,
-    asset,
-    side,
-    qty,
-    priceC,
+    ...(swap ? { kind: "swap", get: swap.get, give: swap.give } : { asset, side, qty, priceC }),
     status: "pending",
     at: now,
     exp: now + state.settings.offerTtlSec * 1000,
@@ -570,6 +697,7 @@ export function acceptOffer(state, pid, oid, now) {
   if (o.status !== "pending" || o.exp <= now) throw bad("That request is no longer open.", 409, "gone");
   // nobody reads and accepts a request in under a second and a half; a script would
   if (now - o.at < LIMITS.acceptMinAgeMs) throw bad("Give it a second, then accept.", 429, "early", { waitMs: LIMITS.acceptMinAgeMs - (now - o.at) });
+  if (o.kind === "swap") return acceptSwap(state, p, o, now);
   const a = state.assets[o.asset];
   if (!a || a.status !== "live") throw bad("That asset no longer trades.", 409, "gone");
   const from = state.players[o.from];
@@ -601,7 +729,8 @@ export function declineOffer(state, pid, oid, now) {
   if (o.status !== "pending") return o;
   closeOffer(o, "declined", now);
   const from = state.players[o.from];
-  if (from) note(from, now, "declined", `${p.name} declined your request (${o.side} ${o.qty} ${state.assets[o.asset]?.name ?? ""} at ${fmtC(o.priceC)}).`);
+  const what = o.kind === "swap" ? `get ${legText(state, o.get)} for ${legText(state, o.give)}` : `${o.side} ${o.qty} ${state.assets[o.asset]?.name ?? ""} at ${fmtC(o.priceC)}`;
+  if (from) note(from, now, "declined", `${p.name} declined your request (${what}).`);
   return o;
 }
 
@@ -973,6 +1102,9 @@ function publicAsset(a) {
 const nameOf = (state, pid) => state.players[pid]?.name ?? "?";
 
 function tradeView(state, t) {
+  if (t.kind === "swap") {
+    return { id: t.id, t: t.t, kind: "swap", from: t.from, to: t.to, fromName: nameOf(state, t.from), toName: nameOf(state, t.to), get: t.get, give: t.give, via: t.via, forced: false };
+  }
   return {
     id: t.id,
     t: t.t,
@@ -1041,6 +1173,10 @@ export function playerView(state, pid, now) {
         id: o.id,
         from: o.from,
         fromName: from?.name ?? "?",
+        kind: o.kind ?? "price",
+        // from MY side: what the sender gives is what I get
+        get: legsOf(o).give,
+        give: legsOf(o).get,
         asset: o.asset,
         side: o.side,
         qty: o.qty,
@@ -1055,6 +1191,9 @@ export function playerView(state, pid, now) {
         id: o.id,
         to: o.to,
         toName: nameOf(state, o.to),
+        kind: o.kind ?? "price",
+        get: legsOf(o).get,
+        give: legsOf(o).give,
         asset: o.asset,
         side: o.side,
         qty: o.qty,
@@ -1071,7 +1210,7 @@ export function playerView(state, pid, now) {
   const mine = [];
   for (let i = state.trades.length - 1; i >= 0 && mine.length < 60; i--) {
     const t = state.trades[i];
-    if (t.buyer === pid || t.seller === pid) mine.push(tradeView(state, t));
+    if (t.buyer === pid || t.seller === pid || t.from === pid || t.to === pid) mine.push(tradeView(state, t));
   }
   const sent = sendCount(p, now);
   return {
@@ -1084,6 +1223,7 @@ export function playerView(state, pid, now) {
       margin: state.settings.margin,
       showBoard: state.settings.showBoard,
       offerTtlSec: state.settings.offerTtlSec,
+      tradeUi: state.settings.tradeUi === "swap" ? "swap" : "price",
       sendsPerMin: LIMITS.sendsPerMin,
     },
     me: {
@@ -1129,7 +1269,7 @@ export function adminView(state, now) {
         if (q > 0) long += q;
         else short -= q;
       }
-      return { ...publicAsset(a), source: a.source, secretC: a.secretC, secretNote: a.secretNote, long, short, trades: state.trades.filter((t) => t.asset === id).length };
+      return { ...publicAsset(a), source: a.source, secretC: a.secretC, secretNote: a.secretNote, long, short, trades: state.trades.filter((t) => touches(t, id)).length };
     }),
     players: Object.values(state.players)
       .map((p) => ({

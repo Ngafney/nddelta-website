@@ -223,11 +223,13 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     case "POST offer": {
       const pid = requireCreds(body);
       rateLimit(`act:${pid}`, 40, 10_000);
-      const priceC = dollars(body.price, "Price");
-      const qty = whole(body.qty, "Quantity");
+      // two shapes: buy/sell at a price, or "you get / you give" with any mix of assets and cash
+      const swap = body.get !== undefined || body.give !== undefined;
+      const leg = (raw) => (raw && typeof raw === "object" && !Array.isArray(raw) ? { cashC: raw.cash == null || raw.cash === "" ? 0 : dollars(raw.cash, "Cash", { max: LIMITS.notionalC }), pos: raw.pos } : raw);
+      const spec = swap ? { to: body.to, get: leg(body.get), give: leg(body.give) } : { to: body.to, asset: body.asset, side: body.side, qty: whole(body.qty, "Quantity"), priceC: dollars(body.price, "Price") };
       return tx((state) => {
         humanGate(state, pid, body, route, meta, now);
-        const o = E.sendOffer(state, pid, { to: body.to, asset: body.asset, side: body.side, qty, priceC }, now);
+        const o = E.sendOffer(state, pid, spec, now);
         return { ok: true, offer: o.id, state: withNonce(state, pid, now) };
       }, now);
     }

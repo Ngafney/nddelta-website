@@ -345,6 +345,35 @@ await nodeHandler(
 assert.equal(r.statusCode, 403);
 assert.equal(JSON.parse(r.body).code, "browser");
 
+/* ── the "you get / you give" screen: same route, two legs ── */
+{
+  av = await admin("settings", { tradeUi: "swap" });
+  assert.equal(av.room.tradeUi, "swap");
+  assert.equal((await call("state", crowd[7])).room.tradeUi, "swap");
+  av = await admin("asset", { name: "GADGET", startQty: "4" });
+  const gadget = av.assets.find((a) => a.name === "GADGET").id;
+  let r1 = await act(crowd[7], "offer", { to: crowd[8].playerId, get: { pos: { [gadget]: 2 } }, give: { cash: "12.50", pos: { [widget]: 3 } } });
+  assert.equal(r1.ok, true);
+  let s8 = await call("state", crowd[8]);
+  assert.deepEqual(s8.incoming[0].get, { cashC: 1250, pos: { [widget]: 3 } });
+  assert.deepEqual(s8.incoming[0].give, { cashC: 0, pos: { [gadget]: 2 } });
+  r1 = await act(crowd[8], "accept", { oid: s8.incoming[0].id });
+  assert.equal(r1.ok, true);
+  assert.equal(r1.state.me.pos[gadget], 2);
+  assert.equal(r1.state.trades[0].kind, "swap");
+  // cash for one asset from this screen is a priced request
+  r1 = await act(crowd[7], "offer", { to: crowd[8].playerId, get: { cash: ".5" }, give: { pos: { [widget]: 1 } } });
+  s8 = await call("state", crowd[8]);
+  assert.deepEqual([s8.incoming[0].kind, s8.incoming[0].side, s8.incoming[0].priceC], ["price", "sell", 50]);
+  await call("decline", { ...crowd[8], oid: s8.incoming[0].id });
+  for (const junk of [{ get: "x", give: { cash: "1" } }, { get: { pos: "x" }, give: { cash: "1" } }, { get: { cash: "abc" }, give: { pos: { [widget]: 1 } } }, { get: { pos: { [widget]: "1e3" } }, give: { cash: "1" } }, { get: null, give: null }, { get: { pos: { [widget]: [1] } }, give: { cash: "1" } }]) {
+    const e = await fails(act(crowd[7], "offer", { to: crowd[8].playerId, ...junk }));
+    assert.ok(e.status < 500, `${JSON.stringify(junk)} -> ${e.status}`);
+  }
+  av = await admin("settings", { tradeUi: "price" });
+  assert.equal(av.room.tradeUi, "price");
+}
+
 for (const junk of [{ toString: 1 }, ["x"], null, 5, {}]) {
   await fails(call("state", { playerId: crowd[0].playerId, token: junk }), "auth", 401);
   await fails(call("admin/state", { token: junk }), "auth", 401);

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { api, act, loadPlayer, savePlayer, clearPlayer, withPlayer } from "./api.js";
 import { money, cents, qtyOf, secsLeft, clock, ago, cx, assetTag } from "./util.js";
 import Tot from "./Tot.jsx";
+import { SwapSheet, SwapIncoming, Legs, legLine } from "./Swap.jsx";
 
 const POLL_MS = 1000;
 
@@ -246,7 +247,10 @@ function Floor({ view, run, skewRef, onLeave }) {
   const incoming = view.incoming.filter((o) => o.exp > now);
   const pendingOut = view.outgoing.filter((o) => o.status === "pending" && o.exp > now);
 
+  const swapUi = room.tradeUi === "swap"; // the host picks which trade screen the room uses
   const openTrade = (prefill = {}) => setSheet({ kind: "trade", ...prefill });
+  // countering in the get/give screen starts from the same terms, seen from my side
+  const counterSwap = (o) => openTrade({ swap: true, to: o.from, get: o.get, give: o.give, counter: o });
   const tabs = [
     ["home", "Home", incoming.length],
     ["activity", "Activity", pendingOut.length],
@@ -306,9 +310,13 @@ function Floor({ view, run, skewRef, onLeave }) {
                 <h2>
                   Requests for you <span className="count">{incoming.length}</span>
                 </h2>
-                {incoming.map((o) => (
+                {incoming.map((o) =>
+                  swapUi || o.kind === "swap" ? (
+                    <SwapIncoming key={o.id} o={o} assets={assets} now={now} run={run} onCounter={() => counterSwap(o)} />
+                  ) : (
                   <Incoming key={o.id} o={o} asset={assets[o.asset]} now={now} run={run} onCounter={() => openTrade({ to: o.from, asset: o.asset, side: o.side === "buy" ? "sell" : "buy", qty: String(o.qty), price: "", counter: o })} />
-                ))}
+                  )
+                )}
               </section>
             )}
 
@@ -356,7 +364,8 @@ function Floor({ view, run, skewRef, onLeave }) {
         ))}
       </nav>
 
-      {sheet?.kind === "trade" && <TradeSheet view={view} assets={assets} prefill={sheet} now={now} run={run} onClose={() => setSheet(null)} />}
+      {sheet?.kind === "trade" && (swapUi || sheet.swap) && <SwapSheet view={view} assets={assets} prefill={sheet} run={run} onClose={() => setSheet(null)} />}
+      {sheet?.kind === "trade" && !(swapUi || sheet.swap) && <TradeSheet view={view} assets={assets} prefill={sheet} now={now} run={run} onClose={() => setSheet(null)} />}
       {sheet?.kind === "asset" && assets[sheet.id] && (
         <AssetSheet
           a={assets[sheet.id]}
@@ -364,7 +373,7 @@ function Floor({ view, run, skewRef, onLeave }) {
           assets={assets}
           now={now}
           canTrade={canTrade}
-          onTrade={(side) => openTrade({ asset: sheet.id, side })}
+          onTrade={(side) => openTrade(swapUi ? { [side === "buy" ? "get" : "give"]: { cashC: 0, pos: { [sheet.id]: 1 } } } : { asset: sheet.id, side })}
           onClose={() => setSheet(null)}
         />
       )}
@@ -631,6 +640,7 @@ const STATUS = { pending: "Waiting", accepted: "Done", declined: "Declined", can
 
 function Activity({ view, assets, now, run }) {
   const out = view.outgoing;
+  const swapUi = view.room.tradeUi === "swap";
   return (
     <>
       <section>
@@ -644,10 +654,10 @@ function Activity({ view, assets, now, run }) {
               <div key={o.id} className="row static">
                 <div className="grow">
                   <div className="name small">
-                    {o.side === "buy" ? "Buy" : "Sell"} {o.qty.toLocaleString()} {assets[o.asset]?.name ?? "?"} at {money(o.priceC)}
+                    {swapUi || o.kind === "swap" ? `Get ${legLine(o.get, assets)} for ${legLine(o.give, assets)}` : `${o.side === "buy" ? "Buy" : "Sell"} ${o.qty.toLocaleString()} ${assets[o.asset]?.name ?? "?"} at ${money(o.priceC)}`}
                   </div>
                   <div className="sub">
-                    {o.side === "buy" ? "from" : "to"} {o.toName} · {pending ? `expires in ${clock(secsLeft(o.exp, now))}` : ago(o.doneAt ?? o.exp, now)}
+                    {swapUi || o.kind === "swap" ? "with" : o.side === "buy" ? "from" : "to"} {o.toName} · {pending ? `expires in ${clock(secsLeft(o.exp, now))}` : ago(o.doneAt ?? o.exp, now)}
                   </div>
                 </div>
                 <div className="right">
@@ -669,6 +679,17 @@ function Activity({ view, assets, now, run }) {
         {view.trades.length === 0 && <p className="empty">No trades yet.</p>}
         <div className="list">
           {view.trades.map((t) => {
+            if (t.kind === "swap") {
+              const mine = t.from === view.me.id;
+              return (
+                <div key={t.id} className="row static col">
+                  <div className="sub">
+                    with {mine ? t.toName : t.fromName} · {ago(t.t, now)}
+                  </div>
+                  <Legs get={mine ? t.get : t.give} give={mine ? t.give : t.get} assets={assets} />
+                </div>
+              );
+            }
             const bought = t.buyer === view.me.id;
             return (
               <div key={t.id} className="row static">
@@ -698,7 +719,19 @@ function Activity({ view, assets, now, run }) {
         <h2>Everyone's trades</h2>
         {view.tape.length === 0 && <p className="empty">The tape is empty.</p>}
         <div className="list">
-          {view.tape.map((t) => (
+          {view.tape.map((t) =>
+            t.kind === "swap" ? (
+              <div key={t.id} className="row static">
+                <div className="grow">
+                  <div className="name small">
+                    {legLine(t.get, assets)} for {legLine(t.give, assets)}
+                  </div>
+                  <div className="sub">
+                    {t.fromName} got the first part from {t.toName} · {ago(t.t, now)}
+                  </div>
+                </div>
+              </div>
+            ) : (
             <div key={t.id} className="row static">
               <div className="grow">
                 <div className="name small">
@@ -712,7 +745,8 @@ function Activity({ view, assets, now, run }) {
                 <div className="px">{money(t.priceC)}</div>
               </div>
             </div>
-          ))}
+            )
+          )}
         </div>
       </section>
     </>

@@ -259,6 +259,12 @@ function GameCard({ view, run }) {
         </button>
       )}
       <p className="hint left">Starting cash applies to people who join from now on, and to everyone when you restart the round.</p>
+      <Field label="Trade screen players use" wide>
+        <select className="field" value={view.room.tradeUi ?? "price"} onChange={(e) => run("settings", { tradeUi: e.target.value }, "Trade screen changed")}>
+          <option value="price">Buy or sell at a price (default)</option>
+          <option value="swap">You get / You give (the trading competition screen; any mix of assets and cash)</option>
+        </select>
+      </Field>
       <div className="toggles">
         <Toggle label="Trading open" checked={r.tradingOpen} onChange={(v) => run("settings", { tradingOpen: v })} />
         <Toggle label="People can join" checked={r.joinOpen} onChange={(v) => run("settings", { joinOpen: v })} />
@@ -710,6 +716,8 @@ function PlayerTools({ p, view, run, banned }) {
   );
 }
 
+const legName = (leg, names) => [...Object.entries(leg.pos).map(([id, q]) => `${q.toLocaleString()} ${names[id] ?? "?"}`), ...(leg.cashC ? [money(leg.cashC)] : [])].join(" + ") || "nothing";
+
 function TapeCard({ view, now }) {
   const names = Object.fromEntries(view.assets.map((a) => [a.id, a.name]));
   return (
@@ -720,11 +728,13 @@ function TapeCard({ view, now }) {
         {view.tape.map((t) => (
           <div key={t.id}>
             <span>
-              {t.buyerName} bought {t.qty.toLocaleString()} {names[t.asset] ?? "?"} from {t.sellerName}
+              {t.kind === "swap"
+                ? `${t.fromName} got ${legName(t.get, names)} from ${t.toName} for ${legName(t.give, names)}`
+                : `${t.buyerName} bought ${t.qty.toLocaleString()} ${names[t.asset] ?? "?"} from ${t.sellerName}`}
               {t.via === "tot" && " (trade or tighten)"}
             </span>
             <b>
-              {money(t.priceC)} <small className="dim">{ago(t.t, now)}</small>
+              {t.kind === "swap" ? "" : money(t.priceC)} <small className="dim">{ago(t.t, now)}</small>
             </b>
           </div>
         ))}
