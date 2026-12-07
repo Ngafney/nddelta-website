@@ -182,22 +182,23 @@ function Login({ onToken }) {
 
 /** First click arms it, second click does it. Nothing irreversible happens on one click. */
 function Confirm({ label, sure = "Click again to confirm", onConfirm, className = "btn", disabled }) {
-  const [armed, setArmed] = useState(false);
+  // `armed` is the time of the first click; a second click only counts after a pause, so a double-click can't do it
+  const [armed, setArmed] = useState(0);
   useEffect(() => {
     if (!armed) return;
-    const id = setTimeout(() => setArmed(false), 4000);
+    const id = setTimeout(() => setArmed(0), 5000);
     return () => clearTimeout(id);
   }, [armed]);
   return (
     <button
       type="button"
-      className={cx(className, armed && "armed")}
+      className={cx(className, armed > 0 && "armed")}
       disabled={disabled}
       onClick={() => {
-        if (armed) {
-          setArmed(false);
-          onConfirm();
-        } else setArmed(true);
+        if (!armed) return setArmed(Date.now());
+        if (Date.now() - armed < 700) return;
+        setArmed(0);
+        onConfirm();
       }}
     >
       {armed ? sure : label}
@@ -265,8 +266,8 @@ function GameCard({ view, run }) {
         <Toggle label="Players see standings" checked={r.showBoard} onChange={(v) => run("settings", { showBoard: v })} />
       </div>
       <div className="danger-zone">
-        <Confirm label="Restart round" sure="Reset everyone to the starting kit?" onConfirm={() => run("restart", {}, "Round restarted")} />
-        <Confirm label="New game" sure="Remove all players and trades?" className="btn danger" onConfirm={() => run("new", { keepAssets }, "New game ready")} />
+        <Confirm label="Restart round" sure="Yes, restart" onConfirm={() => run("restart", {}, "Round restarted")} />
+        <Confirm label="New game" sure="Yes, wipe" className="btn danger" onConfirm={() => run("new", { keepAssets }, "New game ready")} />
         <label className="toggle inline">
           <input type="checkbox" checked={keepAssets} onChange={(e) => setKeepAssets(e.target.checked)} />
           <span>keep the assets</span>
@@ -315,6 +316,7 @@ function AssetsCard({ view, run }) {
 
 function AssetRow({ a, view, run }) {
   const [value, setValue] = useState("");
+  const [show, setShow] = useState(false);
   const under = a.kind === "option" ? view.assets.find((x) => x.id === a.underlying) : null;
   const dollars = (c) => String(c / 100);
   const settleAt = value.trim() !== "" ? value.trim() : a.secretC != null ? dollars(a.secretC) : "";
@@ -341,9 +343,9 @@ function AssetRow({ a, view, run }) {
       {a.status === "live" && (
         <div className="asset-acts">
           {a.secretC != null && (
-            <span className="secret">
-              Hidden answer: <b>{money(a.secretC)}</b>
-            </span>
+            <button type="button" className="secret" onClick={() => setShow(!show)} title="Only you see this. Hidden by default in case your screen is on a projector.">
+              Hidden answer: <b>{show ? money(a.secretC) : "click to show"}</b>
+            </button>
           )}
           {a.kind === "option" ? (
             <span className="dim small">Settles by itself when {under?.name} settles.</span>
@@ -351,9 +353,9 @@ function AssetRow({ a, view, run }) {
             <>
               <div className="money-in small">
                 <span>$</span>
-                <input className="field" inputMode="decimal" placeholder={a.secretC != null ? dollars(a.secretC) : "settle at"} value={value} onChange={(e) => setValue(e.target.value)} />
+                <input className="field" inputMode="decimal" placeholder={a.secretC != null ? "the answer" : "settle at"} value={value} onChange={(e) => setValue(e.target.value)} />
               </div>
-              <Confirm label="Settle" sure={`Settle at $${settleAt}? Can't be undone`} className="btn go" disabled={settleAt === ""} onConfirm={() => run("settle", { id: a.id, value: settleAt }, `${a.name} settled`)} />
+              <Confirm label="Settle" sure={value.trim() === "" ? "Confirm: the answer" : `Confirm $${settleAt}`} className="btn go" disabled={settleAt === ""} onConfirm={() => run("settle", { id: a.id, value: settleAt }, `${a.name} settled`)} />
             </>
           )}
           {a.trades === 0 && <Confirm label="Remove" sure="Remove it?" onConfirm={() => run("asset/remove", { id: a.id })} />}

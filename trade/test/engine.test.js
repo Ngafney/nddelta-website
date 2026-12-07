@@ -56,6 +56,14 @@ test("sha256 matches node's", () => {
 
 test("money parsing", () => {
   assert.equal(E.toCents("12"), 1200);
+  assert.equal(E.toCents(".5"), 50);
+  assert.equal(E.toCents("5."), 500);
+  assert.equal(E.toCents("."), null);
+  assert.equal(E.toCents(""), null);
+  assert.equal(E.toCents("+50"), null);
+  assert.equal(E.toCents("+50", { signed: true }), 5000);
+  assert.equal(E.toCents("-.25", { signed: true }), -25);
+  assert.equal(E.toQty("+3", { signed: true }), 3);
   assert.equal(E.toCents("12.5"), 1250);
   assert.equal(E.toCents("12.34"), 1234);
   assert.equal(E.toCents("0.07"), 7);

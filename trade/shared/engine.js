@@ -79,16 +79,16 @@ export function toCents(x, { signed = false, max = LIMITS.priceC } = {}) {
   }
   if (typeof x !== "string") return null;
   const s = x.trim().replace(/[$,\s]/g, "");
-  const m = s.match(/^(-?)(\d{1,13})(?:\.(\d{1,2}))?$/);
-  if (!m) return null;
+  const m = s.match(/^([+-]?)(\d{0,13})(?:\.(\d{0,2}))?$/);
+  if (!m || !(m[2] || m[3])) return null; // ".5" and "5." are fine; "" and "." are not
   if (m[1] && !signed) return null;
-  const cents = Number(m[2]) * 100 + Number((m[3] ?? "").padEnd(2, "0") || 0);
+  const cents = Number(m[2] || 0) * 100 + Number((m[3] ?? "").padEnd(2, "0") || 0);
   if (cents > max) return null;
-  return m[1] ? -cents : cents;
+  return m[1] === "-" ? -cents : cents;
 }
 
 export function toQty(x, { signed = false, max = LIMITS.qty } = {}) {
-  if (typeof x === "string" && /^-?\d{1,9}$/.test(x.trim())) x = Number(x.trim());
+  if (typeof x === "string" && /^[+-]?\d{1,9}$/.test(x.trim())) x = Number(x.trim());
   if (typeof x !== "number" || !isInt(x)) return null;
   if (x < 0 && !signed) return null;
   if (Math.abs(x) > max) return null;

@@ -99,6 +99,10 @@
     {
       "source": "/trade/admin",
       "destination": "/trade/index.html"
+    },
+    {
+      "source": "/trade/admin/",
+      "destination": "/trade/index.html"
     }
   ],
   "headers": [
@@ -455,6 +459,15 @@
     },
     {
       "source": "/trade/admin",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/trade/admin/",
       "headers": [
         {
           "key": "Cache-Control",

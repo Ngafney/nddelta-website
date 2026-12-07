@@ -5,14 +5,20 @@ const BASE = "/api/trade";
 
 async function request(method, path, body) {
   let res;
+  // a request that never comes back must not freeze the screen: give up after 10 s
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 10_000);
   try {
     res = await fetch(`${BASE}/${path}`, {
       method,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
+      signal: stop.signal,
     });
+    clearTimeout(timer);
   } catch {
+    clearTimeout(timer);
     const e = new Error("Can't reach the server. Check your connection.");
     e.code = "network";
     throw e;

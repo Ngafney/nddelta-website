@@ -118,9 +118,12 @@ export default function App() {
       } catch (e) {
         if (!alive) return;
         if (e.code === "kicked") {
-          setRemoved(true);
+          setRemoved("kicked");
           leave();
-        } else if (e.status === 401) leave();
+        } else if (e.status === 401) {
+          setRemoved("new");
+          leave();
+        }
         else if (e.code === "network" || (e.status ?? 500) >= 500) setOffline(true);
       } finally {
         busy = false;
@@ -196,7 +199,7 @@ export default function App() {
 
 function Join({ onJoined, removed }) {
   const [name, setName] = useState("");
-  const [err, setErr] = useState(removed ? "The host removed you from the game." : "");
+  const [err, setErr] = useState(removed === "kicked" ? "The host removed you from the game." : removed === "new" ? "The host started a new game. Join again." : "");
   const [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
@@ -323,6 +326,7 @@ function Floor({ view, run, skewRef, onLeave }) {
                           {a.kind === "option" && <span className="tag">{a.optType}</span>}
                           {a.status === "settled" && <span className="tag gray">settled</span>}
                         </div>
+                        {a.note && <div className="sub what">{a.note}</div>}
                         <div className="sub">
                           {q === 0 ? "You hold none" : q > 0 ? `You hold ${q.toLocaleString()}` : `You are short ${Math.abs(q).toLocaleString()}`}
                         </div>
@@ -478,6 +482,8 @@ function TradeSheet({ view, assets, prefill, now, run, onClose }) {
     if (busy || problem) return;
     setBusy(true);
     const res = await run("offer", { to, asset, side, qty: q, price: String(price).trim() }, { human: true });
+    // a counter replaces the request it answers; otherwise both could be accepted
+    if (res && prefill.counter) await run("decline", { oid: prefill.counter.id }, { quiet: true });
     setBusy(false);
     if (res) onClose();
   };
@@ -501,6 +507,7 @@ function TradeSheet({ view, assets, prefill, now, run, onClose }) {
           </button>
         ))}
       </div>
+      {a?.note && <p className="hint left what">{a.note}</p>}
       {a && (
         <p className="hint left">
           {assetTag(a) && <>{assetTag(a)} · </>}
@@ -517,7 +524,7 @@ function TradeSheet({ view, assets, prefill, now, run, onClose }) {
       <div className="two">
         <label>
           <div className="label">Units</div>
-          <input className="field" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/[^\d]/g, "").slice(0, 7))} />
+          <input className="field" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.split(/[.,]/)[0].replace(/[^\d]/g, "").slice(0, 7))} />
         </label>
         <label>
           <div className="label">Price each ($)</div>

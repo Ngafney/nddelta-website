@@ -415,6 +415,16 @@ button.row:active {
   font-size: 13px;
   color: var(--dim);
 }
+.sub.what,
+.hint.what {
+  color: var(--text);
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 2px 0;
+}
 .right {
   text-align: right;
   white-space: nowrap;
@@ -493,6 +503,8 @@ button.row:active {
   color: var(--bad-text);
 }
 .btn.armed {
+  white-space: nowrap;
+  flex-shrink: 0;
   background: var(--down);
   color: #fff;
 }
@@ -1160,6 +1172,9 @@ button.row:active {
   margin-top: 10px;
 }
 .secret {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--warn-bg);
