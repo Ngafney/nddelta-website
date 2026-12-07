@@ -13,6 +13,8 @@
  */
 
 import crypto from "node:crypto";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as kv from "./kv.js";
 import * as E from "../shared/engine.js";
 import { GameError, LIMITS } from "../shared/engine.js";
@@ -29,7 +31,21 @@ function resolveSecret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
   const store = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (store) return sha(`trade|session|${store}`);
-  return DEFAULT_SECRET;
+  if (process.env.VERCEL) return DEFAULT_SECRET;
+  // A room on one laptop: a random secret, kept in .data so a restart doesn't sign everyone out.
+  try {
+    const file = fileURLToPath(new URL("../.data/session-secret", import.meta.url));
+    if (fs.existsSync(file)) {
+      const saved = fs.readFileSync(file, "utf8").trim();
+      if (saved.length >= 32) return saved;
+    }
+    const fresh = crypto.randomBytes(32).toString("hex");
+    fs.mkdirSync(fileURLToPath(new URL("../.data/", import.meta.url)), { recursive: true });
+    fs.writeFileSync(file, fresh, { mode: 0o600 });
+    return fresh;
+  } catch {
+    return crypto.randomBytes(32).toString("hex");
+  }
 }
 const SECRET = resolveSecret();
 if (SECRET === DEFAULT_SECRET && IS_PROD) console.warn("[trade] No SESSION_SECRET and no store token: player and admin tokens are forgeable.");
@@ -42,8 +58,9 @@ const rnd = () => crypto.randomInt(0, 0x100000000) / 0x100000000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const http = (status, message, code, extra) => new GameError(message, status, code ?? null, extra ?? null);
 const safeEq = (a, b) => {
-  const x = Buffer.from(String(a ?? ""));
-  const y = Buffer.from(String(b ?? ""));
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };
 
@@ -179,7 +196,8 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     /* ── players ── */
 
     case "POST join": {
-      rateLimit(`join:${ip}`, 12, 60_000, "Too many joins from this network. Wait a minute.");
+      // a whole room can share one address (campus Wi-Fi), so this only stops a flood
+      rateLimit(`join:${ip}`, 300, 60_000, "Too many joins from this network. Wait a minute.");
       const pid = rid(8);
       const view = await tx((state) => {
         E.addPlayer(state, pid, body.name, now);
@@ -228,6 +246,15 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     case "POST cancel": {
       const pid = requireCreds(body);
       rateLimit(`act:${pid}`, 40, 10_000);
+      {
+        // already closed: answer from what we have instead of rewriting the whole room
+        const seen = await readRoom(now);
+        const o = typeof body.oid === "string" && Object.hasOwn(seen.offers, body.oid) ? seen.offers[body.oid] : null;
+        if (o && o.status !== "pending" && (o.from === pid || o.to === pid)) {
+          E.getPlayer(seen, pid);
+          return { ok: true, state: withNonce(seen, pid, now) };
+        }
+      }
       return tx((state) => {
         if (route === "decline") E.declineOffer(state, pid, String(body.oid ?? ""), now);
         else E.cancelOffer(state, pid, String(body.oid ?? ""), now);
@@ -280,8 +307,11 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     /* ── host ── */
 
     case "POST admin/auth": {
-      rateLimit(`auth:${ip}`, 10, 60_000, "Too many tries. Wait a minute.");
-      if (!safeEq(sha(String(body.password ?? "")), sha(ADMIN_PASSWORD))) throw http(401, "Wrong password.", "auth");
+      // the right password always gets in; only wrong guesses are counted
+      if (typeof body.password !== "string" || !safeEq(sha(body.password), sha(ADMIN_PASSWORD))) {
+        rateLimit(`auth:${ip}`, 30, 60_000, "Too many tries. Wait a minute.");
+        throw http(401, "Wrong password.", "auth");
+      }
       return { token: adminToken(sha(ADMIN_PASSWORD)) };
     }
 
@@ -535,7 +565,7 @@ export function browserProblem(headers) {
   const site = headers["sec-fetch-site"];
   if (site && site !== "same-origin") return "cross-site";
   const origin = headers["origin"];
-  if (origin) {
+  if (origin && site !== "same-origin") {
     let host = null;
     try {
       host = new URL(String(origin)).host;
@@ -569,15 +599,18 @@ export async function nodeHandler(req, res, route) {
         body = raw ? JSON.parse(raw) : {};
       }
     }
-    // Trust only headers our hosts set (Vercel, Cloudflare tunnel); a client can forge X-Forwarded-For.
-    const ip = req.headers["x-vercel-forwarded-for"] || req.headers["cf-connecting-ip"] || req.headers["x-real-ip"] || req.socket?.remoteAddress || "anon";
+    // Only a proxy we actually sit behind may say who the caller is; anyone can send these headers.
+    const proxied = process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] : process.env.TRADE_TRUST_PROXY === "1" ? req.headers["cf-connecting-ip"] || req.headers["x-real-ip"] : null;
+    const ip = proxied || req.socket?.remoteAddress || "anon";
+    if (body === null || typeof body !== "object" || Array.isArray(body)) body = {};
+    if (JSON.stringify(body).length > MAX_BODY) throw http(413, "Request too large.");
     const result = await handle(req.method, route, body, { ip: String(ip), browser: browserProblem(req.headers) });
     res.statusCode = 200;
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.end(JSON.stringify(result));
   } catch (e) {
-    const status = e instanceof SyntaxError ? 400 : e.status ?? 500;
+    const status = e instanceof SyntaxError ? 400 : e.status ?? e.statusCode ?? 500;
     res.statusCode = status;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");

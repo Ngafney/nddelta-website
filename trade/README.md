@@ -27,10 +27,15 @@ room at `nddelta.com/trade/admin` (password `123`, or `TRADE_ADMIN_PASSWORD` if 
 - More than 5 in a minute and the people who received them see a **Report spam** button for the next
   2 minutes. Two different people reporting blocks the sender from sending for 2 minutes, then it
   resets. The sender can still accept requests while blocked.
-- Sending, accepting, bidding and quoting only work from the page: the server checks browser
-  headers, a per-player counter and one-time code, and proof of a real tap or key press for each
-  action. This stops curl, Python and console loops. It does not stop someone driving a real browser
-  with an automation tool; the rate limit and spam reports are the backstop for that.
+- Sending, accepting, bidding and quoting are meant to come from the page: the server checks
+  browser headers, a per-player counter and one-time code, and a description of the tap for each
+  action. This stops a naive script. It does NOT stop someone who reads the page's code and copies
+  what it sends, because everything the page can say about a tap a script can say too.
+- What actually holds against a script is on the server: 10 requests a minute, one action at a
+  time, a request can't be accepted in its first 1.5 seconds, one auction bid per 1.5 seconds, and
+  the spam reports. A script can't do more, or do it faster, than a quick person.
+- Close "People can join" once everyone is in. Otherwise someone can join again under a new name
+  to get fresh cash, dodge a block, or act as a second reporter.
 
 ## Layout
 

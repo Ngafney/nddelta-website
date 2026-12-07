@@ -109,11 +109,7 @@ export function gestureProblem(gs) {
   if (g.k !== "p" && g.k !== "k") return "kind";
   for (const key of ["d", "u", "age", "x", "y", "w", "h"]) if (typeof g[key] !== "number" || !Number.isFinite(g[key])) return "shape";
   if (g.age < 0 || g.age > GESTURE.maxAgeMs) return "stale tap";
-  if (g.k === "p") {
-    const press = g.u - g.d;
-    if (press < GESTURE.minPressMs || press > GESTURE.maxPressMs) return "press timing";
-    if (g.x < 0 || g.y < 0 || g.x > g.w + 1 || g.y > g.h + 1) return "position";
-    if (g.w < 100 || g.h < 100) return "window";
-  }
+  // Position, window size and press length are not checked: zoomed phones and
+  // assistive taps report odd values, and a script can make them up anyway.
   return null;
 }

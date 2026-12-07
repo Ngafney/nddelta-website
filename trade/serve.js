@@ -53,7 +53,13 @@ function sendFile(res, file) {
 http
   .createServer((req, res) => {
     const url = new URL(req.url, "http://x");
-    const pathname = decodeURIComponent(url.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      res.statusCode = 400;
+      return res.end("Bad request");
+    }
 
     if (pathname.startsWith("/api/trade/")) {
       const route = pathname.replace(/^\/api\/trade\//, "").replace(/\/$/, "");

@@ -6,6 +6,11 @@ import { LIMITS } from "../shared/engine.js";
 import { sha256, proofOf, gestureProblem } from "../shared/proof.js";
 import { FERMI, DRAWS } from "../shared/fermi.js";
 
+// the rule tests step time in small amounts; the speed floors get their own test at the end
+const FLOORS = { acceptMinAgeMs: LIMITS.acceptMinAgeMs, bidGapMs: LIMITS.bidGapMs };
+LIMITS.acceptMinAgeMs = 0;
+LIMITS.bidGapMs = 0;
+
 let passed = 0;
 function test(name, fn) {
   try {
@@ -430,8 +435,9 @@ test("kicking, unbanning and restarting the round", () => {
   assert.equal(s.offers[o.id].status, "cancelled");
   throwsCode(() => E.playerView(s, b, T0 + 200), "kicked", 403);
   throwsCode(() => E.sendOffer(s, a, { to: b, asset: x.id, side: "sell", qty: 1, priceC: 1_00 }, T0 + 500), null, 404);
-  E.addPlayer(s, "p9", "Bob", T0 + 600); // the name is free again
-  assert.equal(E.playerView(s, a, T0 + 700).players.filter((p) => p.name === "Bob").length, 1);
+  throwsCode(() => E.addPlayer(s, "p9", "Bob", T0 + 600), "name"); // a removed player's name stays taken
+  E.addPlayer(s, "p9", "Bob 2", T0 + 600);
+  assert.equal(E.playerView(s, a, T0 + 700).players.filter((p) => /^Bob/.test(p.name)).length, 1);
   const o2 = E.sendOffer(s, a, { to: c, asset: x.id, side: "sell", qty: 2, priceC: 9_00 }, T0 + 1000);
   E.acceptOffer(s, c, o2.id, T0 + 1500);
   s.players[a].bannedUntil = T0 + 99_000;
@@ -480,13 +486,60 @@ test("gesture checks", () => {
   assert.ok(gestureProblem(j({ ...ok, tr: false })));
   assert.ok(gestureProblem(j({ ...ok, wd: true })));
   assert.ok(gestureProblem(j({ ...ok, vis: "hidden" })));
-  assert.ok(gestureProblem(j({ ...ok, u: 990 })));
   assert.ok(gestureProblem(j({ ...ok, age: 60_000 })));
-  assert.ok(gestureProblem(j({ ...ok, x: 9999 })));
+  assert.equal(gestureProblem(j({ ...ok, x: 9999, w: 320 })), null, "a zoomed phone is still a phone");
   assert.ok(gestureProblem(j({ ...ok, d: "1000" })));
   assert.ok(gestureProblem("{}"));
   assert.ok(gestureProblem(undefined));
   assert.ok(gestureProblem("not json at all"));
+});
+
+test("speed floors, odd ids and look-alike names", () => {
+  Object.assign(LIMITS, FLOORS);
+  const s = E.newRoom({ startCash: "1000" }, T0, "r1");
+  for (const [id, name] of [["a", "Ann"], ["b", "Bob"], ["c", "Cy"], ["d", "Dee"], ["e", "Eve"], ["f", "Fay"]]) E.addPlayer(s, id, name, T0);
+  const x = E.addAsset(s, { name: "X", startQty: 10 }, T0);
+  // a request can't be accepted in its first second and a half
+  const o = E.sendOffer(s, "a", { to: "b", asset: x.id, side: "sell", qty: 1, priceC: 100 }, T0 + 1000);
+  const early = throwsCode(() => E.acceptOffer(s, "b", o.id, T0 + 1400), "early", 429);
+  assert.equal(early.extra.waitMs, 1100);
+  assert.equal(E.acceptOffer(s, "b", o.id, T0 + 2500).ok, true);
+  // ids that are not plain strings naming a real thing are refused, not stored
+  const before = JSON.stringify(s).length;
+  for (const to of [["b"], [[["b"]]], { toString: () => "b" }, "__proto__", "constructor", "toString", null, 7, ["a"]]) {
+    throwsCode(() => E.sendOffer(s, "a", { to, asset: x.id, side: "sell", qty: 1, priceC: 100 }, T0 + 3000));
+  }
+  for (const asset of [[x.id], "__proto__", "constructor", null]) throwsCode(() => E.sendOffer(s, "a", { to: "b", asset, side: "sell", qty: 1, priceC: 100 }, T0 + 3000));
+  for (const id of ["__proto__", "constructor", ["a"], null]) {
+    throwsCode(() => E.getPlayer(s, id), "auth");
+    throwsCode(() => E.reportSpam(s, "a", id, T0 + 3000));
+    throwsCode(() => E.acceptOffer(s, "a", id, T0 + 3000), "gone");
+    throwsCode(() => E.cancelOffer(s, "a", id, T0 + 3000), "gone");
+  }
+  assert.equal(JSON.stringify(s).length, before, "nothing was stored");
+  // names: invisible characters and look-alikes don't make a second "Ann"
+  for (const name of ["Ann​", "‮Ann", "A n n", "ＡＮＮ", "​", "   ", "...", { toString: () => "Zed" }, ["Zed"]]) throwsCode(() => E.addPlayer(s, "z", name, T0));
+  // a removed player's name stays taken, and removed players don't fill the room
+  E.kickPlayer(s, "f", T0 + 4000);
+  throwsCode(() => E.addPlayer(s, "g", "fay", T0 + 5000), "name");
+  // the auction: one bid per player per second and a half
+  E.totStart(s, { asset: x.id, lot: 1, bidSec: 0 }, T0 + 10_000);
+  E.totBid(s, "a", 50_00, T0 + 11_000);
+  E.totBid(s, "b", 40_00, T0 + 11_100);
+  throwsCode(() => E.totBid(s, "a", 30_00, T0 + 11_200), "bidgap", 429);
+  E.totBid(s, "a", 30_00, T0 + 12_600);
+  E.totEnd(s, T0 + 13_000);
+  // only people who got a request during the burst can report it
+  E.sendOffer(s, "c", { to: "d", asset: x.id, side: "sell", qty: 1, priceC: 100 }, T0 + 20_000);
+  const t = T0 + 20_000 + 4 * 60_000;
+  for (let i = 0; i < 6; i++) E.sendOffer(s, "c", { to: i % 2 ? "a" : "b", asset: x.id, side: "sell", qty: 1, priceC: 100 + i }, t + i * 1000);
+  assert.equal(E.playerView(s, "c", t + 6000).me.flagged, true);
+  throwsCode(() => E.reportSpam(s, "d", "c", t + 7000), null, 409); // her one request was four minutes before the burst
+  throwsCode(() => E.reportSpam(s, "e", "c", t + 7000), null, 409); // never got one
+  assert.equal(E.reportSpam(s, "a", "c", t + 7000).banned, false);
+  assert.equal(E.reportSpam(s, "b", "c", t + 8000).banned, true);
+  LIMITS.acceptMinAgeMs = 0;
+  LIMITS.bidGapMs = 0;
 });
 
 console.log(`engine: ${passed} tests passed`);

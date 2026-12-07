@@ -48,6 +48,8 @@ export const LIMITS = {
   banMs: 120_000,
   reportReachMs: 300_000, // you can report someone who sent you a request this recently
   minActGapMs: 300,
+  acceptMinAgeMs: 1500, // a request can't be accepted faster than a person could read it
+  bidGapMs: 1500, // one auction bid per player per 1.5 s
   onlineMs: 25_000,
   eligibleMs: 45_000,
   tradesKeep: 800,
@@ -94,13 +96,17 @@ export function toQty(x, { signed = false, max = LIMITS.qty } = {}) {
 }
 
 export function cleanName(raw, maxLen) {
-  return String(raw ?? "")
-    .replace(/[\u0000-\u001f\u007f<>]/g, "")
+  if (typeof raw !== "string" && typeof raw !== "number") return "";
+  return String(raw)
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001f\u007f<>]|\p{Cf}|\p{Co}|\p{Cn}/gu, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLen);
 }
 const nameKey = (s) => s.toLowerCase().replace(/\s+/g, "");
+/** Look a thing up by an id that came from outside: only real own keys, only strings. */
+const own = (obj, key) => (typeof key === "string" && Object.hasOwn(obj, key) ? obj[key] : undefined);
 
 /* ── the document ─────────────────────────────────────────────────────── */
 
@@ -177,10 +183,11 @@ export const activePlayers = (state) => Object.values(state.players).filter((p) 
 export function addPlayer(state, pid, rawName, now) {
   if (!state.settings.joinOpen) throw bad("Joining is closed right now. Ask the host.", 403, "closed");
   const name = cleanName(rawName, LIMITS.nameLen);
-  if (name.length < 1) throw bad("Type a name.");
+  if (!/[\p{L}\p{N}]/u.test(name)) throw bad("Type a name.");
   const key = nameKey(name);
-  if (activePlayers(state).some((p) => nameKey(p.name) === key)) throw bad("That name is taken. Pick another.", 409, "name");
-  if (Object.keys(state.players).length >= LIMITS.players) throw bad("The room is full.", 403);
+  // names of removed players stay taken, so nobody can come back as them
+  if (Object.values(state.players).some((p) => nameKey(p.name) === key)) throw bad("That name is taken. Pick another.", 409, "name");
+  if (activePlayers(state).length >= LIMITS.players || Object.keys(state.players).length >= LIMITS.players * 3) throw bad("The room is full.", 403);
   const p = {
     id: pid,
     name,
@@ -213,7 +220,7 @@ export function addPlayer(state, pid, rawName, now) {
 }
 
 export function getPlayer(state, pid) {
-  const p = state.players[pid];
+  const p = own(state.players, pid);
   if (!p) throw bad("You are not in this game. Join again.", 401, "auth");
   if (p.kicked) throw bad("The host removed you from the game.", 403, "kicked");
   return p;
@@ -493,9 +500,9 @@ export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
     throw bad(`You are blocked from sending requests for ${Math.ceil((p.bannedUntil - now) / 1000)} more seconds (reported for spam).`, 403, "banned", { until: p.bannedUntil });
   }
   if (to === pid) throw bad("You can't trade with yourself.");
-  const r = state.players[to];
+  const r = own(state.players, to);
   if (!r || r.kicked) throw bad("That player is not in the game.", 404);
-  const a = state.assets[asset];
+  const a = own(state.assets, asset);
   if (!a) throw bad("Pick an asset.");
   if (a.status !== "live") throw bad(`${a.name} is settled and no longer trades.`);
   if (side !== "buy" && side !== "sell") throw bad("Buy or sell?");
@@ -527,7 +534,10 @@ export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
   p.sends = sends;
   p.sentTo[to] = now;
   if (sends.length > LIMITS.spamOver) {
-    if (p.spamUntil <= now) p.reports = {};
+    if (p.spamUntil <= now) {
+      p.reports = {};
+      p.spamFrom = now - LIMITS.spamWindowMs;
+    }
     p.spamUntil = now + LIMITS.spamHoldMs;
   }
   const o = {
@@ -555,9 +565,11 @@ export function sendOffer(state, pid, { to, asset, side, qty, priceC }, now) {
 export function acceptOffer(state, pid, oid, now) {
   const p = getPlayer(state, pid);
   requireOpen(state);
-  const o = state.offers[oid];
+  const o = own(state.offers, oid);
   if (!o || o.to !== pid) throw bad("That request is gone.", 404, "gone");
   if (o.status !== "pending" || o.exp <= now) throw bad("That request is no longer open.", 409, "gone");
+  // nobody reads and accepts a request in under a second and a half; a script would
+  if (now - o.at < LIMITS.acceptMinAgeMs) throw bad("Give it a second, then accept.", 429, "early", { waitMs: LIMITS.acceptMinAgeMs - (now - o.at) });
   const a = state.assets[o.asset];
   if (!a || a.status !== "live") throw bad("That asset no longer trades.", 409, "gone");
   const from = state.players[o.from];
@@ -584,7 +596,7 @@ export function acceptOffer(state, pid, oid, now) {
 
 export function declineOffer(state, pid, oid, now) {
   const p = getPlayer(state, pid);
-  const o = state.offers[oid];
+  const o = own(state.offers, oid);
   if (!o || o.to !== pid) throw bad("That request is gone.", 404, "gone");
   if (o.status !== "pending") return o;
   closeOffer(o, "declined", now);
@@ -595,7 +607,7 @@ export function declineOffer(state, pid, oid, now) {
 
 export function cancelOffer(state, pid, oid, now) {
   getPlayer(state, pid);
-  const o = state.offers[oid];
+  const o = own(state.offers, oid);
   if (!o || o.from !== pid) throw bad("That request is gone.", 404, "gone");
   if (o.status === "pending") closeOffer(o, "cancelled", now);
   return o;
@@ -607,8 +619,9 @@ export function canReport(state, reporter, target, now) {
   if (!target || target.id === reporter.id || target.kicked) return false;
   if (target.spamUntil <= now || target.bannedUntil > now) return false;
   if (target.reports[reporter.id]) return false;
-  const last = target.sentTo[reporter.id] ?? 0;
-  return now - last < LIMITS.reportReachMs;
+  // only people who got a request during the burst itself can report it
+  const last = own(target.sentTo, reporter.id) ?? 0;
+  return last >= (target.spamFrom ?? 0) && now - last < LIMITS.reportReachMs;
 }
 
 function ban(state, target, now) {
@@ -624,7 +637,7 @@ function ban(state, target, now) {
 
 export function reportSpam(state, pid, targetId, now) {
   const p = getPlayer(state, pid);
-  const target = state.players[targetId];
+  const target = own(state.players, targetId);
   if (!target) throw bad("No such player.", 404);
   if (!canReport(state, p, target, now)) throw bad("You can't report that player right now.", 409);
   target.reports[pid] = now;
@@ -699,6 +712,11 @@ export function totBid(state, pid, widthC, now) {
   if (!isInt(widthC) || widthC < 1 || widthC > LIMITS.priceC) throw bad("Bid a spread width above 0.");
   if (tot.maxWidthC != null && widthC > tot.maxWidthC) throw bad(`Open at ${fmtC(tot.maxWidthC)} wide or tighter.`);
   const best = bestBid(tot);
+  for (let i = tot.bids.length - 1; i >= 0; i--) {
+    if (tot.bids[i].pid !== pid) continue;
+    if (now - tot.bids[i].t < LIMITS.bidGapMs) throw bad("One bid every couple of seconds.", 429, "bidgap");
+    break;
+  }
   if (best && widthC >= best.widthC) throw bad(`You have to go tighter than ${fmtC(best.widthC)}.`, 409, "outbid", { bestC: best.widthC });
   tot.bids.push({ pid, widthC, t: now });
   if (tot.bids.length > 500) tot.bids.splice(0, tot.bids.length - 500);

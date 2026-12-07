@@ -36,7 +36,8 @@ export const api = {
 /* ── who am I ─────────────────────────────────────────────────────────── */
 
 /** `?dev=anything` gives a tab its own identity (several players in one browser, for testing). */
-const devOverride = new URLSearchParams(location.search).get("dev");
+const isLocal = import.meta.env.DEV || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const devOverride = isLocal ? new URLSearchParams(location.search).get("dev") : null;
 const key = (k) => (devOverride ? `${k}:${devOverride}` : k);
 
 export function loadPlayer() {
@@ -150,6 +151,10 @@ export async function act(route, body, player, step) {
       }
       if (e.code === "fast") {
         await sleep(380);
+        continue;
+      }
+      if (e.code === "early" && e.extra?.waitMs > 0 && e.extra.waitMs < 3000) {
+        await sleep(e.extra.waitMs + 60);
         continue;
       }
       throw e;

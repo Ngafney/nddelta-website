@@ -311,7 +311,8 @@ assert.equal(browserProblem({ ...chrome, host: "abc.vercel.app", "x-forwarded-ho
 assert.ok(browserProblem({ ...chrome, "user-agent": "python-requests/2.31" }));
 assert.ok(browserProblem({ ...chrome, "user-agent": "curl/8.0" }));
 assert.ok(browserProblem({ ...chrome, "user-agent": "Mozilla/5.0 HeadlessChrome/120" }));
-assert.ok(browserProblem({ ...chrome, origin: "https://evil.example" }));
+assert.ok(browserProblem({ ...chrome, "sec-fetch-site": undefined, origin: "https://evil.example" }));
+assert.equal(browserProblem({ ...chrome, origin: "null" }), null, "a privacy mode that hides the origin still says same-origin");
 assert.ok(browserProblem({ ...chrome, "sec-fetch-site": "cross-site" }));
 assert.ok(browserProblem({ "user-agent": chrome["user-agent"], host: "www.nddelta.com" }), "no origin and no fetch metadata");
 
@@ -343,6 +344,25 @@ await nodeHandler(
 );
 assert.equal(r.statusCode, 403);
 assert.equal(JSON.parse(r.body).code, "browser");
+
+for (const junk of [{ toString: 1 }, ["x"], null, 5, {}]) {
+  await fails(call("state", { playerId: crowd[0].playerId, token: junk }), "auth", 401);
+  await fails(call("admin/state", { token: junk }), "auth", 401);
+  await fails(call("admin/auth", { password: junk }), "auth", 401);
+  await fails(call("report", { ...crowd[0], target: junk }));
+}
+for (let i = 0; i < 40; i++) await fails(call("admin/auth", { password: `guess${i}` }), null);
+assert.ok((await call("admin/auth", { password: "123" })).token, "wrong guesses never lock the host out");
+{
+  const sent1 = await act(crowd[4], "offer", { to: crowd[5].playerId, asset: widget, side: "sell", qty: 1, price: "5" });
+  await call("cancel", { ...crowd[4], oid: sent1.offer });
+  const rev = (await call("admin/state", { token })).rev;
+  clock += 2000;
+  for (let i = 0; i < 5; i++) await call("cancel", { ...crowd[4], oid: sent1.offer });
+  for (let i = 0; i < 5; i++) await call("decline", { ...crowd[5], oid: sent1.offer });
+  await fails(call("cancel", { ...crowd[6], oid: sent1.offer }), "gone");
+  assert.equal((await call("admin/state", { token })).rev, rev, "repeating a cancel does not rewrite the room");
+}
 
 try {
   fs.unlinkSync(process.env.KV_DATA_FILE);
