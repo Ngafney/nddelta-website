@@ -74,7 +74,8 @@ export default function Admin() {
   const rows = data.applicants;
   const csv = () => {
     const cols = ["name", "email", "role", "status", "score", "quiz_seconds", "left_page", "away_s", "explanations", "pastes", "used_overtime", "missed", "reloads", "shared_device", ...data.questions.map((q) => q.id), "started"];
-    const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    // a leading quote stops a spreadsheet from running an applicant's text as a formula
+    const cell = (v) => `"${String(v ?? "").replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`;
     const lines = rows.map((a) => [a.name + (a.left ? "*" : ""), a.email, a.role, status(a), `${a.score}/${a.graded}`, (a.quizMs / 1000).toFixed(1), a.left, (a.awayMs / 1000).toFixed(1), a.explains.map((e) => e.text || "(said nothing)").join(" | "), a.pastes, a.over, a.missed, a.reloads, a.sharedDevice ? "yes" : "", ...data.questions.map((q) => a.by[q.id]), new Date(a.startedAt).toISOString()].map(cell).join(","));
     navigator.clipboard.writeText([cols.join(","), ...lines].join("\n")).then(
       () => setNote("Copied. Paste it into a spreadsheet."),

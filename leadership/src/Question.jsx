@@ -127,7 +127,7 @@ export function QuestionView({ q, value, setValue, left, busy, note, onSubmit, r
             {q.wrong.map((w) => (
               <li key={w.label}>
                 <b>{w.label}</b>
-                <span>{w.shown == null ? "You gave no answer" : `You answered: ${w.shown}`}</span>
+                <span>{w.shown == null ? "No answer counted" : `You answered: ${w.shown}`}</span>
               </li>
             ))}
           </ul>

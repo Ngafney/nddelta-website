@@ -376,7 +376,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     case "POST watch": {
       requireWatch(body, ip);
       const waiting = (await allAttempts()).filter((a) => a.doneAt && !a.confirmedAt).sort((a, b) => a.doneAt - b.doneAt);
-      return { waiting: waiting.map((a) => ({ id: a.id, email: a.email, first: String(a.name).split(/\s+/)[0].replace(/[^\p{L}'-]/gu, "").slice(0, 24), doneAt: a.doneAt })) };
+      return { waiting: waiting.map((a) => ({ id: a.id, email: a.email, first: String(a.name).split(/\s+/)[0].replace(/[^\p{L}'-]/gu, "").slice(0, 24), name: String(a.name).replace(/[^\p{L}\p{N} .'-]/gu, "").slice(0, 60), role: ROLES[a.role] ?? "", doneAt: a.doneAt })) };
     }
 
     case "POST watch/ack": {

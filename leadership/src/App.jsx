@@ -58,7 +58,7 @@ export default function App() {
   const [starred, setStarred] = useState(false);
   const [who, setWho] = useState({ name: "", email: "", role: "" });
   const [notice, setNotice] = useState("");
-  const [info, setInfo] = useState({ questions: 13, seconds: 281, shortest: 6, gap: 5 });
+  const [info, setInfo] = useState({ questions: 13, seconds: 369, shortest: 11, gap: 5 });
   const rec = useRef(null);
   const live = useRef({ away: null, held: null, cred: null, no: 0 });
 
@@ -249,7 +249,7 @@ function Intro({ info, notice, onReady }) {
         <div className="hero-art" aria-hidden="true">
           <div className="art-card">
             <div className="art-head">
-              <span>Question 1</span>
+              <span>Example</span>
               <Ring left={14000} total={20000} />
             </div>
             <Payoff kind="call" strike={100} spot={130} quiet />
@@ -555,7 +555,7 @@ function Explain({ away, onDone }) {
         <div>
           <span className="count">* Noted on your application</span>
           <h2>
-            You left the page{away?.times > 1 ? ` ${away.times} times` : ""}, for {((away?.ms ?? 0) / 1000).toFixed(1)} seconds. What were you doing?
+            You left the page{away?.times > 1 ? ` ${away.times} times` : ""} for {((away?.ms ?? 0) / 1000).toFixed(1)} seconds. What were you doing?
           </h2>
         </div>
         <Ring left={left} total={TOTAL} />
@@ -574,7 +574,7 @@ function Explain({ away, onDone }) {
         <span className="chars">{text.length} / 300</span>
       </div>
       <div className="q-foot">
-        <span className="dim">The next question starts when you submit this.</span>
+        <span className="dim">You'll continue when you submit this.</span>
         <button className="go" onClick={send}>
           Send
         </button>
