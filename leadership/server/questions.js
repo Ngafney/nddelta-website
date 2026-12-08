@@ -99,7 +99,17 @@ const COMMIT = ["Barely", "A little", "Solid", "Very", "All in"];
  *   grade(p, v)    { ok: true | false | null (not graded), shown, key }
  *   step           not one of the numbered questions; when(att) says whether it is asked at all
  */
+const SNACKS = ["Crumbl cookies", "Pizza", "Donuts", "Chips and salsa"];
+
 export const QUESTIONS = [
+  {
+    id: "snack",
+    limit: 15,
+    label: "Best meeting snack",
+    view: () => ({ type: "choice", options: SNACKS, prompt: "What snack is good for meetings?" }),
+    clean: (v) => int(v, 0, SNACKS.length - 1),
+    grade: (p, v) => ({ ok: null, shown: v == null ? null : SNACKS[v], key: null }),
+  },
   {
     id: "call",
     limit: 25,

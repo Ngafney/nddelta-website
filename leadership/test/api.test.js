@@ -17,10 +17,10 @@ const post = (route, body, now, meta = {}) => handle("POST", route, body, meta, 
 assert.equal(toNumber("$3.50"), 3.5);
 assert.equal(toNumber("7/2"), 3.5);
 assert.equal(toNumber("abc"), null);
-assert.equal(REAL.length, 12);
+assert.equal(REAL.length, 13);
 const info = await handle("GET", "info", null, {}, T0);
-assert.equal(info.questions, 12);
-assert.equal(info.seconds, 349);
+assert.equal(info.questions, 13);
+assert.equal(info.seconds, 369);
 
 // start: validation, one attempt per email
 await fails(() => post("start", { name: "A", email: "a@nd.edu", role: "vp" }, T0), 400, "name");
@@ -47,7 +47,7 @@ assert.equal((await post("answer", { ...cred, i: 0, value: "5" }, T0 + 2500)).ga
 const right = (q) => {
   if (q.type === "payoff") return String(Math.abs(q.spot - q.strike));
   if (q.id === "die") return `$${3.5 * q.pay}`;
-  if (q.type === "faces") return [3, 1, 2];
+  if (q.id === "snack") return 0;
   if (q.id === "book") return q.options.indexOf("Above the midprice");
   if (q.id === "solved") return q.options.findIndex((o) => o.includes("Riemann"));
   if (q.id === "markov") return q.options.findIndex((o) => o.includes("random process"));
@@ -75,12 +75,12 @@ while (!r.done) {
     assert.deepEqual(q.wrong, []);
     assert.equal(q.overMs, 0);
   }
-  t += q.i === 2 ? q.limitMs + 3000 : 4000;
-  const monitor = q.i === 1 ? { events: [{ t: 500, k: "hide" }, { t: 500, k: "blur" }, { t: 2500, k: "show" }, { t: 2600, k: "paste", n: 4 }, { t: 1, k: "evil" }], mouse: [1, 2, 3, 4, 5], clicks: [9, 9, 9], vals: [[100, "1"], [200, "15"]], keys: 3, vw: 1280, vh: 800 } : null;
+  t += q.id === "book" ? q.limitMs + 3000 : 4000;
+  const monitor = q.id === "put" ? { events: [{ t: 500, k: "hide" }, { t: 500, k: "blur" }, { t: 2500, k: "show" }, { t: 2600, k: "paste", n: 4 }, { t: 1, k: "evil" }], mouse: [1, 2, 3, 4, 5], clicks: [9, 9, 9], vals: [[100, "1"], [200, "15"]], keys: 3, vw: 1280, vh: 800 } : null;
   r = await post("answer", { ...cred, i: q.i, value: right(q), monitor }, t);
   // a repeat of the same answer changes nothing
   assert.deepEqual(await post("answer", { ...cred, i: q.i, value: "999" }, t), r);
-  if (q.i === 1) await post("explain", { ...cred, text: " My roommate   walked in. ", awayMs: 2000, times: 1, no: 2 }, t);
+  if (q.id === "put") await post("explain", { ...cred, text: " My roommate   walked in. ", awayMs: 2000, times: 1, no: 2 }, t);
 }
 assert.equal(seen, QUESTIONS.length - 1, "seven meetings: no follow-up");
 assert.deepEqual(await post("next", cred, t), { done: true });
@@ -89,22 +89,25 @@ assert.deepEqual(await post("next", cred, t), { done: true });
 const b = await post("start", { name: "Bob Ray", email: "bob@nd.edu", role: "vp", device: "d1" }, T0);
 const bc = { id: b.id, tok: b.tok };
 r = await post("next", bc, T0 + 5000);
-assert.equal(r.question.i, 0);
-r = await post("answer", { ...bc, i: 0, value: "1" }, T0 + 9000); // wrong
+assert.equal(r.question.id, "snack");
+r = await post("answer", { ...bc, i: 0, value: 0 }, T0 + 6000);
+r = await post("next", bc, T0 + 11_000);
+assert.equal(r.question.id, "call");
+r = await post("answer", { ...bc, i: 1, value: "1" }, T0 + 15_000); // wrong
 assert.equal(r.gap, 5000);
-r = await post("next", { ...bc, resume: true }, T0 + 14_000);
+r = await post("next", { ...bc, resume: true }, T0 + 20_000);
 const put = String(Math.abs(r.question.spot - r.question.strike));
-r = await post("answer", { ...bc, i: 1, value: put, clock: true }, T0 + 14_000 + 60_000); // right, but long after the overtime
+r = await post("answer", { ...bc, i: 2, value: put, clock: true }, T0 + 20_000 + 60_000); // right, but long after the overtime
 assert.equal(r.gap, 5000);
 r = await post("next", bc, T0 + 20 * 60_000); // came back much later: the question he missed is gone
 assert.equal(r.gap, 5000);
-assert.equal(r.no, 4);
+assert.equal(r.no, 5);
 
 // a page that stalls in the gap still gets its clock started
 const c = await post("start", { name: "Cy Doe", email: "cy@nd.edu", role: "tech" }, T0);
 r = await post("next", { id: c.id, tok: c.tok }, T0 + 5000 + 50_000);
 assert.equal(r.question.i, 0);
-assert.equal(r.question.leftMs, 25_000 - 5000);
+assert.equal(r.question.leftMs, 15_000 - 5000);
 
 // host
 await fails(() => post("admin/list", { password: "nope" }, t), 401);
@@ -123,25 +126,26 @@ assert.equal(ann.missed, 0);
 assert.equal(ann.sharedDevice, true);
 assert.equal(ann.by.meetings, "7");
 assert.equal(ann.explains[0].text, "My roommate walked in.");
-assert.equal(ann.answered, 12);
+assert.equal(ann.answered, 13);
 assert.equal(bob.score, 0);
 assert.equal(bob.missed, 2);
-assert.equal(bob.answered, 3);
+assert.equal(bob.answered, 4);
 assert.equal(bob.reloads, 1);
 const det = await post("admin/detail", { ...PW, id: ann.id }, t);
 assert.equal(det.rows.length, QUESTIONS.length);
-assert.equal(det.rows[1].mon.events.length, 4);
-assert.deepEqual(det.rows[1].mon.mouse, [1, 2, 3]);
-assert.deepEqual(det.rows[1].mon.vals, [[100, "1"], [200, "15"]]);
-assert.equal(det.rows[1].mon.vw, 1280);
-assert.equal(det.rows[1].view.type, "payoff");
-assert.ok(det.rows[0].key.includes("strike"));
-assert.equal(det.rows[2].over, true);
+assert.equal(det.rows[2].mon.events.length, 4);
+assert.deepEqual(det.rows[2].mon.mouse, [1, 2, 3]);
+assert.deepEqual(det.rows[2].mon.vals, [[100, "1"], [200, "15"]]);
+assert.equal(det.rows[2].mon.vw, 1280);
+assert.equal(det.rows[2].view.type, "payoff");
+assert.ok(det.rows[1].key.includes("strike"));
+assert.equal(det.rows[0].shown, "Crumbl cookies");
+assert.equal(det.rows[3].over, true);
 const bd = await post("admin/detail", { ...PW, id: bob.id }, t);
-assert.equal(bd.rows[1].late, true);
-assert.equal(bd.rows[1].shown, null);
-assert.ok(bd.rows[1].typed);
-assert.equal(bd.rows[2].how, "gone");
+assert.equal(bd.rows[2].late, true);
+assert.equal(bd.rows[2].shown, null);
+assert.ok(bd.rows[2].typed);
+assert.equal(bd.rows[3].how, "gone");
 
 // the review lists what was wrong, without the right answers
 const d = await post("start", { name: "Di Poe", email: "di@nd.edu", role: "recruiting" }, T0);
@@ -156,7 +160,7 @@ for (;;) {
   const dq = r.question;
   if (dq.id === "fewmeet") {
     assert.equal(dq.follow, true);
-    assert.equal(dq.no, 8);
+    assert.equal(dq.no, 9);
     sawFollow = true;
   }
   r = await post("answer", { ...dc, i: dq.i, value: dq.id === "die" ? right(dq) : dq.id === "meetings" ? 2 : dq.id === "fewmeet" ? "Class conflict." : null }, td);
@@ -166,7 +170,7 @@ assert.equal(r.question.wrong.length, 5);
 assert.ok(sawFollow);
 const dl = (await post("admin/list", PW, td)).applicants.find((a) => a.email === "di@nd.edu");
 assert.equal(dl.by.fewmeet, "Class conflict.");
-assert.equal(dl.answered, 11);
+assert.equal(dl.answered, 12);
 assert.ok(!JSON.stringify(r.question).includes("Riemann"));
 r = await post("answer", { ...dc, i: r.question.i, value: null }, td + 3000);
 assert.equal(r.gap, 5000);

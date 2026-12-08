@@ -5,17 +5,20 @@
  */
 export function makeRecorder(onAway) {
   const now = () => performance.now();
-  const r = { t0: now(), events: [], mouse: [], clicks: [], scroll: [], vals: [], keys: 0, awaySince: null, lastMove: 0, lastVal: 0 };
+  const r = { t0: now(), events: [], mouse: [], clicks: [], scroll: [], vals: [], keys: 0, awaySince: null, lastMove: 0, lastVal: 0, armed: false };
   const rel = (t = now()) => Math.max(0, Math.round(t - r.t0));
   const ev = (k, n) => {
+    if (!r.armed) return; // nothing counts until the timed part has started
     if (r.events.length < 120) r.events.push(n == null ? { at: now(), k } : { at: now(), k, n });
   };
   const here = () => !document.hidden && document.hasFocus();
   const gone = (k) => {
+    if (!r.armed) return;
     ev(k);
     if (r.awaySince == null) r.awaySince = now();
   };
   const back = (k) => {
+    if (!r.armed) return;
     ev(k);
     if (r.awaySince != null && here()) {
       const ms = now() - r.awaySince;
@@ -70,6 +73,16 @@ export function makeRecorder(onAway) {
 
   return {
     stop: () => on.forEach(([el, name, fn]) => el.removeEventListener(name, fn)),
+    /**
+     * The timed part has started (or been resumed). Reading the instructions in another tab, or
+     * leaving before pressing Begin, is not held against anyone: time away is counted from here.
+     */
+    arm() {
+      if (r.armed) return;
+      r.armed = true;
+      r.awaySince = null;
+      r.events = [];
+    },
     /** A question has just appeared. Anything that happened since the last one counts as time zero. */
     begin() {
       r.t0 = now();

@@ -80,6 +80,7 @@ export default function App() {
         write(KEY, null);
         return setStage("intro");
       }
+      rec.current.arm();
       if (live.current.away && !r.question) {
         live.current.held = r;
         return setStage("explain");
