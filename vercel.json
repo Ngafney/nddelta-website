@@ -103,6 +103,18 @@
     {
       "source": "/trade/admin/",
       "destination": "/trade/index.html"
+    },
+    {
+      "source": "/api/leadership/:path*",
+      "destination": "/api/leadership/router?__path=:path*"
+    },
+    {
+      "source": "/leadership/admin",
+      "destination": "/leadership/index.html"
+    },
+    {
+      "source": "/leadership/admin/",
+      "destination": "/leadership/index.html"
     }
   ],
   "headers": [
@@ -474,6 +486,51 @@
           "value": "no-store, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/leadership",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/leadership/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/leadership/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/leadership/admin",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/leadership/admin/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     }
   ],
   "functions": {
@@ -490,6 +547,9 @@
       "maxDuration": 60
     },
     "api/trade/router.mjs": {
+      "maxDuration": 30
+    },
+    "api/leadership/router.mjs": {
       "maxDuration": 30
     }
   },

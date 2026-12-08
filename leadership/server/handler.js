@@ -1,0 +1,393 @@
+/**
+ * The board application's API (nddelta.com/leadership), mounted by api/leadership/router.mjs
+ * on Vercel and by leadership/serve.js locally.
+ *
+ * One record per applicant. The server hands out one question at a time, keeps the clock,
+ * and never sends an answer to the page. An email can start once.
+ */
+
+import crypto from "node:crypto";
+import * as kv from "./kv.js";
+import { QUESTIONS, REAL, GRADED, TOTAL_SECONDS, GAP_MS, OVER_MS, ROLES, gapOf, makeParams } from "./questions.js";
+
+const ADMIN_PASSWORD = process.env.LEADERSHIP_ADMIN_PASSWORD || process.env.TRADE_ADMIN_PASSWORD || "123";
+const NET_MS = 2500; // network time allowed past the overtime before an answer counts as late
+const STALL_MS = 45_000; // the longest the page can sit between questions (covers the 30 s explanation)
+const MAX_BODY = 160_000;
+const INDEX = "lead:index";
+const attKey = (id) => `lead:att:${id}`;
+const monKey = (id, i) => `lead:mon:${id}:${i}`;
+const emailKey = (email) => `lead:email:${sha(email).slice(0, 32)}`;
+
+class ApiError extends Error {
+  constructor(status, message, code) {
+    super(message);
+    this.status = status;
+    this.code = code ?? null;
+  }
+}
+const http = (status, message, code) => new ApiError(status, message, code);
+const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
+const rid = (n) => crypto.randomBytes(n).toString("hex");
+const rnd = () => crypto.randomInt(0, 0x100000000) / 0x100000000;
+const safeEq = (a, b) => {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+
+const buckets = new Map();
+function rateLimit(key, max, windowMs, message = "Slow down a moment.") {
+  const now = Date.now();
+  const hits = (buckets.get(key) ?? []).filter((t) => now - t < windowMs);
+  if (hits.length >= max) throw http(429, message, "rate");
+  hits.push(now);
+  buckets.set(key, hits);
+  if (buckets.size > 8000) buckets.clear();
+}
+
+/* ── the applicant's record ───────────────────────────────────────────── */
+
+const str = (v, max) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+const num = (x, lo, hi) => (Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : lo);
+
+async function loadAttempt(body) {
+  const id = body?.id;
+  if (typeof id !== "string" || !/^[a-f0-9]{20}$/.test(id)) throw http(401, "Start the application first.", "auth");
+  const att = await kv.getJSON(attKey(id));
+  if (!att || !safeEq(body.tok, att.tok)) throw http(401, "Start the application first.", "auth");
+  return att;
+}
+
+const numberOf = (i) => QUESTIONS.slice(0, i + 1).filter((q) => !q.step).length;
+
+function questionView(att, now) {
+  const q = QUESTIONS[att.cur];
+  const limitMs = q.limit * 1000;
+  return { i: att.cur, no: numberOf(att.cur), n: REAL.length, id: q.id, limitMs, overMs: q.step ? 0 : OVER_MS, leftMs: limitMs - (now - att.issuedAt), ...q.view(att.params, att) };
+}
+
+/**
+ * Where the applicant is: finished, waiting out the gap before a question, or in a question.
+ * The clock of a question starts when the page is first handed it, never before the gap is over,
+ * and it starts anyway if the page stalls.
+ */
+function where(att, now) {
+  if (att.doneAt) return { done: true };
+  if (att.issuedAt == null) {
+    if (now < att.readyAt - 250) return { gap: att.readyAt - now, no: numberOf(att.cur), n: REAL.length, step: !!QUESTIONS[att.cur].step };
+    att.issuedAt = Math.min(now, att.readyAt + STALL_MS);
+    att.dirty = true;
+  }
+  const q = QUESTIONS[att.cur];
+  if (now - att.issuedAt > q.limit * 1000 + (q.step ? 0 : OVER_MS) + NET_MS) {
+    record(att, null, null, now, "gone");
+    return where(att, now);
+  }
+  return { question: questionView(att, now) };
+}
+
+const EVENT_KINDS = new Set(["hide", "show", "blur", "focus", "paste", "copy", "cut", "leave", "enter", "resize", "menu"]);
+/** Keep only what we asked the page to record, at a size that can't bloat the record. */
+function cleanMonitor(m, q) {
+  const cap = q.limit * 1000 + 60_000;
+  const ints = (a, max, per, hi) => {
+    if (!Array.isArray(a)) return [];
+    const out = a.slice(0, max * per).map((x) => num(x, 0, hi));
+    return out.slice(0, out.length - (out.length % per));
+  };
+  const events = Array.isArray(m?.events)
+    ? m.events
+        .slice(0, 120)
+        .filter((e) => e && EVENT_KINDS.has(e.k))
+        .map((e) => ({ t: num(e.t, 0, cap), k: e.k, ...(Number.isFinite(e.n) ? { n: num(e.n, 0, 99999) } : {}) }))
+    : [];
+  const vals = Array.isArray(m?.vals)
+    ? m.vals
+        .slice(0, 160)
+        .filter((v) => Array.isArray(v) && v.length === 2)
+        .map(([t, v]) => [num(t, 0, cap), typeof v === "string" ? v.slice(0, 320) : q.clean(v)])
+    : [];
+  return {
+    events,
+    mouse: ints(m?.mouse, 900, 3, 65535), // [t/10, x, y] in page pixels
+    clicks: ints(m?.clicks, 80, 3, 65535), // [t/10, x, y]
+    scroll: ints(m?.scroll, 120, 2, 65535), // [t/10, y]
+    vals, // what the answer looked like over time
+    keys: num(m?.keys, 0, 9999),
+    vw: num(m?.vw, 0, 10000),
+    vh: num(m?.vh, 0, 10000),
+  };
+}
+
+/** How often and how long they were off the page during one question. */
+function awayOf(events, ms) {
+  let since = null;
+  let left = 0;
+  let away = 0;
+  for (const e of [...events].sort((a, b) => a.t - b.t)) {
+    if (e.k === "hide" || e.k === "blur") {
+      if (since == null) {
+        since = e.t;
+        left += 1;
+      }
+    } else if ((e.k === "show" || e.k === "focus") && since != null) {
+      away += Math.max(0, e.t - since);
+      since = null;
+    }
+  }
+  if (since != null) away += Math.max(0, ms - since);
+  return { left, away };
+}
+
+/** Close the current step. The monitor data is parked on att.mon for the caller to store beside the record. */
+function record(att, value, monitor, now, how) {
+  const q = QUESTIONS[att.cur];
+  const limitMs = q.limit * 1000;
+  const ms = Math.max(0, now - att.issuedAt);
+  const late = !q.step && ms > limitMs + OVER_MS + NET_MS;
+  const mon = cleanMonitor(monitor, q);
+  const { left, away } = awayOf(mon.events, Math.min(ms, limitMs + OVER_MS + NET_MS));
+  att.answers.push({
+    q: q.id,
+    value: late ? null : q.clean(value),
+    typed: late ? q.clean(value) : undefined, // what arrived after everything ran out, kept for the host only
+    ms,
+    over: !q.step && ms > limitMs + 400, // needed the overtime
+    late,
+    how, // "sent" | "clock" (sent for them when the overtime ran out) | "gone" (they were not on the page)
+    left,
+    away,
+    pastes: mon.events.filter((e) => e.k === "paste").length,
+    keys: mon.keys,
+  });
+  (att.mon ??= []).push([att.cur, mon]);
+  att.cur += 1;
+  // steps that don't apply to this person are passed over
+  while (att.cur < QUESTIONS.length && QUESTIONS[att.cur].when && !QUESTIONS[att.cur].when(att)) {
+    att.answers.push({ q: QUESTIONS[att.cur].id, value: null, ms: 0, over: false, late: false, how: "skipped", left: 0, away: 0, pastes: 0, keys: 0 });
+    att.cur += 1;
+  }
+  att.issuedAt = null;
+  att.dirty = true;
+  if (att.cur >= QUESTIONS.length) att.doneAt = now;
+  else att.readyAt = now + gapOf(QUESTIONS[att.cur]);
+}
+
+async function save(att) {
+  const mon = att.mon ?? [];
+  delete att.mon;
+  delete att.dirty;
+  await Promise.all([kv.setJSON(attKey(att.id), att), ...mon.map(([i, m]) => kv.setJSON(monKey(att.id, i), m))]);
+}
+
+function summary(att, now) {
+  const rows = att.answers.map((a, i) => {
+    const q = QUESTIONS[i];
+    const g = q.grade(att.params, a.value);
+    return { i, id: q.id, step: !!q.step, label: q.label, limit: q.limit, ok: g.ok, shown: g.shown, key: g.key, typed: a.typed ?? null, ms: a.ms, over: a.over, late: a.late, how: a.how, left: a.left, away: a.away, pastes: a.pastes, keys: a.keys };
+  });
+  const real = rows.filter((r) => !r.step);
+  const sum = (f) => real.reduce((s, r) => s + f(r), 0);
+  return {
+    id: att.id,
+    name: att.name,
+    email: att.email,
+    role: ROLES[att.role] ?? "",
+    startedAt: att.createdAt,
+    doneAt: att.doneAt ?? null,
+    stalled: !att.doneAt && now - (att.issuedAt ?? att.readyAt) > 120_000,
+    answered: real.length,
+    of: REAL.length,
+    score: rows.filter((r) => r.ok === true).length,
+    graded: GRADED,
+    quizMs: rows.filter((r) => r.ok !== null).reduce((s, r) => s + r.ms, 0), // time spent on the graded questions
+    left: sum((r) => r.left),
+    awayMs: sum((r) => r.away),
+    pastes: sum((r) => r.pastes),
+    over: sum((r) => (r.over ? 1 : 0)),
+    missed: sum((r) => (r.late || r.how === "gone" ? 1 : 0)),
+    explains: att.explains ?? [],
+    reloads: att.reloads ?? 0,
+    device: att.device,
+    ip: att.ip,
+    ua: att.ua,
+    screen: att.screen,
+    by: Object.fromEntries(rows.map((r) => [r.id, r.shown])),
+    rows,
+  };
+}
+
+/* ── routes ───────────────────────────────────────────────────────────── */
+
+function requireAdmin(body, ip) {
+  if (safeEq(body?.password, ADMIN_PASSWORD)) return;
+  rateLimit(`admin:${ip}`, 20, 60_000, "Too many wrong passwords. Wait a minute.");
+  throw http(401, "Wrong password.", "auth");
+}
+
+async function allAttempts() {
+  const ids = [...new Set((await kv.listAll(INDEX)).map((x) => x.id))];
+  if (!ids.length) return [];
+  const raws = await kv.mget(ids.map(attKey));
+  return raws.filter(Boolean).map((r) => JSON.parse(r));
+}
+
+export async function handle(method, route, body, meta = {}, nowArg) {
+  const now = nowArg ?? Date.now();
+  const ip = meta.ip ?? "anon";
+  body = body && typeof body === "object" ? body : {};
+
+  switch (`${method} ${route}`) {
+    case "GET health":
+      return { ok: true, app: "leadership", kv: kv.KV_MODE, persistent: kv.KV_PERSISTENT };
+
+    case "GET info":
+      return { questions: REAL.length, seconds: TOTAL_SECONDS, shortest: Math.min(...REAL.map((q) => q.limit)), gap: GAP_MS / 1000, over: OVER_MS / 1000 };
+
+    case "POST start": {
+      rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
+      const name = str(body.name, 60);
+      const email = str(body.email, 120).toLowerCase();
+      if (name.length < 2) throw http(400, "Enter your full name.", "name");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
+      if (!Object.hasOwn(ROLES, body.role)) throw http(400, "Pick the role you want.", "role");
+      const id = rid(10);
+      const claim = await kv.casSet(emailKey(email), `${emailKey(email)}:v`, "", id, "1");
+      if (!claim.ok) throw http(409, "This email has already been used. Everyone gets one attempt.", "used");
+      const att = {
+        id,
+        tok: rid(16),
+        name,
+        email,
+        role: body.role,
+        device: str(body.device, 40),
+        screen: str(body.screen, 40),
+        ua: str(meta.ua, 200),
+        ip,
+        createdAt: now,
+        params: makeParams(rnd),
+        cur: 0,
+        readyAt: now + GAP_MS,
+        issuedAt: null,
+        answers: [],
+        explains: [],
+        reloads: 0,
+      };
+      await save(att);
+      await kv.pushCapped(INDEX, { id }, 5000);
+      return { id, tok: att.tok, ...where(att, now) };
+    }
+
+    /** "What now?" Asked after every gap, and when the page is reloaded: no clock ever stops. */
+    case "POST next": {
+      const att = await loadAttempt(body);
+      rateLimit(`next:${att.id}`, 120, 60_000);
+      if (body.resume === true && !att.doneAt) {
+        att.reloads = (att.reloads ?? 0) + 1;
+        att.dirty = true;
+      }
+      const out = where(att, now);
+      if (att.dirty) await save(att);
+      return out;
+    }
+
+    case "POST answer": {
+      const att = await loadAttempt(body);
+      rateLimit(`answer:${att.id}`, 120, 60_000);
+      // not in a question, or a repeat of one already recorded (a double click, a retry): say where they are
+      if (!att.doneAt && att.issuedAt != null && body.i === att.cur) record(att, body.value, body.monitor, now, body.clock === true ? "clock" : "sent");
+      const out = where(att, now);
+      if (att.dirty) await save(att);
+      return out;
+    }
+
+    /** They left the page and came back: what they say they were doing. */
+    case "POST explain": {
+      const att = await loadAttempt(body);
+      rateLimit(`explain:${att.id}`, 30, 60_000);
+      if ((att.explains ??= []).length < 12) {
+        att.explains.push({ at: now, no: Number.isInteger(body.no) ? num(body.no, 0, REAL.length) : numberOf(Math.min(att.cur, QUESTIONS.length - 1)), awayMs: num(body.awayMs, 0, 3_600_000), times: num(body.times, 1, 999), text: str(body.text, 300) });
+        await save(att);
+      }
+      return { ok: true };
+    }
+
+    /* ── host ── */
+
+    case "POST admin/list": {
+      requireAdmin(body, ip);
+      const all = (await allAttempts()).map((a) => summary(a, now)).sort((a, b) => b.startedAt - a.startedAt);
+      const devices = new Map();
+      for (const a of all) if (a.device) devices.set(a.device, (devices.get(a.device) ?? 0) + 1);
+      for (const a of all) a.sharedDevice = (devices.get(a.device) ?? 0) > 1;
+      return { applicants: all.map(({ rows, ...rest }) => rest), graded: GRADED, questions: QUESTIONS.filter((q) => q.id !== "review").map((q) => ({ id: q.id, label: q.label })) };
+    }
+
+    case "POST admin/detail": {
+      requireAdmin(body, ip);
+      const att = await kv.getJSON(attKey(String(body.id ?? "").replace(/[^a-f0-9]/g, "")));
+      if (!att) throw http(404, "No such applicant.");
+      const s = summary(att, now);
+      const mons = s.rows.length ? await kv.mget(s.rows.map((r) => monKey(att.id, r.i))) : [];
+      const seen = { ...att, answers: [] };
+      s.rows.forEach((r, i) => {
+        // the question exactly as they saw it, for the replay
+        r.view = QUESTIONS[i].view(att.params, seen);
+        seen.answers.push(att.answers[i]);
+        r.mon = mons[i] ? JSON.parse(mons[i]) : cleanMonitor(null, QUESTIONS[i]);
+      });
+      return s;
+    }
+
+    /** Wipe one applicant so that email can start again. */
+    case "POST admin/reset": {
+      requireAdmin(body, ip);
+      const att = await kv.getJSON(attKey(String(body.id ?? "").replace(/[^a-f0-9]/g, "")));
+      if (!att) throw http(404, "No such applicant.");
+      await kv.del(attKey(att.id), emailKey(att.email), `${emailKey(att.email)}:v`, ...QUESTIONS.map((_, i) => monKey(att.id, i)));
+      return { ok: true };
+    }
+
+    default:
+      throw http(404, "Not found.");
+  }
+}
+
+export async function nodeHandler(req, res, route) {
+  try {
+    let body = {};
+    if (req.method === "POST") {
+      if (req.body !== undefined && req.body !== null) {
+        body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body;
+      } else {
+        const chunks = [];
+        let size = 0;
+        for await (const c of req) {
+          size += c.length;
+          if (size > MAX_BODY) throw http(413, "Request too large.");
+          chunks.push(c);
+        }
+        const raw = Buffer.concat(chunks).toString("utf8");
+        body = raw ? JSON.parse(raw) : {};
+      }
+    }
+    if (body === null || typeof body !== "object" || Array.isArray(body)) body = {};
+    if (JSON.stringify(body).length > MAX_BODY) throw http(413, "Request too large.");
+    // Only a proxy we actually sit behind may say who the caller is; anyone can send these headers.
+    const ip = (process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null) || req.socket?.remoteAddress || "anon";
+    const result = await handle(req.method, route, body, { ip: String(ip), ua: String(req.headers["user-agent"] ?? "") });
+    res.statusCode = 200;
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.end(JSON.stringify(result));
+  } catch (e) {
+    const status = e instanceof SyntaxError ? 400 : e.status ?? 500;
+    res.statusCode = status;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    if (status >= 500) console.error("[leadership api]", e);
+    res.end(JSON.stringify({ error: status >= 500 && !(e instanceof ApiError) ? "Server error. Try again." : e.message ?? "Server error.", code: e.code ?? null }));
+  }
+}

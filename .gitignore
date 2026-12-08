@@ -73,3 +73,9 @@ trade/.env
 # solo builds
 solo/node_modules
 public/solo
+
+# leadership
+leadership/node_modules
+leadership/.data
+public/leadership
+leadership/.env
