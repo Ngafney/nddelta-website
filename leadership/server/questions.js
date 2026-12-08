@@ -5,7 +5,7 @@
 
 const STRIKES = [120, 150, 180, 200, 220, 250, 300];
 const GAPS = [10, 15, 20, 25, 30, 35, 40];
-const PAYS = [2]; // $2 a pip for everyone
+const PAYS = [2]; // everyone is paid $2 times the number they roll
 const BOOK_MIDS = [50, 75, 100, 120, 200];
 const BOOK_LOTS = [40, 60, 80, 100, 120, 150];
 export const ROLES = {
@@ -194,9 +194,9 @@ export const QUESTIONS = [
     id: "die",
     limit: 17,
     label: "Average of one die",
-    view: (p) => ({ type: "number", pay: p.pay, prompt: `If you roll a die and get paid $${p.pay} for every pip, what is the average payout?` }),
+    view: (p) => ({ type: "number", pay: p.pay, prompt: `You roll a six-sided die and get paid $${p.pay} times the number you roll. What is the average payout?` }),
     clean: raw,
-    grade: (p, v) => ({ ok: near(v, 3.5 * p.pay), shown: v, key: `${money(3.5 * p.pay)} ($${p.pay} a pip)` }),
+    grade: (p, v) => ({ ok: near(v, 3.5 * p.pay), shown: v, key: `${money(3.5 * p.pay)} ($${p.pay} times the roll)` }),
   },
   {
     id: "solved",
