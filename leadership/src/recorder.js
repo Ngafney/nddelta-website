@@ -65,7 +65,7 @@ export function makeRecorder(onAway) {
       document,
       "keydown",
       (e) => {
-        if (e.key.length === 1 || e.key === "Backspace") r.keys += 1;
+        if (e.key?.length === 1 || e.key === "Backspace") r.keys += 1;
       },
     ],
   ];
