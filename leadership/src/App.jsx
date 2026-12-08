@@ -273,7 +273,7 @@ function Intro({ info, notice, onReady }) {
           <li>Think about why you want to be on the board.</li>
           <li>Think of one thing you would improve about Delta.</li>
         </ul>
-        <p className="dim">Make sure you're somewhere quiet with a good connection. You'll need your nd.edu, hcc-nd.edu or saintmarys.edu email.</p>
+        <p className="dim">Make sure you're somewhere quiet with a good connection.</p>
         <button className="go" onClick={onReady} disabled={info.closed}>
           I'm ready
         </button>
