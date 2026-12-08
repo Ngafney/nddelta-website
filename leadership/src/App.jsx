@@ -25,6 +25,18 @@ function deviceId() {
   }
   return d;
 }
+// A secret this browser keeps and sends with every start. If the reply to a start is lost, asking again
+// with the same secret gets the same attempt back instead of "already used".
+let memNonce = null;
+function startNonce() {
+  let n = read("delta-lead-start") || memNonce;
+  if (typeof n !== "string" || !/^[a-f0-9]{32}$/.test(n)) {
+    n = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    write("delta-lead-start", n);
+  }
+  memNonce = n;
+  return n;
+}
 const ROLES = [
   ["vp", "Vice President", "Leads a meeting or two."],
   ["recruiting", "Head of Recruiting", "Finds open jobs and shares them with the club."],
@@ -364,7 +376,7 @@ function Confirm({ info, who, onBegun, onBack }) {
     setBusy(true);
     setErr("");
     try {
-      const r = await call("start", { name: who.name, email: who.email, role: who.role, device: deviceId(), screen: `${screen.width}x${screen.height}` });
+      const r = await call("start", { name: who.name, email: who.email, role: who.role, nonce: startNonce(), device: deviceId(), screen: `${screen.width}x${screen.height}` });
       onBegun({ id: r.id, tok: r.tok }, r);
     } catch (x) {
       setErr(x.network ? "No connection. Nothing has started yet, so try again." : x.message);
@@ -492,6 +504,7 @@ function Quiz({ q, cred, rec, onAnswered }) {
     const key = (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
+        if (e.repeat) return; // a held key must not answer the next step too
         return submit(false);
       }
       const n = Number(e.key);

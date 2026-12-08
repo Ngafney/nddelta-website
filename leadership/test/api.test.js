@@ -32,7 +32,28 @@ assert.equal((await handle("GET", "info", null, {}, Date.parse("2026-12-19T04:59
 assert.equal((await handle("GET", "info", null, {}, Date.parse("2026-12-19T05:00:00Z"))).closed, true);
 await fails(() => post("start", { name: "Ann Lee", email: "ann@fake-nd.edu", role: "vp" }, T0), 400, "school");
 for (const e of ["x@hcc-nd.edu", "x@saintmarys.edu"]) assert.equal((await post("start", { name: "Other School", email: e, role: "vp" }, T0 - 1)).gap, 5000);
-const s = await post("start", { name: "Ann Lee", email: "Ann@ND.edu ", role: "trading", device: "d1" }, T0, { ip: "1.1.1.1" });
+await fails(() => post("start", { name: "Ann Lee", email: "ann+2@nd.edu", role: "vp" }, T0), 400, "email");
+const N1 = "a".repeat(32), N2 = "b".repeat(32);
+const s = await post("start", { name: "Ann Lee", email: "Ann@ND.edu ", role: "trading", device: "d1", nonce: N1 }, T0, { ip: "1.1.1.1" });
+// the reply got lost and the same browser asks again: it gets the same attempt, with its clock still running
+const again = await post("start", { name: "Ann Lee", email: "ann@nd.edu", role: "trading", nonce: N1 }, T0 + 2000);
+assert.equal(again.id, s.id);
+assert.equal(again.tok, s.tok);
+assert.equal(again.gap, 3000);
+// another browser, or no secret at all, is still refused
+await fails(() => post("start", { name: "Ann Again", email: "ann@nd.edu", role: "vp", nonce: N2 }, T0), 409, "used");
+await fails(() => post("start", { name: "Ann Again", email: "ann@nd.edu", role: "vp", nonce: "" }, T0), 409, "used");
+assert.equal((await post("admin/list", PW, T0)).applicants.filter((a) => a.email === "ann@nd.edu").length, 1);
+{
+  // an email claimed with no attempt behind it (a write failed part-way) is freed by the next start
+  const kv = await import("../server/kv.js");
+  const crypto = await import("node:crypto");
+  const k = `lead:email:${crypto.createHash("sha256").update("orphan@nd.edu").digest("hex").slice(0, 32)}`;
+  await kv.casSet(k, `${k}:v`, "", "deadbeefdeadbeefdead", "1");
+  const o = await post("start", { name: "Or Phan", email: "orphan@nd.edu", role: "vp", nonce: N2 }, T0);
+  assert.equal(o.gap, 5000);
+  await fails(() => post("start", { name: "Or Phan", email: "orphan@nd.edu", role: "vp" }, T0), 409, "used");
+}
 assert.equal(s.gap, 5000);
 assert.equal(s.no, 1);
 assert.ok(!s.question, "the first question is not handed over before the gap ends");
@@ -116,7 +137,7 @@ assert.equal(r.question.leftMs, 15_000 - 5000);
 // host
 await fails(() => post("admin/list", { password: "nope" }, t), 401);
 const list = await post("admin/list", PW, T0 + 21 * 60_000);
-assert.equal(list.applicants.length, 5);
+assert.equal(list.applicants.length, 6); // Ann, two other schools, the freed email, Bob, Cy
 const ann = list.applicants.find((a) => a.email === "ann@nd.edu");
 const bob = list.applicants.find((a) => a.email === "bob@nd.edu");
 assert.equal(ann.score, 6);
@@ -184,7 +205,7 @@ assert.equal(r.gap, 5000);
 
 // reset lets the email start again
 await post("admin/reset", { ...PW, id: bob.id }, t);
-assert.equal((await post("admin/list", PW, t)).applicants.length, 5);
+assert.equal((await post("admin/list", PW, t)).applicants.length, 6);
 assert.equal((await post("admin/detail", { ...PW, id: ann.id }, t)).rows.find((x) => x.id === "fewmeet").how, "skipped");
 await post("start", { name: "Bob Ray", email: "bob@nd.edu", role: "vp" }, t);
 // a tester can start again, which replaces their earlier attempt; nobody else can

@@ -11,7 +11,7 @@ import * as kv from "./kv.js";
 import { QUESTIONS, REAL, GRADED, TOTAL_SECONDS, GAP_MS, OVER_MS, ROLES, gapOf, makeParams } from "./questions.js";
 
 const ADMIN_PASSWORD = process.env.LEADERSHIP_ADMIN_PASSWORD || process.env.TRADE_ADMIN_PASSWORD || "123";
-const NET_MS = 2500; // network time allowed past the overtime before an answer counts as late
+const NET_MS = 6000; // network time allowed past the overtime before an answer counts as late
 const STALL_MS = 45_000; // the longest the page can sit between questions (covers the 30 s explanation)
 const MAX_BODY = 160_000;
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
@@ -269,17 +269,20 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       if (now >= CLOSES) throw http(403, "Applications closed on December 18.", "closed");
       if (name.length < 2) throw http(400, "Enter your full name.", "name");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
+      if (email.includes("+")) throw http(400, "Use your plain school email address, without a + in it.", "email");
       if (!SCHOOLS.includes(email.split("@")[1])) throw http(400, "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply.", "school");
       if (!Object.hasOwn(ROLES, body.role)) throw http(400, "Pick the role you want.", "role");
       const id = rid(10);
+      // a secret the page makes once and sends with every start, so a start whose reply got lost can be asked for again
+      const nonce = typeof body.nonce === "string" && /^[a-f0-9]{32,64}$/.test(body.nonce) ? sha(body.nonce) : null;
+      const eKey = emailKey(email);
       if (isTester(email)) {
         const old = await kv.get(emailKey(email));
         if (old) await kv.del(attKey(old), emailKey(email), `${emailKey(email)}:v`, ...QUESTIONS.map((_, i) => monKey(old, i)));
       }
-      const claim = await kv.casSet(emailKey(email), `${emailKey(email)}:v`, "", id, "1");
-      if (!claim.ok) throw http(409, "This email has already been used. Everyone gets one attempt.", "used");
       const att = {
         id,
+        nonce,
         tok: rid(16),
         name,
         email,
@@ -297,7 +300,29 @@ export async function handle(method, route, body, meta = {}, nowArg) {
         explains: [],
         reloads: 0,
       };
+      // Saved before the email is claimed, so a failed write can never leave an email used up with no attempt behind it.
       await save(att);
+      let claim = await kv.casSet(eKey, `${eKey}:v`, "", id, "1");
+      if (!claim.ok) {
+        const old = await kv.get(eKey);
+        const prev = old ? await kv.getJSON(attKey(old)) : null;
+        if (!prev) {
+          // claimed with nothing behind it (a write failed part-way): free the email and claim it again
+          await kv.del(eKey, `${eKey}:v`);
+          claim = await kv.casSet(eKey, `${eKey}:v`, "", id, "1");
+        } else if (nonce && prev.nonce === nonce) {
+          // the same browser asking again because the first reply never reached it: hand back the attempt it already has
+          await kv.del(attKey(id));
+          if (!(await kv.listAll(INDEX)).some((x) => x.id === prev.id)) await kv.pushCapped(INDEX, { id: prev.id }, 5000);
+          const out = where(prev, now);
+          if (prev.dirty) await save(prev);
+          return { id: prev.id, tok: prev.tok, ...out };
+        }
+        if (!claim.ok) {
+          await kv.del(attKey(id));
+          throw http(409, "This email has already been used. Everyone gets one attempt.", "used");
+        }
+      }
       await kv.pushCapped(INDEX, { id }, 5000);
       return { id, tok: att.tok, ...where(att, now) };
     }
