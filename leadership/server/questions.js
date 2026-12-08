@@ -235,7 +235,7 @@ export const QUESTIONS = [
     id: "final",
     limit: 35,
     label: "Anything else",
-    view: () => ({ type: "text", max: 320, prompt: "Any other thoughts? You can also explain why you missed the ones you missed." }),
+    view: () => ({ type: "text", max: 320, prompt: "Explain why you got problems wrong, or complain about how ridiculous this application is and that you deserve the role. Or anything else." }),
     clean: (v) => text(v, 320),
     grade: (p, v) => ({ ok: null, shown: v, key: null }),
   },
