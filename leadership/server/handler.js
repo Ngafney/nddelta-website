@@ -16,6 +16,8 @@ const STALL_MS = 45_000; // the longest the page can sit between questions (cove
 const MAX_BODY = 160_000;
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
 const INDEX = "lead:index";
+// Applications close at the end of 2026, Notre Dame time (midnight Eastern going into January 1).
+const CLOSES = Date.parse(process.env.LEADERSHIP_CLOSES || "2027-01-01T05:00:00Z");
 const attKey = (id) => `lead:att:${id}`;
 const monKey = (id, i) => `lead:mon:${id}:${i}`;
 const emailKey = (email) => `lead:email:${sha(email).slice(0, 32)}`;
@@ -245,12 +247,13 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       return { ok: true, app: "leadership", kv: kv.KV_MODE, persistent: kv.KV_PERSISTENT };
 
     case "GET info":
-      return { questions: REAL.length, seconds: TOTAL_SECONDS, shortest: Math.min(...REAL.map((q) => q.limit)), gap: GAP_MS / 1000 }; // the overtime is not announced
+      return { questions: REAL.length, seconds: TOTAL_SECONDS, shortest: Math.min(...REAL.map((q) => q.limit)), gap: GAP_MS / 1000, closes: CLOSES, closed: now >= CLOSES }; // the overtime is not announced
 
     case "POST start": {
       rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
       const name = str(body.name, 60);
       const email = str(body.email, 120).toLowerCase();
+      if (now >= CLOSES) throw http(403, "Applications closed at the end of 2026.", "closed");
       if (name.length < 2) throw http(400, "Enter your full name.", "name");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
       if (!SCHOOLS.includes(email.split("@")[1])) throw http(400, "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply.", "school");

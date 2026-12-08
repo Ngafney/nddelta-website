@@ -220,7 +220,16 @@ function Intro({ info, notice, onReady }) {
           <p className="lede">
             {info.questions} questions in about {span(info.seconds)}, one attempt, zero AI. Read this page first: once the clock starts, it does not stop.
           </p>
-          <button className="go big" onClick={onReady}>
+          <p className="deadline">
+            {info.closed ? (
+              <b>Applications closed at the end of 2026.</b>
+            ) : (
+              <>
+                <b>Applications close December 31, 2026.</b> Apply earlier for a better chance.
+              </>
+            )}
+          </p>
+          <button className="go big" onClick={onReady} disabled={info.closed}>
             I'm ready
           </button>
         </div>
@@ -264,7 +273,7 @@ function Intro({ info, notice, onReady }) {
           <li>One thing you would change to make Delta better.</li>
         </ul>
         <p className="dim">Then get somewhere quiet, on a connection you trust, and close everything else. You need your nd.edu, hcc-nd.edu or saintmarys.edu email.</p>
-        <button className="go" onClick={onReady}>
+        <button className="go" onClick={onReady} disabled={info.closed}>
           I'm ready
         </button>
       </section>

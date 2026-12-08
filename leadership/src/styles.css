@@ -1416,3 +1416,16 @@ td.good {
 .who-head {
   margin: 0 0 4px;
 }
+
+.deadline {
+  margin: 0 0 22px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: rgba(242, 184, 75, 0.1);
+  color: var(--ink, #e8edf7);
+  font-size: 16px;
+}
+.deadline b {
+  color: var(--gold2);
+}
