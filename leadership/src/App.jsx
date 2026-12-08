@@ -37,6 +37,13 @@ function startNonce() {
   memNonce = n;
   return n;
 }
+// Tells the server how far this browser got before starting, once per step per page load.
+const tracked = new Set();
+function track(stage) {
+  if (tracked.has(stage)) return;
+  tracked.add(stage);
+  call("visit", { device: deviceId(), stage }).catch(() => {});
+}
 const ROLES = [
   ["vp", "Vice President", "Leads a meeting or two."],
   ["recruiting", "Head of Recruiting", "Finds open jobs and shares them with the club."],
@@ -120,6 +127,7 @@ export default function App() {
   const boot = useCallback(() => {
     const c = read(KEY);
     call("info", null, "GET").then(setInfo, () => {});
+    track("open");
     if (!c?.id) return setStage("intro");
     live.current.cred = c;
     setCred(c);
@@ -194,12 +202,12 @@ export default function App() {
             </button>
           </div>
         )}
-        {stage === "intro" && <Intro info={info} notice={notice} onReady={() => (setNotice(""), setStage("who"))} />}
+        {stage === "intro" && <Intro info={info} notice={notice} onReady={() => (track("ready"), setNotice(""), setStage("who"))} />}
         {stage === "who" && (
           <Who
             who={who}
             setWho={setWho}
-            onNext={() => setStage("confirm")}
+            onNext={() => (track("who"), setStage("confirm"))}
             onBack={() => setStage("intro")}
             onFail={(why) => {
               setNotice(why);

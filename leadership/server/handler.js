@@ -16,6 +16,8 @@ const STALL_MS = 45_000; // the longest the page can sit between questions (cove
 const MAX_BODY = 160_000;
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
 const INDEX = "lead:index";
+const VISITS = "lead:visits"; // who opened the page and how far they got before starting, newest first
+const STAGES = ["open", "ready", "who"]; // opened the page, pressed "I'm ready", got past the name step
 // People who may take the application again, to test it (SHA-256 of the email). Starting again
 // deletes their earlier attempt. The page has no button for it: open it in a private window. LEADERSHIP_TESTERS can name more, as plain emails.
 const TESTERS = new Set(["8e531899f504a4d996c22a52048e0f445f1fe63d71799238e0a7d060c056cbf4"]);
@@ -250,6 +252,13 @@ async function allAttempts() {
   return raws.filter(Boolean).map((r) => JSON.parse(r));
 }
 
+/** How many browsers reached each step. Browsers, not people: the same person on a phone and a laptop counts twice. */
+async function funnel(attempts) {
+  const v = await kv.listAll(VISITS);
+  const uniq = (s) => new Set(v.filter((x) => x.s === s).map((x) => x.d)).size;
+  return { views: v.filter((x) => x.s === "open").length, opened: uniq("open"), ready: uniq("ready"), named: uniq("who"), started: attempts.length, finished: attempts.filter((a) => a.doneAt).length, lastOpen: v.find((x) => x.s === "open")?.t ?? null };
+}
+
 export async function handle(method, route, body, meta = {}, nowArg) {
   const now = nowArg ?? Date.now();
   const ip = meta.ip ?? "anon";
@@ -261,6 +270,14 @@ export async function handle(method, route, body, meta = {}, nowArg) {
 
     case "GET info":
       return { questions: REAL.length, seconds: TOTAL_SECONDS, shortest: Math.min(...REAL.map((q) => q.limit)), gap: GAP_MS / 1000, closes: CLOSES, closed: now >= CLOSES }; // the overtime is not announced
+
+    /** The page says how far a browser got before starting. Nothing here identifies a person. */
+    case "POST visit": {
+      rateLimit(`visit:${ip}`, 20, 60_000);
+      const d = str(body.device, 40).replace(/[^a-z0-9]/gi, "");
+      if (STAGES.includes(body.stage) && d.length >= 6) await kv.pushCapped(VISITS, { t: now, d, s: body.stage }, 4000);
+      return { ok: true };
+    }
 
     case "POST start": {
       rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
@@ -365,18 +382,20 @@ export async function handle(method, route, body, meta = {}, nowArg) {
 
     case "POST admin/list": {
       requireAdmin(body, ip);
-      const all = (await allAttempts()).map((a) => summary(a, now)).sort((a, b) => b.startedAt - a.startedAt);
+      const raw = await allAttempts();
+      const all = raw.map((a) => summary(a, now)).sort((a, b) => b.startedAt - a.startedAt);
       const devices = new Map();
       for (const a of all) if (a.device) devices.set(a.device, (devices.get(a.device) ?? 0) + 1);
       for (const a of all) a.sharedDevice = (devices.get(a.device) ?? 0) > 1;
-      return { applicants: all.map(({ rows, ...rest }) => rest), graded: GRADED, questions: QUESTIONS.filter((q) => q.id !== "review").map((q) => ({ id: q.id, label: q.label })) };
+      return { applicants: all.map(({ rows, ...rest }) => rest), funnel: await funnel(raw), graded: GRADED, questions: QUESTIONS.filter((q) => q.id !== "review").map((q) => ({ id: q.id, label: q.label })) };
     }
 
     // Finished applications that have not had their confirmation email yet: only what the email needs.
     case "POST watch": {
       requireWatch(body, ip);
-      const waiting = (await allAttempts()).filter((a) => a.doneAt && !a.confirmedAt).sort((a, b) => a.doneAt - b.doneAt);
-      return { waiting: waiting.map((a) => ({ id: a.id, email: a.email, first: String(a.name).split(/\s+/)[0].replace(/[^\p{L}'-]/gu, "").slice(0, 24), name: String(a.name).replace(/[^\p{L}\p{N} .'-]/gu, "").slice(0, 60), role: ROLES[a.role] ?? "", doneAt: a.doneAt })) };
+      const every = await allAttempts();
+      const waiting = every.filter((a) => a.doneAt && !a.confirmedAt).sort((a, b) => a.doneAt - b.doneAt);
+      return { funnel: await funnel(every), waiting: waiting.map((a) => ({ id: a.id, email: a.email, first: String(a.name).split(/\s+/)[0].replace(/[^\p{L}'-]/gu, "").slice(0, 24), name: String(a.name).replace(/[^\p{L}\p{N} .'-]/gu, "").slice(0, 60), role: ROLES[a.role] ?? "", doneAt: a.doneAt })) };
     }
 
     case "POST watch/ack": {

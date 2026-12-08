@@ -218,6 +218,12 @@ await fails(() => post("next", { id: t1.id, tok: t1.tok }, t), 401);
 assert.equal((await post("admin/list", PW, t)).applicants.filter((a) => a.email === "tess@nd.edu").length, 1);
 await fails(() => post("start", { name: "Ann Again", email: "ann@nd.edu", role: "vp" }, t), 409, "used");
 
+// page visits: counted per browser, and only the steps we know
+for (const [device, stage] of [["devaaa111", "open"], ["devaaa111", "open"], ["devaaa111", "ready"], ["devbbb222", "open"], ["devbbb222", "hack"], ["x", "open"]]) assert.equal((await post("visit", { device, stage }, t)).ok, true);
+const fun = (await post("admin/list", PW, t)).funnel;
+assert.deepEqual([fun.views, fun.opened, fun.ready, fun.named], [3, 2, 1, 0]);
+assert.ok(fun.started >= fun.finished && fun.finished >= 1 && fun.lastOpen === t);
+
 // the confirmation feed: needs its key, lists finished applications once, and forgets them when acknowledged
 await fails(() => post("watch", { key: "nope" }, t), 401, "auth");
 if (process.env.WATCH_KEY) {

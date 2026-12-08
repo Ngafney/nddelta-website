@@ -99,6 +99,22 @@ export default function Admin() {
       </header>
       <main className="wide">
         <div className="stats">
+          {data.funnel && (
+            <>
+              <div title={`${data.funnel.views} page loads in all. Counts browsers, not people.`}>
+                <b>{data.funnel.opened}</b>
+                <span>opened the page</span>
+              </div>
+              <div>
+                <b>{data.funnel.ready}</b>
+                <span>pressed I'm ready</span>
+              </div>
+              <div>
+                <b>{data.funnel.named}</b>
+                <span>entered their name</span>
+              </div>
+            </>
+          )}
           <div>
             <b>{rows.length}</b>
             <span>started</span>
