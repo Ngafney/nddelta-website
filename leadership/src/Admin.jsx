@@ -50,7 +50,7 @@ export default function Admin() {
       <div className="app admin">
         <header className="top">
           <Logo />
-          <span className="brand">DELTA</span>
+          <span className="brand">Delta</span>
           <span className="where">Board applications</span>
         </header>
         <main>
@@ -87,7 +87,7 @@ export default function Admin() {
     <div className="app admin">
       <header className="top">
         <Logo />
-        <span className="brand">DELTA</span>
+        <span className="brand">Delta</span>
         <span className="where">Board applications</span>
         <span className="spacer" />
         <button className="ghost small" onClick={csv}>

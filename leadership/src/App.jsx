@@ -162,7 +162,7 @@ export default function App() {
       <div className="glow" aria-hidden="true" />
       <header className="top">
         <Logo />
-        <span className="brand">DELTA</span>
+        <span className="brand">Delta</span>
         <span className="where">Board application</span>
         {starred && inside && (
           <span className="star" title="You left the page. It is noted on your application.">
@@ -229,7 +229,7 @@ function Intro({ info, notice, onReady }) {
       )}
       <section className="hero">
         <div className="hero-copy">
-          <h1>DELTA board application</h1>
+          <h1>Delta board application</h1>
           <p className="lede">
             {info.questions} questions, about {Math.round(info.seconds / 60)} minutes. You only get one attempt, so read this page before you start.
           </p>

@@ -69,7 +69,7 @@ export function ReplayStage() {
       <div className="glow" aria-hidden="true" />
       <header className="top">
         <Logo />
-        <span className="brand">DELTA</span>
+        <span className="brand">Delta</span>
         <span className="where">Board application</span>
         <span className="dots" aria-hidden="true">
           {Array.from({ length: q.n }, (_, i) => (
