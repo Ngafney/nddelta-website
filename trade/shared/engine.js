@@ -765,6 +765,101 @@ export function cancelOffer(state, pid, oid, now) {
   return o;
 }
 
+/* ── striking trades (host) ───────────────────────────────────────────── */
+
+/** Hand `qty` of an asset from one player to another; if it already settled, hand over what it paid instead. */
+function giveBack(state, from, to, id, qty) {
+  const a = state.assets[id];
+  if (!a) return;
+  if (a.status === "settled") {
+    from.cashC -= qty * a.settleC;
+    to.cashC += qty * a.settleC;
+    return;
+  }
+  from.pos[id] = (from.pos[id] ?? 0) - qty;
+  to.pos[id] = (to.pos[id] ?? 0) + qty;
+  if (!from.pos[id]) delete from.pos[id];
+  if (!to.pos[id]) delete to.pos[id];
+}
+
+/** The price a trade printed for an asset, if it printed one. */
+function printedPrice(t, id) {
+  if (t.struck) return null;
+  if (t.kind !== "swap") return t.asset === id ? t.priceC : null;
+  const g = Object.entries(t.get.pos);
+  const v = Object.entries(t.give.pos);
+  if (g.length === 1 && v.length === 0 && !t.get.cashC && g[0][0] === id) return Math.round(t.give.cashC / g[0][1]);
+  if (v.length === 1 && g.length === 0 && !t.give.cashC && v[0][0] === id) return Math.round(t.get.cashC / v[0][1]);
+  return null;
+}
+
+function undoTrade(state, t, now) {
+  const ids = [];
+  let a, b, text;
+  if (t.kind === "swap") {
+    // `from` got t.get and gave t.give; send both back
+    a = state.players[t.from];
+    b = state.players[t.to];
+    if (!a || !b) return false;
+    a.cashC += t.give.cashC - t.get.cashC;
+    b.cashC += t.get.cashC - t.give.cashC;
+    for (const [id, q] of Object.entries(t.get.pos)) giveBack(state, a, b, id, q), ids.push(id);
+    for (const [id, q] of Object.entries(t.give.pos)) giveBack(state, b, a, id, q), ids.push(id);
+    text = `${legText(state, t.get)} for ${legText(state, t.give)} (${a.name} and ${b.name})`;
+  } else {
+    a = state.players[t.buyer];
+    b = state.players[t.seller];
+    if (!a || !b) return false;
+    a.cashC += t.qty * t.priceC;
+    b.cashC -= t.qty * t.priceC;
+    giveBack(state, a, b, t.asset, t.qty);
+    ids.push(t.asset);
+    text = `${t.qty} ${state.assets[t.asset]?.name ?? "?"} at ${fmtC(t.priceC)} (${a.name} bought from ${b.name})`;
+  }
+  t.struck = true;
+  t.struckAt = now;
+  // the last price goes back to the latest trade still standing (or to the reference price)
+  for (const id of ids) {
+    const asset = state.assets[id];
+    if (!asset) continue;
+    asset.lastC = null;
+    for (let i = state.trades.length - 1; i >= 0; i--) {
+      const px = printedPrice(state.trades[i], id);
+      if (px != null) {
+        asset.lastC = px;
+        break;
+      }
+    }
+  }
+  for (const p of [a, b]) note(p, now, "strike", `The host struck a trade: ${text}. The cash and units went back.`);
+  logAdmin(state, now, `Struck trade: ${text}`);
+  return true;
+}
+
+/** Host: undo one trade as if it never happened. Cash and units go back, even if that leaves someone negative. */
+export function strikeTrade(state, tid, now) {
+  const t = state.trades.find((x) => x.id === tid);
+  if (!t) throw bad("That trade is too old to strike or doesn't exist.", 404);
+  if (t.struck) throw bad("That trade is already struck.", 409);
+  if (!undoTrade(state, t, now)) throw bad("One of the players in that trade is gone.", 409);
+  return t;
+}
+
+/** Host: strike every trade a player was part of. */
+export function strikePlayer(state, pid, now) {
+  const p = own(state.players, pid);
+  if (!p) throw bad("No such player.", 404);
+  let n = 0;
+  for (let i = state.trades.length - 1; i >= 0; i--) {
+    const t = state.trades[i];
+    if (t.struck) continue;
+    if (t.buyer === pid || t.seller === pid || t.from === pid || t.to === pid) n += undoTrade(state, t, now) ? 1 : 0;
+  }
+  if (!n) throw bad(`${p.name} has no trades to strike.`, 409);
+  logAdmin(state, now, `Struck all ${n} trades by ${p.name}`);
+  return n;
+}
+
 /* ── spam reports ─────────────────────────────────────────────────────── */
 
 export function canReport(state, reporter, target, now) {
@@ -1126,7 +1221,7 @@ const nameOf = (state, pid) => state.players[pid]?.name ?? "?";
 
 function tradeView(state, t) {
   if (t.kind === "swap") {
-    return { id: t.id, t: t.t, kind: "swap", from: t.from, to: t.to, fromName: nameOf(state, t.from), toName: nameOf(state, t.to), get: t.get, give: t.give, via: t.via, forced: false };
+    return { id: t.id, t: t.t, kind: "swap", from: t.from, to: t.to, fromName: nameOf(state, t.from), toName: nameOf(state, t.to), get: t.get, give: t.give, via: t.via, forced: false, struck: !!t.struck };
   }
   return {
     id: t.id,
@@ -1140,6 +1235,7 @@ function tradeView(state, t) {
     sellerName: nameOf(state, t.seller),
     via: t.via,
     forced: !!t.forced,
+    struck: !!t.struck,
   };
 }
 
@@ -1233,7 +1329,7 @@ export function playerView(state, pid, now) {
   const mine = [];
   for (let i = state.trades.length - 1; i >= 0 && mine.length < 60; i--) {
     const t = state.trades[i];
-    if (t.buyer === pid || t.seller === pid || t.from === pid || t.to === pid) mine.push(tradeView(state, t));
+    if (!t.struck && (t.buyer === pid || t.seller === pid || t.from === pid || t.to === pid)) mine.push(tradeView(state, t));
   }
   const sent = sendCount(p, now);
   return {
@@ -1271,7 +1367,11 @@ export function playerView(state, pid, now) {
     incoming,
     outgoing: outgoing.slice(0, 30),
     trades: mine,
-    tape: state.trades.slice(-40).reverse().map((t) => tradeView(state, t)),
+    tape: state.trades
+      .filter((t) => !t.struck)
+      .slice(-40)
+      .reverse()
+      .map((t) => tradeView(state, t)),
     reportable: activePlayers(state)
       .filter((x) => x.id !== pid && canReport(state, p, x, now))
       .map((x) => ({ id: x.id, name: x.name })),

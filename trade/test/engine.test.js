@@ -732,4 +732,41 @@ test("fixes from the rules audit", () => {
   assert.equal(s.tot.phase, "done", "the round finishes when the last person it was waiting on is removed");
 });
 
+test("the host can strike trades", () => {
+  const s = E.newRoom({ ...E.DEFAULTS, startCashC: 0, margin: true }, T0, "r1");
+  for (const [id, name] of [["a", "Ann"], ["b", "Bob"], ["g", "Gauss Markov"]]) E.addPlayer(s, id, name, T0);
+  const x = E.addAsset(s, { name: "AWS", refC: 2000_00 }, T0);
+  const c = E.addAsset(s, { kind: "option", underlying: x.id, optType: "call", strikeC: 2000_00 }, T0);
+  const tr = (from, to, spec, t) => E.acceptOffer(s, to, E.sendOffer(s, from, { to, ...spec }, t).id, t + 100).trade;
+  const snap = () => JSON.stringify(["a", "b", "g"].map((id) => [s.players[id].cashC, s.players[id].pos]));
+  const t1 = tr("a", "b", { asset: x.id, side: "sell", qty: 2, priceC: 1900_00 }, T0 + 1000);
+  const fair = snap();
+  const t2 = tr("g", "a", { asset: x.id, side: "buy", qty: 5, priceC: 150_000_00 }, T0 + 2000);
+  const t3 = tr("g", "b", { get: { pos: { [c.id]: 4 } }, give: { pos: { [x.id]: 1 }, cashC: 7_00 } }, T0 + 3000);
+  const t4 = tr("b", "g", { asset: c.id, side: "sell", qty: 1, priceC: 1 }, T0 + 4000);
+  assert.equal(s.assets[x.id].lastC, 150_000_00);
+  E.strikeTrade(s, t2.id, T0 + 5000);
+  assert.equal(s.assets[x.id].lastC, 1900_00, "the mark goes back to the last trade still standing");
+  throwsCode(() => E.strikeTrade(s, t2.id, T0 + 5000), null, 409);
+  throwsCode(() => E.strikeTrade(s, "nope", T0 + 5000), null, 404);
+  assert.equal(E.strikePlayer(s, "g", T0 + 6000), 2);
+  assert.equal(snap(), fair, "everything Gauss Markov did is undone and nothing else moved");
+  assert.equal(s.assets[c.id].lastC, null);
+  assert.equal(E.playerView(s, "a", T0 + 7000).tape.length, 1);
+  assert.equal(E.playerView(s, "g", T0 + 7000).trades.length, 0);
+  assert.equal(E.adminView(s, T0 + 7000).tape.filter((t) => t.struck).length, 3);
+  assert.match(s.players.g.notes.at(-1).text, /host struck a trade/);
+  throwsCode(() => E.strikePlayer(s, "g", T0 + 8000), null, 409);
+  // striking after settlement hands back what the units paid
+  const t5 = tr("g", "a", { asset: x.id, side: "buy", qty: 3, priceC: 50_000_00 }, T0 + 9000);
+  E.settleAsset(s, x.id, 2100_00, T0 + 10_000);
+  const before = ["a", "b", "g"].map((id) => E.playerView(s, id, T0 + 11_000).me.pnlC);
+  assert.equal(before[2], 3 * (2100_00 - 50_000_00));
+  E.strikeTrade(s, t5.id, T0 + 12_000);
+  const after = ["a", "b", "g"].map((id) => E.playerView(s, id, T0 + 13_000).me.pnlC);
+  assert.equal(after[2], 0);
+  assert.equal(after[0], 2 * (1900_00 - 2100_00), "Ann is left with only her fair short");
+  assert.equal(after.reduce((p, q) => p + q, 0), 0);
+});
+
 console.log(`engine: ${passed} tests passed`);

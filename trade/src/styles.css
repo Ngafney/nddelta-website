@@ -1597,3 +1597,14 @@ button.row:active {
   flex: 0 0 auto;
   padding: 8px 14px;
 }
+
+.tape .struck span {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.btn.tiny {
+  padding: 3px 9px;
+  font-size: 12px;
+  min-height: 0;
+  margin-left: 6px;
+}

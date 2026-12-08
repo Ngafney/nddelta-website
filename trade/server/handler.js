@@ -512,6 +512,15 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       }, now);
     }
 
+    case "POST admin/strike": {
+      requireAdmin(body);
+      return tx((state) => {
+        if (body.pid != null) E.strikePlayer(state, String(body.pid), now);
+        else E.strikeTrade(state, String(body.tid ?? ""), now);
+        return E.adminView(state, now);
+      }, now);
+    }
+
     case "POST admin/kick": {
       requireAdmin(body);
       return tx((state) => {

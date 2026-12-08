@@ -136,7 +136,7 @@ export default function Admin() {
         </div>
         <div className="col">
           <PlayersCard view={view} run={run} now={now} />
-          <TapeCard view={view} now={now} />
+          <TapeCard view={view} now={now} run={run} />
         </div>
       </div>
       <Toasts toasts={toasts} />
@@ -710,6 +710,7 @@ function PlayerTools({ p, view, run, banned }) {
             Clear the spam block
           </button>
         )}
+        <Confirm label="Strike all their trades" sure="Undo every trade?" className="btn" onConfirm={() => run("strike", { pid: p.id }, `Struck ${p.name}'s trades`)} />
         <Confirm label="Remove from the game" sure={`Remove ${p.name}?`} className="btn danger" onConfirm={() => run("kick", { pid: p.id }, "Removed")} />
       </div>
     </div>
@@ -718,7 +719,7 @@ function PlayerTools({ p, view, run, banned }) {
 
 const legName = (leg, names) => [...Object.entries(leg.pos).map(([id, q]) => `${q.toLocaleString()} ${names[id] ?? "?"}`), ...(leg.cashC ? [money(leg.cashC)] : [])].join(" + ") || "nothing";
 
-function TapeCard({ view, now }) {
+function TapeCard({ view, now, run }) {
   const names = Object.fromEntries(view.assets.map((a) => [a.id, a.name]));
   return (
     <section className="card">
@@ -726,7 +727,7 @@ function TapeCard({ view, now }) {
       {view.tape.length === 0 && <p className="empty">No trades yet.</p>}
       <div className="mini-list tape">
         {view.tape.map((t) => (
-          <div key={t.id}>
+          <div key={t.id} className={cx(t.struck && "struck")}>
             <span>
               {t.kind === "swap"
                 ? `${t.fromName} got ${legName(t.get, names)} from ${t.toName} for ${legName(t.give, names)}`
@@ -734,7 +735,8 @@ function TapeCard({ view, now }) {
               {t.via === "tot" && " (trade or tighten)"}
             </span>
             <b>
-              {t.kind === "swap" ? "" : money(t.priceC)} <small className="dim">{ago(t.t, now)}</small>
+              {t.kind === "swap" ? "" : money(t.priceC)} <small className="dim">{ago(t.t, now)}</small>{" "}
+              {t.struck ? <small className="dim">struck</small> : <Confirm label="Strike" sure="Undo it?" className="btn tiny" onConfirm={() => run("strike", { tid: t.id }, "Trade struck")} />}
             </b>
           </div>
         ))}
