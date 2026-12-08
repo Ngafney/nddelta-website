@@ -107,7 +107,7 @@ export const QUESTIONS = [
     limit: 15,
     label: "Best meeting snack",
     // an answer is the number of a listed snack, or the snack they typed under "Other"
-    view: () => ({ type: "choice", options: SNACKS, other: 40, prompt: "What snack is good for meetings?" }),
+    view: () => ({ type: "choice", options: SNACKS, other: 40, prompt: "What snack is best for meetings?" }),
     clean: (v) => (typeof v === "string" ? text(v, 40) : int(v, 0, SNACKS.length - 1)),
     grade: (p, v) => ({ ok: null, shown: v == null ? null : typeof v === "string" ? `Other: ${v}` : SNACKS[v], key: null }),
   },
