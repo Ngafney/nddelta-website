@@ -14,6 +14,7 @@ const ADMIN_PASSWORD = process.env.LEADERSHIP_ADMIN_PASSWORD || process.env.TRAD
 const NET_MS = 2500; // network time allowed past the overtime before an answer counts as late
 const STALL_MS = 45_000; // the longest the page can sit between questions (covers the 30 s explanation)
 const MAX_BODY = 160_000;
+const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
 const INDEX = "lead:index";
 const attKey = (id) => `lead:att:${id}`;
 const monKey = (id, i) => `lead:mon:${id}:${i}`;
@@ -252,6 +253,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       const email = str(body.email, 120).toLowerCase();
       if (name.length < 2) throw http(400, "Enter your full name.", "name");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
+      if (!SCHOOLS.includes(email.split("@")[1])) throw http(400, "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply.", "school");
       if (!Object.hasOwn(ROLES, body.role)) throw http(400, "Pick the role you want.", "role");
       const id = rid(10);
       const claim = await kv.casSet(emailKey(email), `${emailKey(email)}:v`, "", id, "1");

@@ -45,6 +45,7 @@ export default function App() {
   const [away, setAway] = useState(null); // { ms, times }: a leave they still have to explain
   const [starred, setStarred] = useState(false);
   const [who, setWho] = useState({ name: "", email: "", role: "" });
+  const [notice, setNotice] = useState("");
   const [info, setInfo] = useState({ questions: 13, seconds: 281, shortest: 6, gap: 5, over: 5 });
   const rec = useRef(null);
   const live = useRef({ away: null, held: null, cred: null, no: 0 });
@@ -180,8 +181,21 @@ export default function App() {
             </button>
           </div>
         )}
-        {stage === "intro" && <Intro info={info} onReady={() => setStage("who")} />}
-        {stage === "who" && <Who who={who} setWho={setWho} onNext={() => setStage("confirm")} onBack={() => setStage("intro")} />}
+        {stage === "intro" && <Intro info={info} notice={notice} onReady={() => (setNotice(""), setStage("who"))} />}
+        {stage === "who" && (
+          <Who
+            who={who}
+            setWho={setWho}
+            onNext={() => setStage("confirm")}
+            onBack={() => setStage("intro")}
+            onFail={(why) => {
+              setNotice(why);
+              setWho({ name: "", email: "", role: "" });
+              setStage("intro");
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
         {stage === "confirm" && <Confirm info={info} who={who} onBegun={begun} onBack={() => setStage("who")} />}
         {stage === "gap" && gap && <Gap key={gap.key} gap={gap} onOver={gapOver} />}
         {stage === "quiz" && q && <Quiz key={q.i} q={q} cred={cred} rec={rec} onAnswered={boundary} />}
@@ -192,9 +206,14 @@ export default function App() {
   );
 }
 
-function Intro({ info, onReady }) {
+function Intro({ info, notice, onReady }) {
   return (
     <div className="intro">
+      {notice && (
+        <div className="failed" role="alert">
+          {notice}
+        </div>
+      )}
       <section className="hero">
         <div className="hero-copy">
           <h1>Apply to lead DELTA.</h1>
@@ -244,7 +263,7 @@ function Intro({ info, onReady }) {
           <li>Why you want to be on the board. You get one sentence.</li>
           <li>One thing you would change to make Delta better.</li>
         </ul>
-        <p className="dim">Then get somewhere quiet, on a connection you trust, and close everything else.</p>
+        <p className="dim">Then get somewhere quiet, on a connection you trust, and close everything else. You need your nd.edu, hcc-nd.edu or saintmarys.edu email.</p>
         <button className="go" onClick={onReady}>
           I'm ready
         </button>
@@ -253,19 +272,48 @@ function Intro({ info, onReady }) {
   );
 }
 
-function Who({ who, setWho, onNext, onBack }) {
+const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"];
+const WHO_MS = 30_000;
+const NO_SCHOOL = "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply. Start again.";
+
+function Who({ who, setWho, onNext, onBack, onFail }) {
   const set = (k) => (e) => setWho({ ...who, [k]: e.target.value });
-  const ok = who.name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who.email.trim()) && who.role;
+  const [left, setLeft] = useState(WHO_MS);
+  const email = who.email.trim().toLowerCase();
+  const ok = who.name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && who.role;
+  const school = SCHOOLS.includes(email.split("@")[1]);
+  const live = useRef({});
+  live.current = { ok, school, onNext, onFail };
+  // thirty seconds for all three; out of time or the wrong kind of email sends them back to the start
+  useEffect(() => {
+    const end = performance.now() + WHO_MS;
+    const id = setInterval(() => {
+      const l = end - performance.now();
+      setLeft(Math.max(0, l));
+      if (l > 0) return;
+      clearInterval(id);
+      const me = live.current;
+      if (me.ok && me.school) me.onNext();
+      else me.onFail(me.ok ? NO_SCHOOL : "You ran out of time on your name, email and role. Start again.");
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
   return (
     <form
       className="card mid"
       onSubmit={(e) => {
         e.preventDefault();
-        if (ok) onNext();
+        if (!ok) return;
+        school ? onNext() : onFail(NO_SCHOOL);
       }}
     >
-      <h2>Who are you?</h2>
-      <p className="dim">This part is not timed. Use the email you want us to reach you at: it is your one attempt.</p>
+      <div className="q-head who-head">
+        <div>
+          <h2>Who are you?</h2>
+          <p className="dim">Thirty seconds. Use your nd.edu, hcc-nd.edu or saintmarys.edu email: it is your one attempt.</p>
+        </div>
+        <Ring left={left} total={WHO_MS} />
+      </div>
       <div className="two">
         <div>
           <label htmlFor="name">Full name</label>

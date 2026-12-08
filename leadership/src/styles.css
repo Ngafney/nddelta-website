@@ -1247,3 +1247,172 @@ td.good {
     display: none;
   }
 }
+
+/* ── replay ── */
+.replaying {
+  pointer-events: none;
+  min-height: 100vh;
+}
+.replay-cursor {
+  position: fixed;
+  z-index: 20;
+  margin: -2px 0 0 -2px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+.replay-cursor path {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.replay-click {
+  position: fixed;
+  z-index: 19;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  border-radius: 50%;
+  border: 3px solid var(--gold2);
+  background: rgba(242, 184, 75, 0.3);
+  animation: clicked 0.45s ease-out both;
+}
+@keyframes clicked {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.replay-away {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: grid;
+  place-items: center;
+  background: rgba(60, 6, 0, 0.82);
+  color: #fff;
+  font: 800 34px var(--display);
+}
+.det-h {
+  margin: 18px 0 10px;
+  font: 700 16px var(--display);
+}
+.det-h:first-child {
+  margin-top: 0;
+}
+.player {
+  display: grid;
+  gap: 10px;
+}
+.player-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.player-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: transparent;
+  font: 600 13px var(--mono);
+  cursor: pointer;
+}
+.player-steps button.on {
+  border-color: var(--gold);
+  background: rgba(242, 184, 75, 0.16);
+}
+.player-steps button.flag {
+  color: var(--bad);
+}
+.player-steps i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.player-steps i.ok {
+  background: var(--good);
+}
+.player-steps i.no {
+  background: var(--bad);
+}
+.player-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #000;
+}
+.player-stage iframe {
+  position: absolute;
+  top: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+.player-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.go.small {
+  padding: 7px 18px;
+  min-height: 36px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ghost.small.on {
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+.scrub {
+  position: relative;
+  flex: 1 1 240px;
+}
+.scrub input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--gold);
+  box-shadow: none !important;
+}
+.marks {
+  position: relative;
+  height: 6px;
+}
+.marks i {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 6px;
+  margin-left: -1px;
+  background: var(--bad);
+}
+.marks i.paste,
+.marks i.copy {
+  background: var(--gold);
+}
+.player-time {
+  font: 13px var(--mono);
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.failed {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bad);
+  color: #2a0600;
+  font-weight: 700;
+  font-size: 17px;
+}
+.who-head {
+  margin: 0 0 4px;
+}

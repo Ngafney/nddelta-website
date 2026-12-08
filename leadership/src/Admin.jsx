@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { call } from "./api.js";
 import { Logo } from "./Art.jsx";
+import { Player } from "./Replay.jsx";
 
 const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -213,6 +214,9 @@ function Detail({ d, pw, onReset }) {
           ))}
         </div>
       )}
+      <h4 className="det-h">Replay of their screen</h4>
+      <Player d={d} />
+      <h4 className="det-h">Every answer</h4>
       <div className="scroll">
         <table>
           <thead>

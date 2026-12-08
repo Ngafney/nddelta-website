@@ -26,6 +26,9 @@ assert.equal(info.seconds, 301);
 await fails(() => post("start", { name: "A", email: "a@nd.edu", role: "vp" }, T0), 400, "name");
 await fails(() => post("start", { name: "Ann Lee", email: "nope", role: "vp" }, T0), 400, "email");
 await fails(() => post("start", { name: "Ann Lee", email: "ann@nd.edu", role: "boss" }, T0), 400, "role");
+await fails(() => post("start", { name: "Ann Lee", email: "ann@gmail.com", role: "vp" }, T0), 400, "school");
+await fails(() => post("start", { name: "Ann Lee", email: "ann@fake-nd.edu", role: "vp" }, T0), 400, "school");
+for (const e of ["x@hcc-nd.edu", "x@saintmarys.edu"]) assert.equal((await post("start", { name: "Other School", email: e, role: "vp" }, T0 - 1)).gap, 5000);
 const s = await post("start", { name: "Ann Lee", email: "Ann@ND.edu ", role: "trading", device: "d1" }, T0, { ip: "1.1.1.1" });
 assert.equal(s.gap, 5000);
 assert.equal(s.no, 1);
@@ -103,7 +106,7 @@ assert.equal(r.question.leftMs, 20_000 - 5000);
 // host
 await fails(() => post("admin/list", { password: "nope" }, t), 401);
 const list = await post("admin/list", PW, T0 + 21 * 60_000);
-assert.equal(list.applicants.length, 3);
+assert.equal(list.applicants.length, 5);
 const ann = list.applicants.find((a) => a.email === "ann@nd.edu");
 const bob = list.applicants.find((a) => a.email === "bob@nd.edu");
 assert.equal(ann.score, 7);
@@ -167,7 +170,7 @@ assert.equal(r.gap, 5000);
 
 // reset lets the email start again
 await post("admin/reset", { ...PW, id: bob.id }, t);
-assert.equal((await post("admin/list", PW, t)).applicants.length, 3);
+assert.equal((await post("admin/list", PW, t)).applicants.length, 5);
 assert.equal((await post("admin/detail", { ...PW, id: ann.id }, t)).rows.find((x) => x.id === "fewmeet").how, "skipped");
 await post("start", { name: "Bob Ray", email: "bob@nd.edu", role: "vp" }, t);
 console.log("leadership api: all passed");
