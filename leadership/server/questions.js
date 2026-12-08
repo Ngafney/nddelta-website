@@ -5,7 +5,7 @@
 
 const STRIKES = [120, 150, 180, 200, 220, 250, 300];
 const GAPS = [10, 15, 20, 25, 30, 35, 40];
-const PAYS = [1, 2, 10];
+const PAYS = [2]; // $2 a pip for everyone
 const BOOK_MIDS = [50, 75, 100, 120, 200];
 const BOOK_LOTS = [40, 60, 80, 100, 120, 150];
 export const ROLES = {
@@ -59,7 +59,7 @@ export function makeParams(rnd) {
   };
 }
 
-const THEO = ["Below the midprice", "Right at the midprice", "Above the midprice"];
+const THEO = ["Below the midprice", "The midprice", "Above the midprice"];
 /** A book in which nothing happens except someone lifting the ask, level after level (the page animates it). */
 function bookView(p) {
   return {
@@ -102,72 +102,72 @@ const COMMIT = ["Barely", "A little", "Solid", "Very", "All in"];
 export const QUESTIONS = [
   {
     id: "call",
-    limit: 20,
+    limit: 25,
     label: "Call option value",
-    view: (p) => ({ type: "payoff", kind: "call", strike: p.callK, spot: p.callS, prompt: "It is expiry. What is this call option worth?" }),
+    view: (p) => ({ type: "payoff", kind: "call", strike: p.callK, spot: p.callS, prompt: "It's expiry. How much is this call option worth?" }),
     clean: raw,
     grade: (p, v) => ({ ok: near(v, p.callS - p.callK), shown: v, key: `${money(p.callS - p.callK)} (strike ${money(p.callK)}, stock ${money(p.callS)})` }),
   },
   {
     id: "put",
-    limit: 20,
+    limit: 25,
     label: "Put option value",
-    view: (p) => ({ type: "payoff", kind: "put", strike: p.putK, spot: p.putS, prompt: "It is expiry. What is this put option worth?" }),
+    view: (p) => ({ type: "payoff", kind: "put", strike: p.putK, spot: p.putS, prompt: "It's expiry. How much is this put option worth?" }),
     clean: raw,
     grade: (p, v) => ({ ok: near(v, p.putK - p.putS), shown: v, key: `${money(p.putK - p.putS)} (strike ${money(p.putK)}, stock ${money(p.putS)})` }),
   },
   {
     id: "book",
-    limit: 20,
+    limit: 25,
     label: "Theo from the order book",
-    view: (p) => ({ type: "book", ...bookView(p), options: THEO, prompt: "This CRUDE order book is live. An extremely intelligent group of insider traders is trading aggressively in this market, and they are right. Where is your theo?" }),
+    view: (p) => ({ type: "book", ...bookView(p), options: THEO, prompt: "This is a live CRUDE order book. An extremely intelligent group of insider traders is trading aggressively in this market, and they are right. What is your theo?" }),
     clean: (v) => int(v, 0, 2),
     grade: (p, v) => ({ ok: v === 2, shown: v == null ? null : THEO[v], key: `${THEO[2]} (the insiders are lifting the ask)` }),
   },
   {
     id: "lead",
-    limit: 8,
+    limit: 13,
     label: "Can lead a full meeting",
-    view: () => ({ type: "scale", labels: LEAD, prompt: "Do you have what it takes to lead a full Delta meeting: designing the games, the projects and the material, then teaching it?" }),
+    view: () => ({ type: "scale", labels: LEAD, prompt: "Do you have what it takes to lead a full Delta meeting? That means designing games and projects and learning the material well enough to teach it." }),
     clean: (v) => int(v, 1, 5),
     grade: (p, v) => ({ ok: null, shown: v ? `${v}/5 (${LEAD[v - 1]})` : null, key: null }),
   },
   {
     id: "commit",
-    limit: 8,
+    limit: 13,
     label: "How committed",
-    view: () => ({ type: "scale", labels: COMMIT, prompt: "How committed are you to Delta next semester?" }),
+    view: () => ({ type: "scale", labels: COMMIT, prompt: "How committed can you be to Delta next semester?" }),
     clean: (v) => int(v, 1, 5),
     grade: (p, v) => ({ ok: null, shown: v ? `${v}/5 (${COMMIT[v - 1]})` : null, key: null }),
   },
   {
     id: "why",
-    limit: 25,
+    limit: 30,
     label: "Why the board",
-    view: () => ({ type: "text", max: 240, prompt: "One sentence, no polish: why do you honestly want to be on the board?" }),
+    view: () => ({ type: "text", max: 240, prompt: "In one sentence, why do you honestly want to be on the board?" }),
     clean: (v) => text(v, 240),
     grade: (p, v) => ({ ok: null, shown: v, key: null }),
   },
   {
     id: "improve",
-    limit: 25,
+    limit: 30,
     label: "One improvement",
-    view: () => ({ type: "text", max: 240, prompt: "One idea: what is the first thing you would change to make Delta better?" }),
+    view: () => ({ type: "text", max: 240, prompt: "What is one thing you would improve about Delta?" }),
     clean: (v) => text(v, 240),
     grade: (p, v) => ({ ok: null, shown: v, key: null }),
   },
   {
     id: "meetings",
-    limit: 6,
+    limit: 11,
     label: "Meetings attended",
-    view: () => ({ type: "count", prompt: "How many Delta meetings have you been to this semester?" }),
+    view: () => ({ type: "count", prompt: "How many Delta meetings do you think you've been to this semester?" }),
     clean: (v) => int(v, 0, 10),
     grade: (p, v) => ({ ok: null, shown: v == null ? null : v === 10 ? "10+" : String(v), key: null }),
   },
   {
     // only for people who said they came to fewer than five meetings
     id: "fewmeet",
-    limit: 20,
+    limit: 25,
     gap: 0,
     step: true,
     when: (att) => {
@@ -175,37 +175,29 @@ export const QUESTIONS = [
       return v != null && v < 5;
     },
     label: "Why so few meetings",
-    view: () => ({ type: "text", max: 240, follow: true, prompt: "That is fewer than five meetings. Why?" }),
+    view: () => ({ type: "text", max: 240, follow: true, prompt: "Why have you been to fewer than five meetings?" }),
     clean: (v) => text(v, 240),
     grade: (p, v) => ({ ok: null, shown: v, key: null }),
   },
   {
     id: "die",
-    limit: 12,
+    limit: 17,
     label: "Average of one die",
-    view: (p) => ({ type: "number", pay: p.pay, prompt: `You roll one fair die and get paid $${p.pay} for every pip showing. What do you make on average?` }),
+    view: (p) => ({ type: "number", pay: p.pay, prompt: `If you roll a die and get paid $${p.pay} for every pip, what is the average payout?` }),
     clean: raw,
     grade: (p, v) => ({ ok: near(v, 3.5 * p.pay), shown: v, key: `${money(3.5 * p.pay)} ($${p.pay} a pip)` }),
   },
   {
-    id: "reroll",
-    limit: 12,
-    label: "Which rolls to reroll",
-    view: () => ({ type: "faces", prompt: "Same game, but you may reroll once and must keep the second roll. Tap every first roll you would reroll." }),
-    clean: (v) => (Array.isArray(v) && v.length <= 6 && v.every((x) => Number.isInteger(x) && x >= 1 && x <= 6) ? [...new Set(v)].sort() : null),
-    grade: (p, v) => ({ ok: !!v && v.join("") === "123", shown: v ? (v.length ? v.join(", ") : "none") : null, key: "1, 2, 3" }),
-  },
-  {
     id: "solved",
-    limit: 8,
+    limit: 13,
     label: "Recently solved problem",
-    view: (p) => ({ type: "choice", options: p.solved.map((j) => SOLVED[j]), prompt: "Which of these famous problems was recently solved?" }),
+    view: (p) => ({ type: "choice", options: p.solved.map((j) => SOLVED[j]), prompt: "Which of these problems was recently solved?" }),
     clean: (v) => int(v, 0, SOLVED.length - 1),
     grade: (p, v) => ({ ok: v != null && p.solved[v] === 0, shown: v == null ? null : SOLVED[p.solved[v]], key: SOLVED[0] }),
   },
   {
     id: "markov",
-    limit: 12,
+    limit: 17,
     label: "What a Markov chain is",
     view: (p) => ({ type: "choice", options: p.markov.map((j) => MARKOV[j]), prompt: "What is a Markov chain?" }),
     clean: (v) => int(v, 0, MARKOV.length - 1),
@@ -220,7 +212,7 @@ export const QUESTIONS = [
     label: "Review of wrong answers",
     view: (p, att) => ({
       type: "review",
-      prompt: "Ten seconds to look at what you got wrong.",
+      prompt: "You have 10 seconds to look at what you got wrong.",
       wrong: att.answers
         .map((a, i) => ({ a, q: QUESTIONS[i] }))
         .filter(({ a, q }) => q.grade(p, a.value).ok === false)
@@ -231,9 +223,9 @@ export const QUESTIONS = [
   },
   {
     id: "final",
-    limit: 30,
+    limit: 35,
     label: "Anything else",
-    view: () => ({ type: "text", max: 320, prompt: "Last one. Explain what went wrong on the ones you missed, or tell us anything else we should know." }),
+    view: () => ({ type: "text", max: 320, prompt: "Any other thoughts? You can also explain why you missed the ones you missed." }),
     clean: (v) => text(v, 320),
     grade: (p, v) => ({ ok: null, shown: v, key: null }),
   },

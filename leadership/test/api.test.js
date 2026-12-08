@@ -17,10 +17,10 @@ const post = (route, body, now, meta = {}) => handle("POST", route, body, meta, 
 assert.equal(toNumber("$3.50"), 3.5);
 assert.equal(toNumber("7/2"), 3.5);
 assert.equal(toNumber("abc"), null);
-assert.equal(REAL.length, 13);
+assert.equal(REAL.length, 12);
 const info = await handle("GET", "info", null, {}, T0);
-assert.equal(info.questions, 13);
-assert.equal(info.seconds, 301);
+assert.equal(info.questions, 12);
+assert.equal(info.seconds, 349);
 
 // start: validation, one attempt per email
 await fails(() => post("start", { name: "A", email: "a@nd.edu", role: "vp" }, T0), 400, "name");
@@ -94,7 +94,7 @@ r = await post("answer", { ...bc, i: 0, value: "1" }, T0 + 9000); // wrong
 assert.equal(r.gap, 5000);
 r = await post("next", { ...bc, resume: true }, T0 + 14_000);
 const put = String(Math.abs(r.question.spot - r.question.strike));
-r = await post("answer", { ...bc, i: 1, value: put, clock: true }, T0 + 14_000 + 40_000); // right, but long after the overtime
+r = await post("answer", { ...bc, i: 1, value: put, clock: true }, T0 + 14_000 + 60_000); // right, but long after the overtime
 assert.equal(r.gap, 5000);
 r = await post("next", bc, T0 + 20 * 60_000); // came back much later: the question he missed is gone
 assert.equal(r.gap, 5000);
@@ -104,7 +104,7 @@ assert.equal(r.no, 4);
 const c = await post("start", { name: "Cy Doe", email: "cy@nd.edu", role: "tech" }, T0);
 r = await post("next", { id: c.id, tok: c.tok }, T0 + 5000 + 50_000);
 assert.equal(r.question.i, 0);
-assert.equal(r.question.leftMs, 20_000 - 5000);
+assert.equal(r.question.leftMs, 25_000 - 5000);
 
 // host
 await fails(() => post("admin/list", { password: "nope" }, t), 401);
@@ -112,8 +112,8 @@ const list = await post("admin/list", PW, T0 + 21 * 60_000);
 assert.equal(list.applicants.length, 5);
 const ann = list.applicants.find((a) => a.email === "ann@nd.edu");
 const bob = list.applicants.find((a) => a.email === "bob@nd.edu");
-assert.equal(ann.score, 7);
-assert.equal(ann.graded, 7);
+assert.equal(ann.score, 6);
+assert.equal(ann.graded, 6);
 assert.equal(ann.role, "Head of Trading");
 assert.equal(ann.left, 1);
 assert.equal(ann.awayMs, 2000);
@@ -123,7 +123,7 @@ assert.equal(ann.missed, 0);
 assert.equal(ann.sharedDevice, true);
 assert.equal(ann.by.meetings, "7");
 assert.equal(ann.explains[0].text, "My roommate walked in.");
-assert.equal(ann.answered, 13);
+assert.equal(ann.answered, 12);
 assert.equal(bob.score, 0);
 assert.equal(bob.missed, 2);
 assert.equal(bob.answered, 3);
@@ -162,7 +162,7 @@ for (;;) {
   r = await post("answer", { ...dc, i: dq.i, value: dq.id === "die" ? right(dq) : dq.id === "meetings" ? 2 : dq.id === "fewmeet" ? "Class conflict." : null }, td);
   if (dq.id === "meetings") assert.equal(r.question.id, "fewmeet", "the follow-up comes straight after, with no gap");
 }
-assert.equal(r.question.wrong.length, 6);
+assert.equal(r.question.wrong.length, 5);
 assert.ok(sawFollow);
 const dl = (await post("admin/list", PW, td)).applicants.find((a) => a.email === "di@nd.edu");
 assert.equal(dl.by.fewmeet, "Class conflict.");
@@ -176,5 +176,16 @@ await post("admin/reset", { ...PW, id: bob.id }, t);
 assert.equal((await post("admin/list", PW, t)).applicants.length, 5);
 assert.equal((await post("admin/detail", { ...PW, id: ann.id }, t)).rows.find((x) => x.id === "fewmeet").how, "skipped");
 await post("start", { name: "Bob Ray", email: "bob@nd.edu", role: "vp" }, t);
+// the confirmation feed: needs its key, lists finished applications once, and forgets them when acknowledged
+await fails(() => post("watch", { key: "nope" }, t), 401, "auth");
+if (process.env.WATCH_KEY) {
+  const key = { key: process.env.WATCH_KEY };
+  const w = await post("watch", key, t);
+  assert.ok(w.waiting.length >= 1 && w.waiting.every((x) => x.email && x.id && !("tok" in x)));
+  const one = w.waiting[0];
+  assert.equal((await post("watch/ack", { ...key, id: one.id }, t)).ok, true);
+  assert.ok(!(await post("watch", key, t)).waiting.some((x) => x.id === one.id));
+  assert.ok((await post("admin/list", PW, t)).applicants.find((a) => a.id === one.id).confirmedAt);
+}
 console.log("leadership api: all passed");
 process.exit(0);

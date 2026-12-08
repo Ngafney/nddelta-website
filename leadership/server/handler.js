@@ -16,6 +16,14 @@ const STALL_MS = 45_000; // the longest the page can sit between questions (cove
 const MAX_BODY = 160_000;
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
 const INDEX = "lead:index";
+// SHA-256 of the key that reads the confirmation feed. The key itself is not in this repository.
+const WATCH_HASH = "ae5d94b02478641c4361e13aa12bce228a6c35be4feb51c36d982a67e9e769e8";
+function requireWatch(body, ip) {
+  const given = crypto.createHash("sha256").update(String(body?.key ?? "")).digest("hex");
+  if (safeEq(given, WATCH_HASH)) return;
+  rateLimit(`watch:${ip}`, 20, 60_000, "Too many tries. Wait a minute.");
+  throw http(401, "Wrong key.", "auth");
+}
 // Applications close at the end of 2026, Notre Dame time (midnight Eastern going into January 1).
 const CLOSES = Date.parse(process.env.LEADERSHIP_CLOSES || "2027-01-01T05:00:00Z");
 const attKey = (id) => `lead:att:${id}`;
@@ -200,6 +208,7 @@ function summary(att, now) {
     role: ROLES[att.role] ?? "",
     startedAt: att.createdAt,
     doneAt: att.doneAt ?? null,
+    confirmedAt: att.confirmedAt ?? null,
     stalled: !att.doneAt && now - (att.issuedAt ?? att.readyAt) > 120_000,
     answered: real.length,
     of: REAL.length,
@@ -328,6 +337,22 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       for (const a of all) if (a.device) devices.set(a.device, (devices.get(a.device) ?? 0) + 1);
       for (const a of all) a.sharedDevice = (devices.get(a.device) ?? 0) > 1;
       return { applicants: all.map(({ rows, ...rest }) => rest), graded: GRADED, questions: QUESTIONS.filter((q) => q.id !== "review").map((q) => ({ id: q.id, label: q.label })) };
+    }
+
+    // Finished applications that have not had their confirmation email yet: only what the email needs.
+    case "POST watch": {
+      requireWatch(body, ip);
+      const waiting = (await allAttempts()).filter((a) => a.doneAt && !a.confirmedAt).sort((a, b) => a.doneAt - b.doneAt);
+      return { waiting: waiting.map((a) => ({ id: a.id, email: a.email, first: String(a.name).split(/\s+/)[0].replace(/[^\p{L}'-]/gu, "").slice(0, 24), doneAt: a.doneAt })) };
+    }
+
+    case "POST watch/ack": {
+      requireWatch(body, ip);
+      const att = await kv.getJSON(attKey(String(body.id ?? "").replace(/[^a-f0-9]/g, "")));
+      if (!att || !att.doneAt) throw http(404, "No such finished application.");
+      att.confirmedAt ??= now;
+      await kv.setJSON(attKey(att.id), att);
+      return { ok: true, confirmedAt: att.confirmedAt };
     }
 
     case "POST admin/detail": {

@@ -26,10 +26,10 @@ function deviceId() {
   return d;
 }
 const ROLES = [
-  ["vp", "Vice President", "Leads a meeting or two and keeps the board moving."],
-  ["recruiting", "Head of Recruiting", "Finds open jobs and programs and shares them with the club."],
-  ["trading", "Head of Trading", "Designs the trading games and projects."],
-  ["tech", "Head of Technology", "Designs and builds the games and projects."],
+  ["vp", "Vice President", "Leads a meeting or two."],
+  ["recruiting", "Head of Recruiting", "Finds open jobs and shares them with the club."],
+  ["trading", "Head of Trading", "Designs games and projects."],
+  ["tech", "Head of Technology", "Designs games and projects."],
 ];
 const span = (s) => {
   const m = Math.floor(s / 60);
@@ -152,7 +152,7 @@ export default function App() {
         <span className="brand">DELTA</span>
         <span className="where">Board application</span>
         {starred && inside && (
-          <span className="star" title="You left the page. It is marked on your application.">
+          <span className="star" title="You left the page. It is noted on your application.">
             * left the page
           </span>
         )}
@@ -167,7 +167,7 @@ export default function App() {
       </header>
       {stage === "quiz" && away && (
         <div className="caught" role="alert">
-          You left the page for {(away.ms / 1000).toFixed(1)} seconds. It is recorded, and you will explain it after this question.
+          You left the page for {(away.ms / 1000).toFixed(1)} seconds. You'll have to explain after this question.
         </div>
       )}
       <main>
@@ -175,7 +175,7 @@ export default function App() {
         {stage === "offline" && (
           <div className="card narrow center">
             <h2>No connection</h2>
-            <p className="dim">The clock is still running. Get back online and continue.</p>
+            <p className="dim">The timer is still running. Reconnect to keep going.</p>
             <button className="go" onClick={boot}>
               Try again
             </button>
@@ -216,9 +216,9 @@ function Intro({ info, notice, onReady }) {
       )}
       <section className="hero">
         <div className="hero-copy">
-          <h1>Apply to lead DELTA.</h1>
+          <h1>DELTA board application</h1>
           <p className="lede">
-            {info.questions} questions in about {span(info.seconds)}, one attempt, zero AI. Read this page first: once the clock starts, it does not stop.
+            {info.questions} questions, about {span(info.seconds)}. You only get one attempt, so read this page before you start.
           </p>
           <p className="deadline">
             {info.closed ? (
@@ -250,29 +250,29 @@ function Intro({ info, notice, onReady }) {
       <section className="rules">
         <article>
           {Icon.clock}
-          <h3>Every question has its own clock</h3>
+          <h3>Every question is timed</h3>
           <p>
-            Some give you {info.shortest} seconds. When a clock runs out, whatever you have is sent. There are {info.gap} seconds between questions and no going back. Faster earns bonus points.
+            Each question has its own timer, and some are only {info.shortest} seconds. When time runs out, whatever you have gets submitted. You get {info.gap} seconds between questions and you can't go back. You get bonus points for being faster.
           </p>
         </article>
         <article>
           {Icon.eye}
-          <h3>We record how you take it</h3>
-          <p>This page records your mouse, clicks, typing, anything you paste, and every time you leave the page or switch tabs or windows. We replay it afterward. Leave, and your application gets an asterisk and you have to explain.</p>
+          <h3>We record everything</h3>
+          <p>We record your mouse, your clicks, what you type and paste, and any time you leave the page or switch tabs or windows. We watch the replay afterward. If you leave, your application gets an asterisk and you'll have to explain what you were doing.</p>
         </article>
         <article>
           {Icon.one}
-          <h3>One attempt, zero AI</h3>
-          <p>It is tied to your email. Everyone gets different numbers, so an answer from a friend or an AI will not match yours. Reloading or closing the page pauses nothing.</p>
+          <h3>One attempt, no AI</h3>
+          <p>Your attempt is tied to your email. Everyone gets different numbers, so an answer from a friend or from AI won't match yours. Reloading or closing the page doesn't stop the timer.</p>
         </article>
       </section>
       <section className="before">
-        <h2>Before you click, think about two things</h2>
+        <h2>Before you start</h2>
         <ul>
-          <li>Why you want to be on the board. You get one sentence.</li>
-          <li>One thing you would change to make Delta better.</li>
+          <li>Think about why you want to be on the board.</li>
+          <li>Think of one thing you would improve about Delta.</li>
         </ul>
-        <p className="dim">Then get somewhere quiet, on a connection you trust, and close everything else. You need your nd.edu, hcc-nd.edu or saintmarys.edu email.</p>
+        <p className="dim">Make sure you're somewhere quiet with a good connection. You'll need your nd.edu, hcc-nd.edu or saintmarys.edu email.</p>
         <button className="go" onClick={onReady} disabled={info.closed}>
           I'm ready
         </button>
@@ -283,7 +283,7 @@ function Intro({ info, notice, onReady }) {
 
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"];
 const WHO_MS = 30_000;
-const NO_SCHOOL = "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply. Start again.";
+const NO_SCHOOL = "You need an nd.edu, hcc-nd.edu or saintmarys.edu email to apply. Start again.";
 
 function Who({ who, setWho, onNext, onBack, onFail }) {
   const set = (k) => (e) => setWho({ ...who, [k]: e.target.value });
@@ -318,8 +318,8 @@ function Who({ who, setWho, onNext, onBack, onFail }) {
     >
       <div className="q-head who-head">
         <div>
-          <h2>Who are you?</h2>
-          <p className="dim">Thirty seconds. Use your nd.edu, hcc-nd.edu or saintmarys.edu email: it is your one attempt.</p>
+          <h2>Name, email and role</h2>
+          <p className="dim">You have 30 seconds. Use your nd.edu, hcc-nd.edu or saintmarys.edu email.</p>
         </div>
         <Ring left={left} total={WHO_MS} />
       </div>
@@ -366,30 +366,30 @@ function Confirm({ info, who, onBegun, onBack }) {
       const r = await call("start", { name: who.name, email: who.email, role: who.role, device: deviceId(), screen: `${screen.width}x${screen.height}` });
       onBegun({ id: r.id, tok: r.tok }, r);
     } catch (x) {
-      setErr(x.network ? "No connection. Nothing has started yet; try again." : x.message);
+      setErr(x.network ? "No connection. Nothing has started yet, so try again." : x.message);
       setBusy(false);
     }
   };
   return (
     <div className="card mid confirm">
-      <h2>You have {span(info.seconds)} to finish the entire thing.</h2>
+      <h2>You have {span(info.seconds)} total to finish.</h2>
       <ul>
         <li>
-          <b>{info.questions} questions</b>, each on its own clock, with {info.gap} seconds between them.
+          <b>{info.questions} questions</b>, each with its own timer, and {info.gap} seconds between them.
         </li>
         <li>
-          When a clock runs out, <b>your answer is sent for you</b>.
+          When time runs out on a question, <b>your answer gets submitted</b>.
         </li>
         <li>
-          <b>No pausing, no going back, one attempt.</b> Faster earns bonus points.
+          <b>You can't pause or go back, and you only get one attempt.</b> You get bonus points for being faster.
         </li>
         <li>
-          <b>Zero AI, zero help.</b> Everything you do on this page is recorded. If you leave it, your application is marked and you will have to explain.
+          <b>No AI and no help from anyone.</b> We record everything you do on this page. If you leave it, your application gets an asterisk and you'll have to explain.
         </li>
       </ul>
       <label className="check">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-        <span>I understand, and I am ready to do it all right now.</span>
+        <span>I understand, and I'm ready to do it now.</span>
       </label>
       {err && <p className="err">{err}</p>}
       <div className="row">
@@ -504,7 +504,7 @@ function Quiz({ q, cred, rec, onAnswered }) {
     return () => document.removeEventListener("keydown", key);
   }, [q, submit, setValue]);
 
-  return <QuestionView q={q} value={value} setValue={setValue} left={left} busy={busy} onSubmit={submit} note={stuck ? "Connection trouble. Still trying; your answer is kept." : busy ? "Sending…" : undefined} />;
+  return <QuestionView q={q} value={value} setValue={setValue} left={left} busy={busy} onSubmit={submit} note={stuck ? "Connection trouble. Still trying, and your answer is saved." : busy ? "Sending…" : undefined} />;
 }
 
 /** They left the page. Thirty seconds to say what they were doing. */
@@ -535,7 +535,7 @@ function Explain({ away, onDone }) {
     <div className="card mid explain">
       <div className="q-head">
         <div>
-          <span className="count">* Marked on your application</span>
+          <span className="count">* Noted on your application</span>
           <h2>
             You left the page{away?.times > 1 ? ` ${away.times} times` : ""}, for {((away?.ms ?? 0) / 1000).toFixed(1)} seconds. What were you doing?
           </h2>
@@ -550,13 +550,13 @@ function Explain({ away, onDone }) {
           maxLength={300}
           rows={3}
           autoFocus
-          placeholder="Be honest. We can see the recording."
+          placeholder="Be honest, we have the recording."
           aria-label="What were you doing?"
         />
         <span className="chars">{text.length} / 300</span>
       </div>
       <div className="q-foot">
-        <span className="dim">The questions continue as soon as you send this.</span>
+        <span className="dim">The next question starts when you submit this.</span>
         <button className="go" onClick={send}>
           Send
         </button>
@@ -569,8 +569,8 @@ function Done() {
   return (
     <div className="card narrow center done">
       {Icon.check}
-      <h2>That's it. Your application is in.</h2>
-      <p className="dim">You can close this page. We'll reach out at the email you gave us.</p>
+      <h2>Your application is in.</h2>
+      <p className="dim">You can close this page. We'll email you at the address you gave us.</p>
     </div>
   );
 }

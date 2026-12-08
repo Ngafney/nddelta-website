@@ -133,7 +133,7 @@ export function QuestionView({ q, value, setValue, left, busy, note, onSubmit, r
           </ul>
         )}
         <div className="q-foot">
-          <span className="dim">The last question asks you to explain.</span>
+          <span className="dim">You can explain on the last question.</span>
           <button className="go" disabled={busy || replay} onClick={() => onSubmit(false)}>
             Continue
           </button>
@@ -155,7 +155,7 @@ export function QuestionView({ q, value, setValue, left, busy, note, onSubmit, r
       </div>
       {overtime && (
         <div className="over-banner" role="alert">
-          Time's up. Sending what you have in {Math.max(0, Math.ceil(overLeft / 1000))}…
+          Time's up. Submitting in {Math.max(0, Math.ceil(overLeft / 1000))}…
         </div>
       )}
 
@@ -218,7 +218,7 @@ export function QuestionView({ q, value, setValue, left, busy, note, onSubmit, r
         )}
         {q.type === "text" && (
           <div className="write">
-            <textarea value={value} onChange={(e) => pick(e.target.value.replace(/\n/g, " "))} maxLength={q.max} rows={3} autoFocus={!replay} readOnly={replay} placeholder="Type it. No time to polish." aria-label="Your answer" />
+            <textarea value={value} onChange={(e) => pick(e.target.value.replace(/\n/g, " "))} maxLength={q.max} rows={3} autoFocus={!replay} readOnly={replay} placeholder="Type your answer" aria-label="Your answer" />
             <span className="chars">
               {value.length} / {q.max}
             </span>
@@ -227,7 +227,7 @@ export function QuestionView({ q, value, setValue, left, busy, note, onSubmit, r
       </fieldset>
 
       <div className="q-foot">
-        <span className="dim">{note ?? "Enter moves on. You can't come back. Faster is better."}</span>
+        <span className="dim">{note ?? "Press Enter to continue. You can't go back."}</span>
         <button className="go" disabled={busy || replay} onClick={() => onSubmit(false)}>
           {q.no === q.n && !q.follow ? "Submit" : "Next"}
         </button>

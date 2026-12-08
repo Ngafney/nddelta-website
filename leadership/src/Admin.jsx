@@ -5,7 +5,7 @@ import { Player } from "./Replay.jsx";
 
 const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-const status = (a) => (a.doneAt ? "Finished" : a.stalled ? `Quit at question ${a.answered + 1}` : `On question ${a.answered + 1}`);
+const status = (a) => (a.doneAt ? (a.confirmedAt ? "Finished, confirmation sent" : "Finished, confirmation not sent yet") : a.stalled ? `Quit at question ${a.answered + 1}` : `On question ${a.answered + 1}`);
 
 export default function Admin() {
   const [pw, setPw] = useState(() => sessionStorage.getItem("lead-admin") ?? "");
