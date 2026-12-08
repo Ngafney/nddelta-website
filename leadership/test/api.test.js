@@ -191,7 +191,6 @@ assert.notEqual(t1.id, t2.id);
 await fails(() => post("next", { id: t1.id, tok: t1.tok }, t), 401);
 assert.equal((await post("admin/list", PW, t)).applicants.filter((a) => a.email === "tess@nd.edu").length, 1);
 await fails(() => post("start", { name: "Ann Again", email: "ann@nd.edu", role: "vp" }, t), 409, "used");
-assert.equal((await post("next", cred, t)).retake, undefined);
 
 // the confirmation feed: needs its key, lists finished applications once, and forgets them when acknowledged
 await fails(() => post("watch", { key: "nope" }, t), 401, "auth");

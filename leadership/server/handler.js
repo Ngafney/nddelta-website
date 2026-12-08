@@ -17,7 +17,7 @@ const MAX_BODY = 160_000;
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
 const INDEX = "lead:index";
 // People who may take the application again, to test it (SHA-256 of the email). Starting again
-// deletes their earlier attempt. LEADERSHIP_TESTERS can name more, as plain emails.
+// deletes their earlier attempt. The page has no button for it: open it in a private window. LEADERSHIP_TESTERS can name more, as plain emails.
 const TESTERS = new Set(["8e531899f504a4d996c22a52048e0f445f1fe63d71799238e0a7d060c056cbf4"]);
 const isTester = (email) => TESTERS.has(sha(email)) || (process.env.LEADERSHIP_TESTERS ?? "").split(",").includes(email);
 // SHA-256 of the key that reads the confirmation feed. The key itself is not in this repository.
@@ -312,7 +312,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       }
       const out = where(att, now);
       if (att.dirty) await save(att);
-      return out.done && isTester(att.email) ? { ...out, retake: true } : out;
+      return out;
     }
 
     case "POST answer": {
@@ -322,7 +322,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       if (!att.doneAt && att.issuedAt != null && body.i === att.cur) record(att, body.value, body.monitor, now, body.clock === true ? "clock" : "sent");
       const out = where(att, now);
       if (att.dirty) await save(att);
-      return out.done && isTester(att.email) ? { ...out, retake: true } : out;
+      return out;
     }
 
     /** They left the page and came back: what they say they were doing. */
