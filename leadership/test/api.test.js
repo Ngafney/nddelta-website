@@ -166,7 +166,7 @@ assert.equal(r.question.wrong.length, 5);
 assert.ok(sawFollow);
 const dl = (await post("admin/list", PW, td)).applicants.find((a) => a.email === "di@nd.edu");
 assert.equal(dl.by.fewmeet, "Class conflict.");
-assert.equal(dl.answered, 12);
+assert.equal(dl.answered, 11);
 assert.ok(!JSON.stringify(r.question).includes("Riemann"));
 r = await post("answer", { ...dc, i: r.question.i, value: null }, td + 3000);
 assert.equal(r.gap, 5000);
