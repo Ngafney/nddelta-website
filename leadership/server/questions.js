@@ -240,7 +240,7 @@ export const QUESTIONS = [
 ];
 
 export const GAP_MS = 5000; // the breather before each question
-export const OVER_MS = 5000; // overtime after a clock runs out, before the answer is sent for them
+export const OVER_MS = 10_000; // unannounced overtime after a clock runs out, before the answer is sent for them
 const P0 = makeParams(() => 0);
 export const REAL = QUESTIONS.filter((q) => !q.step);
 export const GRADED = QUESTIONS.filter((q) => q.grade(P0, null).ok !== null).length;

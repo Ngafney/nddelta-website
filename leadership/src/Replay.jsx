@@ -9,7 +9,7 @@ import { QuestionView, blank } from "./Question.jsx";
  * cursor on top (ReplayStage). Same components, same layout, so the cursor lands where it did.
  */
 
-const OVER_MS = 5000;
+const OVER_MS = 10_000;
 
 function frameAt(step, t) {
   const m = step.mon;

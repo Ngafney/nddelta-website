@@ -46,7 +46,7 @@ export default function App() {
   const [starred, setStarred] = useState(false);
   const [who, setWho] = useState({ name: "", email: "", role: "" });
   const [notice, setNotice] = useState("");
-  const [info, setInfo] = useState({ questions: 13, seconds: 281, shortest: 6, gap: 5, over: 5 });
+  const [info, setInfo] = useState({ questions: 13, seconds: 281, shortest: 6, gap: 5 });
   const rec = useRef(null);
   const live = useRef({ away: null, held: null, cred: null, no: 0 });
 
@@ -243,7 +243,7 @@ function Intro({ info, notice, onReady }) {
           {Icon.clock}
           <h3>Every question has its own clock</h3>
           <p>
-            Some give you {info.shortest} seconds. When a clock runs out you get {info.over} seconds of overtime, then whatever you have is sent. There are {info.gap} seconds between questions and no going back. Faster earns bonus points.
+            Some give you {info.shortest} seconds. When a clock runs out, whatever you have is sent. There are {info.gap} seconds between questions and no going back. Faster earns bonus points.
           </p>
         </article>
         <article>
@@ -369,7 +369,7 @@ function Confirm({ info, who, onBegun, onBack }) {
           <b>{info.questions} questions</b>, each on its own clock, with {info.gap} seconds between them.
         </li>
         <li>
-          When a clock runs out you get <b>{info.over} seconds of overtime</b>, then your answer is sent for you.
+          When a clock runs out, <b>your answer is sent for you</b>.
         </li>
         <li>
           <b>No pausing, no going back, one attempt.</b> Faster earns bonus points.

@@ -245,7 +245,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       return { ok: true, app: "leadership", kv: kv.KV_MODE, persistent: kv.KV_PERSISTENT };
 
     case "GET info":
-      return { questions: REAL.length, seconds: TOTAL_SECONDS, shortest: Math.min(...REAL.map((q) => q.limit)), gap: GAP_MS / 1000, over: OVER_MS / 1000 };
+      return { questions: REAL.length, seconds: TOTAL_SECONDS, shortest: Math.min(...REAL.map((q) => q.limit)), gap: GAP_MS / 1000 }; // the overtime is not announced
 
     case "POST start": {
       rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
