@@ -49,7 +49,11 @@ const right = (q) => {
   if (q.id === "die") return `$${3.5 * q.pay}`;
   if (q.id === "snack") return 0;
   if (q.id === "book") return q.options.indexOf("Above the midprice");
-  if (q.id === "solved") return q.options.findIndex((o) => o.includes("Riemann"));
+  if (q.id === "solved") {
+    assert.equal(q.options.length, 4);
+    assert.ok(!q.options.some((o) => o == null || o.includes("Navier")));
+    return q.options.findIndex((o) => o.includes("Riemann"));
+  }
   if (q.id === "markov") return q.options.findIndex((o) => o.includes("random process"));
   if (q.type === "scale") return 5;
   if (q.type === "count") return 7;

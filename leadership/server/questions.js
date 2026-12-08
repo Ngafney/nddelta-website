@@ -20,8 +20,9 @@ const SOLVED = [
   "The Yang–Mills mass gap",
   "The Hodge conjecture",
   "The Birch and Swinnerton-Dyer conjecture",
-  "Navier–Stokes existence and smoothness",
+  "Navier–Stokes existence and smoothness", // retired: kept so attempts taken while it was a choice still display
 ];
+const SOLVED_LIVE = 4; // new attempts are offered only the first four
 const MARKOV = [
   "A way to model a random process as moves between states, where the next move depends only on the current state",
   "A series of hedges in which each trade offsets the risk left by the one before it",
@@ -51,7 +52,7 @@ export function makeParams(rnd) {
     putK,
     putS: putK - putGap,
     pay: pick(rnd, PAYS),
-    solved: shuffle(rnd, SOLVED.length),
+    solved: shuffle(rnd, SOLVED_LIVE),
     markov: shuffle(rnd, MARKOV.length),
     mid: pick(rnd, BOOK_MIDS),
     askQ: Array.from({ length: 26 }, () => pick(rnd, BOOK_LOTS)),
@@ -204,7 +205,7 @@ export const QUESTIONS = [
     label: "Recently solved problem",
     view: (p) => ({ type: "choice", options: p.solved.map((j) => SOLVED[j]), prompt: "Which of these problems was recently solved?" }),
     clean: (v) => int(v, 0, SOLVED.length - 1),
-    grade: (p, v) => ({ ok: v != null && p.solved[v] === 0, shown: v == null ? null : SOLVED[p.solved[v]], key: SOLVED[0] }),
+    grade: (p, v) => ({ ok: v != null && p.solved[v] === 0, shown: v == null ? null : SOLVED[p.solved[v]] ?? null, key: SOLVED[0] }),
   },
   {
     id: "markov",
