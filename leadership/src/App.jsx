@@ -46,6 +46,7 @@ export default function App() {
   const [starred, setStarred] = useState(false);
   const [who, setWho] = useState({ name: "", email: "", role: "" });
   const [notice, setNotice] = useState("");
+  const [retake, setRetake] = useState(false); // testers may take it again
   const [info, setInfo] = useState({ questions: 13, seconds: 281, shortest: 6, gap: 5 });
   const rec = useRef(null);
   const live = useRef({ away: null, held: null, cred: null, no: 0 });
@@ -62,7 +63,10 @@ export default function App() {
 
   /** Show whatever the server says is next. */
   const route = useCallback((r) => {
-    if (r.done) return setStage("done");
+    if (r.done) {
+      setRetake(!!r.retake);
+      return setStage("done");
+    }
     if (r.question) {
       live.current.no = r.question.no;
       rec.current.begin();
@@ -201,7 +205,17 @@ export default function App() {
         {stage === "gap" && gap && <Gap key={gap.key} gap={gap} onOver={gapOver} />}
         {stage === "quiz" && q && <Quiz key={q.i} q={q} cred={cred} rec={rec} onAnswered={boundary} />}
         {stage === "explain" && <Explain away={away} onDone={explained} />}
-        {stage === "done" && <Done />}
+        {stage === "done" && (
+          <Done
+            onRetake={
+              retake &&
+              (() => {
+                write(KEY, null);
+                location.reload();
+              })
+            }
+          />
+        )}
       </main>
     </div>
   );
@@ -499,6 +513,10 @@ function Quiz({ q, cred, rec, onAnswered }) {
       const v = live.current.value;
       if (q.type === "scale" && n >= 1 && n <= 5) setValue(n);
       if ((q.type === "choice" || q.type === "book") && n >= 1 && n <= q.options.length) setValue(n - 1);
+      if (q.other && n === q.options.length + 1) {
+        e.preventDefault(); // or the digit lands in the box that is about to appear
+        setValue("");
+      }
       if (q.type === "faces" && n >= 1 && n <= 6) setValue(v.includes(n) ? v.filter((x) => x !== n) : [...v, n]);
     };
     document.addEventListener("keydown", key);
@@ -566,12 +584,17 @@ function Explain({ away, onDone }) {
   );
 }
 
-function Done() {
+function Done({ onRetake }) {
   return (
     <div className="card narrow center done">
       {Icon.check}
       <h2>Your application is in.</h2>
       <p className="dim">You can close this page. We'll email you at the address you gave us.</p>
+      {onRetake && (
+        <button className="ghost" onClick={onRetake}>
+          Take it again (testers only)
+        </button>
+      )}
     </div>
   );
 }

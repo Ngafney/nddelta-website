@@ -140,6 +140,9 @@ assert.equal(det.rows[2].mon.vw, 1280);
 assert.equal(det.rows[2].view.type, "payoff");
 assert.ok(det.rows[1].key.includes("strike"));
 assert.equal(det.rows[0].shown, "Crumbl cookies");
+assert.equal(QUESTIONS[0].grade({}, QUESTIONS[0].clean("  Trail   mix ")).shown, "Other: Trail mix");
+assert.equal(QUESTIONS[0].clean(""), null);
+assert.equal(QUESTIONS[0].clean(9), null);
 assert.equal(det.rows[3].over, true);
 const bd = await post("admin/detail", { ...PW, id: bob.id }, t);
 assert.equal(bd.rows[2].late, true);
@@ -180,6 +183,16 @@ await post("admin/reset", { ...PW, id: bob.id }, t);
 assert.equal((await post("admin/list", PW, t)).applicants.length, 5);
 assert.equal((await post("admin/detail", { ...PW, id: ann.id }, t)).rows.find((x) => x.id === "fewmeet").how, "skipped");
 await post("start", { name: "Bob Ray", email: "bob@nd.edu", role: "vp" }, t);
+// a tester can start again, which replaces their earlier attempt; nobody else can
+process.env.LEADERSHIP_TESTERS = "tess@nd.edu";
+const t1 = await post("start", { name: "Tess Ter", email: "tess@nd.edu", role: "vp" }, t);
+const t2 = await post("start", { name: "Tess Ter", email: "tess@nd.edu", role: "vp" }, t);
+assert.notEqual(t1.id, t2.id);
+await fails(() => post("next", { id: t1.id, tok: t1.tok }, t), 401);
+assert.equal((await post("admin/list", PW, t)).applicants.filter((a) => a.email === "tess@nd.edu").length, 1);
+await fails(() => post("start", { name: "Ann Again", email: "ann@nd.edu", role: "vp" }, t), 409, "used");
+assert.equal((await post("next", cred, t)).retake, undefined);
+
 // the confirmation feed: needs its key, lists finished applications once, and forgets them when acknowledged
 await fails(() => post("watch", { key: "nope" }, t), 401, "auth");
 if (process.env.WATCH_KEY) {

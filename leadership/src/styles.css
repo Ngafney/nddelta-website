@@ -1429,3 +1429,20 @@ td.good {
 .deadline b {
   color: var(--gold2);
 }
+
+.choices .other {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.choices .other button {
+  flex: 1 1 auto;
+}
+.choices .other.on button {
+  flex: 0 0 auto;
+}
+.choices .other input {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 17px;
+}

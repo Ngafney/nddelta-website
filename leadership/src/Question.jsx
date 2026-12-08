@@ -214,6 +214,15 @@ export function QuestionView({ q, value, setValue, left, busy, note, onSubmit, r
                 <span>{o}</span>
               </button>
             ))}
+            {q.other && (
+              <div className={`other${typeof value === "string" ? " on" : ""}`}>
+                <button type="button" className={typeof value === "string" ? "on" : ""} onClick={() => typeof value !== "string" && pick("")}>
+                  <b>{q.options.length + 1}</b>
+                  <span>Other</span>
+                </button>
+                {typeof value === "string" && <input value={value} onChange={(e) => pick(e.target.value)} maxLength={q.other} autoFocus={!replay} readOnly={replay} autoComplete="off" placeholder="Type a snack" aria-label="Other snack" />}
+              </div>
+            )}
           </div>
         )}
         {q.type === "text" && (
