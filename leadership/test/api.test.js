@@ -72,7 +72,8 @@ const right = (q) => {
   if (q.id === "book") return q.options.indexOf("Above the midprice");
   if (q.id === "solved") {
     assert.equal(q.options.length, 4);
-    assert.ok(!q.options.some((o) => o == null || o.includes("Navier")));
+    assert.ok(!q.options.some((o) => o == null || o.includes("Navier") || o.includes("Yang")));
+    assert.ok(q.options.includes("P versus NP"));
     return q.options.findIndex((o) => o.includes("Riemann"));
   }
   if (q.id === "markov") return q.options.findIndex((o) => o.includes("random process"));

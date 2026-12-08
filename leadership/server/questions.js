@@ -17,12 +17,13 @@ export const ROLES = {
 
 const SOLVED = [
   "The Riemann hypothesis", // correct: always index 0 here, shuffled per person
-  "The Yang–Mills mass gap",
+  "The Yang–Mills mass gap", // retired, like Navier–Stokes below
   "The Hodge conjecture",
   "The Birch and Swinnerton-Dyer conjecture",
   "Navier–Stokes existence and smoothness", // retired: kept so attempts taken while it was a choice still display
+  "P versus NP",
 ];
-const SOLVED_LIVE = 4; // new attempts are offered only the first four
+const SOLVED_LIVE = [0, 2, 3, 5]; // what new attempts are offered; never reorder SOLVED, stored attempts point into it
 const MARKOV = [
   "A way to model a random process as moves between states, where the next move depends only on the current state",
   "A series of hedges in which each trade offsets the risk left by the one before it",
@@ -52,7 +53,7 @@ export function makeParams(rnd) {
     putK,
     putS: putK - putGap,
     pay: pick(rnd, PAYS),
-    solved: shuffle(rnd, SOLVED_LIVE),
+    solved: shuffle(rnd, SOLVED_LIVE.length).map((k) => SOLVED_LIVE[k]),
     markov: shuffle(rnd, MARKOV.length),
     mid: pick(rnd, BOOK_MIDS),
     askQ: Array.from({ length: 26 }, () => pick(rnd, BOOK_LOTS)),
