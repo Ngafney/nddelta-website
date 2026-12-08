@@ -224,6 +224,23 @@ const fun = (await post("admin/list", PW, t)).funnel;
 assert.deepEqual([fun.views, fun.opened, fun.ready, fun.named], [3, 2, 1, 0]);
 assert.ok(fun.started >= fun.finished && fun.finished >= 1 && fun.lastOpen === t);
 
+// the activity log: refused starts, visits and what the page reports, behind the password or the key
+await fails(() => post("admin/log", { password: "nope" }, t), 401);
+await fails(() => post("watch/log", { key: "nope" }, t), 401, "auth");
+await fails(() => post("start", { name: "Ann Again", email: "ann@nd.edu", role: "vp", device: "devretake1" }, t), 409, "used");
+assert.equal((await post("log", { kind: "leave", device: "devaaa111", id: cred.id, stage: "quiz", no: 2, msg: "" }, t)).ok, true);
+assert.equal((await post("log", { kind: "made-up", device: "devaaa111", msg: "x" }, t)).ok, true);
+const lg = (await post("admin/log", { ...PW, limit: 2000 }, t)).log;
+const kinds = new Set(lg.map((x) => x.k));
+for (const k of ["start", "start-again", "start-refused", "open", "ready", "leave", "finished"]) assert.ok(kinds.has(k), `the log has ${k}`);
+assert.ok(!kinds.has("made-up"));
+assert.ok(lg.every((x) => !("tok" in x)));
+const refused = lg.find((x) => x.k === "start-refused" && x.d === "devretake1");
+assert.deepEqual([refused.code, refused.email], ["used", "ann@nd.edu"]);
+const left = lg.find((x) => x.k === "leave");
+assert.deepEqual([left.email, left.stage, left.no], ["ann@nd.edu", "quiz", 2]);
+assert.equal((await post("admin/log", { ...PW, limit: 3 }, t)).log.length, 3);
+
 // the confirmation feed: needs its key, lists finished applications once, and forgets them when acknowledged
 await fails(() => post("watch", { key: "nope" }, t), 401, "auth");
 if (process.env.WATCH_KEY) {

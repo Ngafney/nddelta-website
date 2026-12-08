@@ -197,7 +197,71 @@ export default function Admin() {
             </table>
           </div>
         )}
+        <Log pw={pw} />
       </main>
+    </div>
+  );
+}
+
+const KIND = {
+  open: "Opened the page",
+  ready: "Pressed I'm ready",
+  who: "Got past the name step",
+  whofail: "Failed the name step",
+  start: "Started",
+  "start-again": "Started again after a lost reply",
+  "start-refused": "Start refused",
+  resume: "Reloaded mid-attempt",
+  "reopen-finished": "Reopened after finishing",
+  finished: "Finished",
+  leave: "Closed or left the page",
+  netfail: "A request failed",
+  offline: "Gave up reconnecting",
+  error: "Page error",
+};
+const WHERE = { intro: "first page", who: "name step", confirm: "confirm step", gap: "between questions", quiz: "in a question", explain: "explaining", done: "finished screen", offline: "offline screen", boot: "loading" };
+
+/** Everything that has happened, newest first: opens, refused starts, reloads, closed tabs, failed requests. */
+function Log({ pw }) {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState("");
+  const load = () =>
+    call("admin/log", { password: pw, limit: 500 }).then(
+      (r) => (setRows(r.log), setErr("")),
+      (e) => setErr(e.message)
+    );
+  const detail = (r) => [r.code && `reason: ${r.code}`, r.stage && (WHERE[r.stage] ?? r.stage), (r.no || r.q) && `question ${r.no || r.q}`, r.msg, r.ago > 5000 && `sent ${Math.round(r.ago / 1000)} s late`].filter(Boolean).join(" · ");
+  return (
+    <div className="log">
+      <button className="ghost small" onClick={load}>
+        {rows ? "Refresh the activity log" : "Show the activity log"}
+      </button>
+      {err && <p className="err">{err}</p>}
+      {rows && !rows.length && <p className="dim">Nothing yet.</p>}
+      {rows && !!rows.length && (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>What</th>
+                <th>Who</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td className="nowrap">{new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" })}</td>
+                  <td className="nowrap">{KIND[r.k] ?? r.k}</td>
+                  <td>{r.name || r.email ? [r.name, r.email].filter(Boolean).join(" · ") : r.d ? `browser ${String(r.d).slice(0, 6)}` : ""}</td>
+                  <td>{detail(r)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

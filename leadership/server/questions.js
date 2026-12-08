@@ -133,7 +133,7 @@ export const QUESTIONS = [
     id: "book",
     limit: 25,
     label: "Theo from the order book",
-    view: (p) => ({ type: "book", ...bookView(p), options: THEO, prompt: "This is a live CRUDE order book. An extremely intelligent group of insider traders is trading aggressively in this market, and they are right. What is your theo?" }),
+    view: (p) => ({ type: "book", ...bookView(p), options: THEO, prompt: "This is a live order book. An extremely intelligent group of insider traders is trading aggressively in this market, and they are right. What is your theo?" }),
     clean: (v) => int(v, 0, 2),
     grade: (p, v) => ({ ok: v === 2, shown: v == null ? null : THEO[v], key: `${THEO[2]} (the insiders are lifting the ask)` }),
   },

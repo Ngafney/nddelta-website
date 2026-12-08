@@ -16,6 +16,8 @@ const STALL_MS = 45_000; // the longest the page can sit between questions (cove
 const MAX_BODY = 160_000;
 const SCHOOLS = ["nd.edu", "hcc-nd.edu", "saintmarys.edu"]; // Notre Dame, Holy Cross, Saint Mary's
 const INDEX = "lead:index";
+const LOG = "lead:log"; // one timeline of everything that happens, newest first
+const CLIENT_KINDS = ["error", "netfail", "offline", "leave", "whofail"]; // what the page itself may report
 const VISITS = "lead:visits"; // who opened the page and how far they got before starting, newest first
 const STAGES = ["open", "ready", "who"]; // opened the page, pressed "I'm ready", got past the name step
 // People who may take the application again, to test it (SHA-256 of the email). Starting again
@@ -252,6 +254,20 @@ async function allAttempts() {
   return raws.filter(Boolean).map((r) => JSON.parse(r));
 }
 
+/** Adds a line to the activity log. The log must never break an application, so a failed write is swallowed. */
+async function note(now, k, ip, x = {}) {
+  try {
+    await kv.pushCapped(LOG, { t: now, k, ip, ...x }, 8000);
+  } catch {}
+}
+
+/** The newest log lines, with the applicant's name and email filled in where the line names an attempt. */
+async function readLog(limit) {
+  const rows = (await kv.listAll(LOG)).slice(0, Number.isInteger(limit) ? Math.max(1, Math.min(2000, limit)) : 300);
+  const byId = new Map((await allAttempts()).map((a) => [a.id, a]));
+  return rows.map((r) => (r.id && byId.has(r.id) ? { ...r, email: r.email ?? byId.get(r.id).email, name: r.name ?? byId.get(r.id).name } : r));
+}
+
 /** How many browsers reached each step. Browsers, not people: the same person on a phone and a laptop counts twice. */
 async function funnel(attempts) {
   const v = await kv.listAll(VISITS);
@@ -275,85 +291,115 @@ export async function handle(method, route, body, meta = {}, nowArg) {
     case "POST visit": {
       rateLimit(`visit:${ip}`, 20, 60_000);
       const d = str(body.device, 40).replace(/[^a-z0-9]/gi, "");
-      if (STAGES.includes(body.stage) && d.length >= 6) await kv.pushCapped(VISITS, { t: now, d, s: body.stage }, 4000);
+      if (STAGES.includes(body.stage) && d.length >= 6) {
+        await kv.pushCapped(VISITS, { t: now, d, s: body.stage }, 4000);
+        await note(now, body.stage, ip, { d });
+      }
+      return { ok: true };
+    }
+
+    /** Things only the page can see: it was closed, a request failed, it hit an error. */
+    case "POST log": {
+      rateLimit(`log:${ip}`, 40, 60_000);
+      if (CLIENT_KINDS.includes(body.kind))
+        await note(now, body.kind, ip, {
+          d: str(body.device, 40),
+          id: typeof body.id === "string" && /^[a-f0-9]{20}$/.test(body.id) ? body.id : undefined,
+          stage: str(body.stage, 16),
+          no: Number.isInteger(body.no) ? body.no : undefined,
+          msg: str(body.msg, 300),
+          ago: num(body.ago, 0, 86_400_000) || undefined, // how long the page held this line before it could send it
+        });
       return { ok: true };
     }
 
     case "POST start": {
-      rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
-      const name = str(body.name, 60);
-      const email = str(body.email, 120).toLowerCase();
-      if (now >= CLOSES) throw http(403, "Applications closed on December 18.", "closed");
-      if (name.length < 2) throw http(400, "Enter your full name.", "name");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
-      if (email.includes("+")) throw http(400, "Use your plain school email address, without a + in it.", "email");
-      if (!SCHOOLS.includes(email.split("@")[1])) throw http(400, "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply.", "school");
-      if (!Object.hasOwn(ROLES, body.role)) throw http(400, "Pick the role you want.", "role");
-      const id = rid(10);
-      // a secret the page makes once and sends with every start, so a start whose reply got lost can be asked for again
-      const nonce = typeof body.nonce === "string" && /^[a-f0-9]{32,64}$/.test(body.nonce) ? sha(body.nonce) : null;
-      const eKey = emailKey(email);
-      if (isTester(email)) {
-        const old = await kv.get(emailKey(email));
-        if (old) await kv.del(attKey(old), emailKey(email), `${emailKey(email)}:v`, ...QUESTIONS.map((_, i) => monKey(old, i)));
+      try {
+        return await (async () => {
+          rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
+          const name = str(body.name, 60);
+          const email = str(body.email, 120).toLowerCase();
+          if (now >= CLOSES) throw http(403, "Applications closed on December 18.", "closed");
+          if (name.length < 2) throw http(400, "Enter your full name.", "name");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
+          if (email.includes("+")) throw http(400, "Use your plain school email address, without a + in it.", "email");
+          if (!SCHOOLS.includes(email.split("@")[1])) throw http(400, "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply.", "school");
+          if (!Object.hasOwn(ROLES, body.role)) throw http(400, "Pick the role you want.", "role");
+          const id = rid(10);
+          // a secret the page makes once and sends with every start, so a start whose reply got lost can be asked for again
+          const nonce = typeof body.nonce === "string" && /^[a-f0-9]{32,64}$/.test(body.nonce) ? sha(body.nonce) : null;
+          const eKey = emailKey(email);
+          if (isTester(email)) {
+            const old = await kv.get(emailKey(email));
+            if (old) await kv.del(attKey(old), emailKey(email), `${emailKey(email)}:v`, ...QUESTIONS.map((_, i) => monKey(old, i)));
+          }
+          const att = {
+            id,
+            nonce,
+            tok: rid(16),
+            name,
+            email,
+            role: body.role,
+            device: str(body.device, 40),
+            screen: str(body.screen, 40),
+            ua: str(meta.ua, 200),
+            ip,
+            createdAt: now,
+            params: makeParams(rnd),
+            cur: 0,
+            readyAt: now + GAP_MS,
+            issuedAt: null,
+            answers: [],
+            explains: [],
+            reloads: 0,
+          };
+          // Saved before the email is claimed, so a failed write can never leave an email used up with no attempt behind it.
+          await save(att);
+          let claim = await kv.casSet(eKey, `${eKey}:v`, "", id, "1");
+          if (!claim.ok) {
+            const old = await kv.get(eKey);
+            const prev = old ? await kv.getJSON(attKey(old)) : null;
+            if (!prev) {
+              // claimed with nothing behind it (a write failed part-way): free the email and claim it again
+              await kv.del(eKey, `${eKey}:v`);
+              claim = await kv.casSet(eKey, `${eKey}:v`, "", id, "1");
+            } else if (nonce && prev.nonce === nonce) {
+              // the same browser asking again because the first reply never reached it: hand back the attempt it already has
+              await kv.del(attKey(id));
+              if (!(await kv.listAll(INDEX)).some((x) => x.id === prev.id)) await kv.pushCapped(INDEX, { id: prev.id }, 5000);
+              const out = where(prev, now);
+              if (prev.dirty) await save(prev);
+              await note(now, "start-again", ip, { id: prev.id, email, name, d: str(body.device, 40) });
+              return { id: prev.id, tok: prev.tok, ...out };
+            }
+            if (!claim.ok) {
+              await kv.del(attKey(id));
+              throw http(409, "This email has already been used. Everyone gets one attempt.", "used");
+            }
+          }
+          await kv.pushCapped(INDEX, { id }, 5000);
+          await note(now, "start", ip, { id, email, name, d: att.device });
+          return { id, tok: att.tok, ...where(att, now) };
+        })();
+      } catch (e) {
+        await note(now, "start-refused", ip, { code: e.code ?? String(e.status ?? "error"), email: str(body.email, 120).toLowerCase(), name: str(body.name, 60), d: str(body.device, 40) });
+        throw e;
       }
-      const att = {
-        id,
-        nonce,
-        tok: rid(16),
-        name,
-        email,
-        role: body.role,
-        device: str(body.device, 40),
-        screen: str(body.screen, 40),
-        ua: str(meta.ua, 200),
-        ip,
-        createdAt: now,
-        params: makeParams(rnd),
-        cur: 0,
-        readyAt: now + GAP_MS,
-        issuedAt: null,
-        answers: [],
-        explains: [],
-        reloads: 0,
-      };
-      // Saved before the email is claimed, so a failed write can never leave an email used up with no attempt behind it.
-      await save(att);
-      let claim = await kv.casSet(eKey, `${eKey}:v`, "", id, "1");
-      if (!claim.ok) {
-        const old = await kv.get(eKey);
-        const prev = old ? await kv.getJSON(attKey(old)) : null;
-        if (!prev) {
-          // claimed with nothing behind it (a write failed part-way): free the email and claim it again
-          await kv.del(eKey, `${eKey}:v`);
-          claim = await kv.casSet(eKey, `${eKey}:v`, "", id, "1");
-        } else if (nonce && prev.nonce === nonce) {
-          // the same browser asking again because the first reply never reached it: hand back the attempt it already has
-          await kv.del(attKey(id));
-          if (!(await kv.listAll(INDEX)).some((x) => x.id === prev.id)) await kv.pushCapped(INDEX, { id: prev.id }, 5000);
-          const out = where(prev, now);
-          if (prev.dirty) await save(prev);
-          return { id: prev.id, tok: prev.tok, ...out };
-        }
-        if (!claim.ok) {
-          await kv.del(attKey(id));
-          throw http(409, "This email has already been used. Everyone gets one attempt.", "used");
-        }
-      }
-      await kv.pushCapped(INDEX, { id }, 5000);
-      return { id, tok: att.tok, ...where(att, now) };
     }
 
     /** "What now?" Asked after every gap, and when the page is reloaded: no clock ever stops. */
     case "POST next": {
       const att = await loadAttempt(body);
       rateLimit(`next:${att.id}`, 120, 60_000);
+      const was = !!att.doneAt;
+      if (body.resume === true) await note(now, was ? "reopen-finished" : "resume", ip, { id: att.id, q: numberOf(Math.min(att.cur, QUESTIONS.length - 1)) });
       if (body.resume === true && !att.doneAt) {
         att.reloads = (att.reloads ?? 0) + 1;
         att.dirty = true;
       }
       const out = where(att, now);
       if (att.dirty) await save(att);
+      if (!was && att.doneAt) await note(now, "finished", ip, { id: att.id });
       return out;
     }
 
@@ -361,9 +407,11 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       const att = await loadAttempt(body);
       rateLimit(`answer:${att.id}`, 120, 60_000);
       // not in a question, or a repeat of one already recorded (a double click, a retry): say where they are
+      const was = !!att.doneAt;
       if (!att.doneAt && att.issuedAt != null && body.i === att.cur) record(att, body.value, body.monitor, now, body.clock === true ? "clock" : "sent");
       const out = where(att, now);
       if (att.dirty) await save(att);
+      if (!was && att.doneAt) await note(now, "finished", ip, { id: att.id });
       return out;
     }
 
@@ -388,6 +436,16 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       for (const a of all) if (a.device) devices.set(a.device, (devices.get(a.device) ?? 0) + 1);
       for (const a of all) a.sharedDevice = (devices.get(a.device) ?? 0) > 1;
       return { applicants: all.map(({ rows, ...rest }) => rest), funnel: await funnel(raw), graded: GRADED, questions: QUESTIONS.filter((q) => q.id !== "review").map((q) => ({ id: q.id, label: q.label })) };
+    }
+
+    case "POST admin/log": {
+      requireAdmin(body, ip);
+      return { log: await readLog(body.limit) };
+    }
+
+    case "POST watch/log": {
+      requireWatch(body, ip);
+      return { log: await readLog(body.limit) };
     }
 
     // Finished applications that have not had their confirmation email yet: only what the email needs.

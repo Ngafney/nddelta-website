@@ -37,6 +37,30 @@ function startNonce() {
   memNonce = n;
   return n;
 }
+// What the page knows about itself, for the activity log on the host page.
+const ctx = { stage: "boot", no: 0, id: null };
+const QKEY = "delta-lead-logq";
+const APPLICANT = !/\/admin\/?$/.test(location.pathname) && !new URLSearchParams(location.search).has("replay");
+const post = (entry, keepalive) => fetch("/api/leadership/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...entry, ago: Date.now() - entry.at }), keepalive });
+/** Lines that could not be sent (no connection) wait in this browser and go out with the next one that works. */
+function flush() {
+  const q = read(QKEY);
+  if (!Array.isArray(q) || !q.length) return;
+  write(QKEY, null);
+  for (const e of q) post(e).catch(() => {});
+}
+function logEvent(kind, msg = "", keepalive = false) {
+  if (!APPLICANT) return;
+  const entry = { kind, msg: String(msg).slice(0, 300), device: deviceId(), id: ctx.id, stage: ctx.stage, no: ctx.no, at: Date.now() };
+  post(entry, keepalive)
+    .then((r) => (r.ok ? flush() : Promise.reject()))
+    .catch(() => write(QKEY, [...(read(QKEY) ?? []), entry].slice(-30)));
+}
+if (APPLICANT) {
+  window.addEventListener("error", (e) => logEvent("error", `${e.message} @ ${String(e.filename).split("/").pop()}:${e.lineno}`));
+  window.addEventListener("unhandledrejection", (e) => logEvent("error", `unhandled: ${e.reason?.message ?? e.reason}`));
+  window.addEventListener("pagehide", () => logEvent("leave", "", true));
+}
 // Tells the server how far this browser got before starting, once per step per page load.
 const tracked = new Set();
 function track(stage) {
@@ -84,6 +108,7 @@ export default function App() {
     if (r.done) return setStage("done");
     if (r.question) {
       live.current.no = r.question.no;
+      ctx.no = r.question.no;
       rec.current.begin();
       setQ(r.question);
       return setStage("quiz");
@@ -116,6 +141,7 @@ export default function App() {
           return boundary(await call("next", { ...live.current.cred, ...extra }));
         } catch (e) {
           if (e.status === 401) return boundary({ lost: true });
+          logEvent("netfail", `next, try ${tries + 1}: ${e.status ?? "no connection"}`);
           if (tries >= 3) return setStage("offline");
           await sleep(600 * (tries + 1));
         }
@@ -128,6 +154,7 @@ export default function App() {
     const c = read(KEY);
     call("info", null, "GET").then(setInfo, () => {});
     track("open");
+    flush();
     if (!c?.id) return setStage("intro");
     live.current.cred = c;
     setCred(c);
@@ -135,6 +162,11 @@ export default function App() {
     ask({ resume: true });
   }, [ask]);
   useEffect(boot, [boot]);
+  useEffect(() => {
+    ctx.stage = stage;
+    ctx.id = cred?.id ?? null;
+    if (stage === "offline") logEvent("offline");
+  }, [stage, cred]);
 
   const gapOver = useCallback(() => {
     if (live.current.away) {
@@ -210,6 +242,7 @@ export default function App() {
             onNext={() => (track("who"), setStage("confirm"))}
             onBack={() => setStage("intro")}
             onFail={(why) => {
+              logEvent("whofail", `${why} | typed: ${who.email}`);
               setNotice(why);
               setWho({ name: "", email: "", role: "" });
               setStage("intro");
@@ -387,6 +420,7 @@ function Confirm({ info, who, onBegun, onBack }) {
       const r = await call("start", { name: who.name, email: who.email, role: who.role, nonce: startNonce(), device: deviceId(), screen: `${screen.width}x${screen.height}` });
       onBegun({ id: r.id, tok: r.tok }, r);
     } catch (x) {
+      if (x.network) logEvent("netfail", "start: no connection");
       setErr(x.network ? "No connection. Nothing has started yet, so try again." : x.message);
       setBusy(false);
     }
@@ -485,6 +519,7 @@ function Quiz({ q, cred, rec, onAnswered }) {
           return onAnswered(r);
         } catch (e) {
           if (e.status === 401) return onAnswered({ lost: true });
+          if (tries < 4) logEvent("netfail", `answer ${q.no ?? ""}, try ${tries + 1}: ${e.status ?? "no connection"}`);
           if (tries >= 2) setStuck(true);
           await sleep(Math.min(3000, 500 * (tries + 1)));
         }
