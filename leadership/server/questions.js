@@ -99,7 +99,7 @@ const COMMIT = ["Barely", "A little", "Solid", "Very", "All in"];
  *   grade(p, v)    { ok: true | false | null (not graded), shown, key }
  *   step           not one of the numbered questions; when(att) says whether it is asked at all
  */
-const SNACKS = ["Crumbl cookies", "Pizza", "Donuts", "Chips and salsa"];
+const SNACKS = ["Crumbl cookies", "Goldfish and SkinnyPop", "Donuts", "Fruit snacks"];
 
 export const QUESTIONS = [
   {

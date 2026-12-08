@@ -219,7 +219,7 @@ function Intro({ info, notice, onReady }) {
         <div className="hero-copy">
           <h1>DELTA board application</h1>
           <p className="lede">
-            {info.questions} questions, about {span(info.seconds)}. You only get one attempt, so read this page before you start.
+            {info.questions} questions, about {Math.round(info.seconds / 60)} minutes. You only get one attempt, so read this page before you start.
           </p>
           <p className="deadline">
             {info.closed ? (
