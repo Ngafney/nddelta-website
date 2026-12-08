@@ -231,6 +231,7 @@ if (process.env.WATCH_KEY) {
   const w = await post("watch", key, t);
   assert.ok(w.waiting.length >= 1 && w.waiting.every((x) => x.email && x.id && !("tok" in x)));
   const one = w.waiting[0];
+  assert.ok(w.roster.length >= w.waiting.length && w.roster.every((x) => x.email && x.name && !("tok" in x) && !("by" in x) && !("ip" in x)));
   assert.ok(one.name.length > 1 && one.role.length > 1, "the feed carries the name and role for the notification email");
   assert.equal((await post("watch/ack", { ...key, id: one.id }, t)).ok, true);
   assert.ok(!(await post("watch", key, t)).waiting.some((x) => x.id === one.id));
