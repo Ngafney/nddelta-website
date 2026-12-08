@@ -24,8 +24,8 @@ function requireWatch(body, ip) {
   rateLimit(`watch:${ip}`, 20, 60_000, "Too many tries. Wait a minute.");
   throw http(401, "Wrong key.", "auth");
 }
-// Applications close at the end of 2026, Notre Dame time (midnight Eastern going into January 1).
-const CLOSES = Date.parse(process.env.LEADERSHIP_CLOSES || "2027-01-01T05:00:00Z");
+// Applications close Friday, December 18, 2026 at 11:59 PM, Notre Dame time (midnight Eastern going into the 19th).
+const CLOSES = Date.parse(process.env.LEADERSHIP_CLOSES || "2026-12-19T05:00:00Z");
 const attKey = (id) => `lead:att:${id}`;
 const monKey = (id, i) => `lead:mon:${id}:${i}`;
 const emailKey = (email) => `lead:email:${sha(email).slice(0, 32)}`;
@@ -262,7 +262,7 @@ export async function handle(method, route, body, meta = {}, nowArg) {
       rateLimit(`start:${ip}`, 40, 60_000, "Too many applications from this network. Wait a minute.");
       const name = str(body.name, 60);
       const email = str(body.email, 120).toLowerCase();
-      if (now >= CLOSES) throw http(403, "Applications closed at the end of 2026.", "closed");
+      if (now >= CLOSES) throw http(403, "Applications closed on December 18.", "closed");
       if (name.length < 2) throw http(400, "Enter your full name.", "name");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw http(400, "Enter a real email address.", "email");
       if (!SCHOOLS.includes(email.split("@")[1])) throw http(400, "You need an nd.edu, hcc-nd.edu or saintmarys.edu email address to apply.", "school");

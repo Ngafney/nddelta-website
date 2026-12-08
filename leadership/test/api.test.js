@@ -27,9 +27,9 @@ await fails(() => post("start", { name: "A", email: "a@nd.edu", role: "vp" }, T0
 await fails(() => post("start", { name: "Ann Lee", email: "nope", role: "vp" }, T0), 400, "email");
 await fails(() => post("start", { name: "Ann Lee", email: "ann@nd.edu", role: "boss" }, T0), 400, "role");
 await fails(() => post("start", { name: "Ann Lee", email: "ann@gmail.com", role: "vp" }, T0), 400, "school");
-await fails(() => post("start", { name: "Too Late", email: "late@nd.edu", role: "vp" }, Date.parse("2027-01-01T05:00:00Z")), 403, "closed");
-assert.equal((await handle("GET", "info", null, {}, Date.parse("2027-01-01T04:59:59Z"))).closed, false);
-assert.equal((await handle("GET", "info", null, {}, Date.parse("2027-01-01T05:00:00Z"))).closed, true);
+await fails(() => post("start", { name: "Too Late", email: "late@nd.edu", role: "vp" }, Date.parse("2026-12-19T05:00:00Z")), 403, "closed");
+assert.equal((await handle("GET", "info", null, {}, Date.parse("2026-12-19T04:59:59Z"))).closed, false);
+assert.equal((await handle("GET", "info", null, {}, Date.parse("2026-12-19T05:00:00Z"))).closed, true);
 await fails(() => post("start", { name: "Ann Lee", email: "ann@fake-nd.edu", role: "vp" }, T0), 400, "school");
 for (const e of ["x@hcc-nd.edu", "x@saintmarys.edu"]) assert.equal((await post("start", { name: "Other School", email: e, role: "vp" }, T0 - 1)).gap, 5000);
 const s = await post("start", { name: "Ann Lee", email: "Ann@ND.edu ", role: "trading", device: "d1" }, T0, { ip: "1.1.1.1" });

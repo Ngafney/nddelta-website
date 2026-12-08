@@ -223,10 +223,10 @@ function Intro({ info, notice, onReady }) {
           </p>
           <p className="deadline">
             {info.closed ? (
-              <b>Applications closed at the end of 2026.</b>
+              <b>Applications closed on December 18.</b>
             ) : (
               <>
-                <b>Applications close December 31, 2026.</b> Apply earlier for a better chance.
+                <b>Applications close Friday, December 18 at 11:59 PM.</b> Apply earlier for a better chance.
               </>
             )}
           </p>
