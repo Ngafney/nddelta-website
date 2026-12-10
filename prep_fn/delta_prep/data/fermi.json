@@ -1,17 +1,26 @@
 [
  {
-  "id": "fermi-earth-circumference",
-  "question": "What is the equatorial circumference of Earth, in kilometers?",
-  "unit": "km",
-  "truth": 40075.017,
-  "truth_note": "Equatorial circumference, Wikipedia Earth infobox",
-  "source_url": "https://en.wikipedia.org/wiki/Earth",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "A 1 km grid of degrees: 1 degree of latitude is about 111 km, times 360. Or recall the original meter definition (1e-7 of the pole-to-equator arc).",
+  "id": "fermi-gas-stations-us",
+  "question": "How many gas stations (retail fueling sites) are there in the United States?",
+  "unit": "stations",
+  "truth": 122620,
+  "truth_kind": "industry estimate",
+  "truth_note": "NACS: 122,620 US convenience stores that sell fuel at end of 2025 (of 151,975 c-stores in all). Truck stops and fuel-only sites may be counted differently.",
+  "source_url": "https://www.convenience.org/storecount",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NACS store count page, figure as of Dec 31, 2025. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Start from how many fill-ups the whole country needs per day, then ask how many one station can serve.",
+  "decomposition": [
+   "About 285 million registered vehicles, and a typical car fills up roughly once a week: about 40 million fill-ups per day.",
+   "A station with 8 to 12 pumps, each handling a car every 5 to 8 minutes for about 12 busy hours, serves roughly 300 to 400 fill-ups a day (many cars fill less than the full day).",
+   "40 million / 350 is about 115,000 stations.",
+   "Estimate about 115,000 versus the NACS reference of 122,620: within about 10 percent. Counts differ by definition (truck stops, marinas)."
+  ],
   "tags": [
-   "science",
-   "geography"
+   "interview",
+   "us-counts",
+   "retail",
+   "transport"
   ],
   "typical_log10_error_range": [
    0,
@@ -19,127 +28,534 @@
   ]
  },
  {
-  "id": "fermi-earth-mass",
-  "question": "What is the mass of Earth, in kilograms?",
-  "unit": "kg",
-  "truth": 5.97217e+24,
-  "truth_note": "Mass of Earth 5.97217e24 kg, Wikipedia Earth",
-  "source_url": "https://en.wikipedia.org/wiki/Earth",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-starbucks-us-stores",
+  "question": "How many Starbucks stores are there in the United States (company-operated plus licensed)?",
+  "unit": "stores",
+  "truth": 16864,
+  "truth_kind": "official statistic",
+  "truth_note": "Starbucks Q4 FY2025 earnings release: 16,864 stores in the US at the end of the fiscal year (Sep 28, 2025).",
+  "source_url": "https://investor.starbucks.com/news/financial-releases/news-details/2025/Starbucks-Reports-Q4-and-Full-Fiscal-Year-2025-Results/default.aspx",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Starbucks investor relations earnings release (company-reported, primary source). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Think of customers per store per day, and what fraction of the country walks in on a given day.",
+  "decomposition": [
+   "US population is about 340 million. Perhaps 10 percent buy from Starbucks in a given week, about 34 million people.",
+   "Those people average about 2 visits a week: roughly 70 million visits a week, or 10 million a day.",
+   "A typical store handles about 600 transactions a day (about 40 an hour over 15 hours).",
+   "10 million / 600 is about 16,700 stores.",
+   "Estimate about 17,000 versus 16,864 reported: very close, though some of that is luck in the assumptions."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "retail",
+   "food"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-walmart-us-stores",
+  "question": "How many Walmart-branded retail stores (Supercenters, discount stores, Neighborhood Markets and small formats, not Sam's Club) are there in the United States?",
+  "unit": "stores",
+  "truth": 4608,
+  "truth_kind": "official statistic",
+  "truth_note": "Walmart corporate location facts: 3,571 Supercenters + 349 discount stores + 676 Neighborhood Markets + 12 small formats = 4,608 (the page's US total of 5,211 also includes 603 Sam's Club units). Sum computed by us.",
+  "source_url": "https://corporate.walmart.com/about/location-facts",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Walmart corporate location-facts page; the 4,608 is our sum of the four Walmart-branded lines it lists. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Walmart stores are spread roughly by population. How many people does one store serve?",
+  "decomposition": [
+   "Walmart claims a large share of the grocery market, and most Americans live within a few miles of one.",
+   "A Supercenter draws from perhaps 60,000 to 80,000 people in a typical catchment.",
+   "340 million / 75,000 is about 4,500 stores, plus a few more small formats.",
+   "Estimate about 4,500 versus 4,608: close. Rural areas have a store per few thousand people while cities have one per 100,000, so the average hides a lot."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "retail"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.25
+  ]
+ },
+ {
+  "id": "fermi-costco-us-warehouses",
+  "question": "How many Costco warehouses are there in the United States and Puerto Rico?",
+  "unit": "warehouses",
+  "truth": 629,
+  "truth_kind": "official statistic",
+  "truth_note": "Costco FY2025 results release: 914 warehouses worldwide, including 629 in the United States and Puerto Rico.",
+  "source_url": "https://investor.costco.com/news/news-details/2025/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2025-Operating-Results/default.aspx",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Costco investor relations results release for fiscal 2025. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "A warehouse club needs a lot of members nearby. How many members per warehouse, and how many members in the country?",
+  "decomposition": [
+   "Costco has about 80 million paid household cards worldwide and roughly 55 to 60 million of those are in the US and Canada.",
+   "Cardholding households in the US: maybe 35 million of the 130 million households (a bit over a quarter).",
+   "A warehouse can support about 50,000 to 70,000 member households.",
+   "35 million / 60,000 is about 580 warehouses.",
+   "Estimate about 600 versus 629: good, though the membership numbers are assumptions from memory."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "retail"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-hospitals",
+  "question": "How many hospitals are there in the United States?",
+  "unit": "hospitals",
+  "truth": 6100,
+  "truth_kind": "industry estimate",
+  "truth_note": "American Hospital Association Fast Facts (2026 edition, 2024 survey data): 6,100 hospitals.",
+  "source_url": "https://www.aha.org/statistics/fast-facts-us-hospitals",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: AHA Fast Facts page. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "A hospital serves a catchment area. How many people per hospital in a typical county?",
+  "decomposition": [
+   "Roughly 3,100 counties, but many rural ones share or have one small hospital and big cities have dozens.",
+   "Alternative: one hospital per 50,000 to 60,000 people. 340 million / 55,000 is about 6,200.",
+   "Check with metro areas: a city of 1 million has maybe 15 to 20 hospitals, which is the same ratio.",
+   "Estimate about 6,000 versus 6,100 per AHA."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "health"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-pizzerias",
+  "question": "How many pizzerias (pizza restaurants) are there in the United States?",
+  "unit": "pizzerias",
+  "truth": 75736,
+  "truth_kind": "industry estimate",
+  "truth_note": "PMQ Pizza Magazine Pizza Power Report 2026 snapshot of the US pizza industry (2025): 75,736 pizzerias, attributed there to IBISWorld. Other counts (for example a Google Maps tally) are lower.",
+  "source_url": "https://www.pmq.com/pizza-power-report-2026-is-the-era-of-the-big-pizza-chains-coming-to-an-end/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: PMQ Pizza Power Report page; PMQ cites IBISWorld, so this is a trade estimate, not a census. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 4,
-  "reasoning_hint": "Mass = density x volume. Mean density is about 5.5 g/cm^3 and radius is about 6,400 km, so volume is 4/3 pi r^3.",
+  "step_hint": "Split into chains and independents, or estimate pizza demand per day and capacity per shop.",
+  "decomposition": [
+   "Chains: Domino's about 7,000, Pizza Hut about 6,500, Papa John's about 3,000, Little Caesars about 4,000, plus others: roughly 22,000 chain units.",
+   "Independents: a town of 20,000 has maybe 6 to 8 independent pizza places, so about 1 per 3,000 people.",
+   "340 million / 3,000 is about 110,000, which is too high; many places serve pizza as a side line, so count only 40 to 50 percent as pizzerias: about 50,000.",
+   "Chains plus independents: about 70,000 to 75,000.",
+   "Estimate about 72,000 versus 75,736 from PMQ."
+  ],
   "tags": [
-   "science"
+   "interview",
+   "us-counts",
+   "food",
+   "retail"
   ],
   "typical_log10_error_range": [
-   0.5,
-   2
-  ]
- },
- {
-  "id": "fermi-earth-age",
-  "question": "How old is Earth, in years?",
-  "unit": "years",
-  "truth": 4540000000.0,
-  "truth_note": "Age of Earth 4.54 +/- 0.04 billion years, Wikipedia Earth",
-  "source_url": "https://en.wikipedia.org/wiki/Earth",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "Universe is about 13.8 billion years old and the solar system formed roughly two-thirds of the way through its history.",
-  "tags": [
-   "science",
-   "history"
-  ],
-  "typical_log10_error_range": [
-   0,
+   0.05,
    0.4
   ]
  },
  {
-  "id": "fermi-moon-distance",
-  "question": "What is the average distance from Earth to the Moon, in kilometers?",
-  "unit": "km",
-  "truth": 384399,
-  "truth_note": "Semi-major axis of lunar orbit, Wikipedia Moon",
-  "source_url": "https://en.wikipedia.org/wiki/Moon",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Light takes about 1.3 seconds to travel from the Moon, and light moves about 300,000 km each second.",
+  "id": "fermi-us-golf-courses",
+  "question": "How many golf courses are there in the United States?",
+  "unit": "courses",
+  "truth": 15962,
+  "truth_kind": "industry estimate",
+  "truth_note": "National Golf Foundation (Feb 2025 article): 15,962 courses at 13,952 facilities. The count year is not stated on the page, probably end of 2024.",
+  "source_url": "https://www.ngf.org/short-game/golfs-course-correction-is-over/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NGF article read directly; NGF is the industry body that tracks courses. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "How many golfers are there and how many rounds can one course host a year?",
+  "decomposition": [
+   "About 25 to 30 million Americans golf at least once a year, and they play about 500 million rounds in total (most play only a few times).",
+   "A course sees about 30,000 rounds a year (roughly 100 on a typical day, more in summer, fewer in winter).",
+   "500 million / 30,000 would be about 16,000 courses.",
+   "Estimate about 16,000 versus 15,962 (courses; the number of facilities is 13,952 because some have multiple courses)."
+  ],
   "tags": [
-   "science"
+   "interview",
+   "us-counts",
+   "leisure"
   ],
   "typical_log10_error_range": [
    0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-hotel-rooms",
+  "question": "How many hotel and motel guest rooms are there in the United States?",
+  "unit": "rooms",
+  "truth": 5700000,
+  "truth_kind": "industry estimate",
+  "truth_note": "American Hotel and Lodging Association: 64,000+ lodging properties and 5.7 million guest rooms (page undated, copyright 2026). Definitions differ: older AHLA series counting only properties of 15 or more rooms gave about 5.0 million.",
+  "source_url": "https://www.ahla.com/node/2636",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: AHLA page read directly; definitions of 'hotel' vary across sources. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Estimate hotel nights sold per year from trips, then divide by 365 and by an occupancy rate.",
+  "decomposition": [
+   "Americans take about 1.7 billion person-trips a year; maybe 500 million of those involve a paid room.",
+   "Each such trip averages 2.5 people in one room: about 200 million room-stays, each about 2.5 nights, so 500 million room-nights from leisure, plus business and group travel, say 900 million room-nights in total.",
+   "Average occupancy is about 63 percent, so rooms needed = 900 million / (365 x 0.63) is about 3.9 million.",
+   "Add motels, B&Bs and other lodging: roughly 5 million.",
+   "Estimate about 5 million versus AHLA's 5.7 million."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "travel"
+  ],
+  "typical_log10_error_range": [
+   0.05,
    0.4
   ]
  },
  {
-  "id": "fermi-moon-diameter",
-  "question": "What is the mean diameter of the Moon, in kilometers?",
-  "unit": "km",
-  "truth": 3474,
-  "truth_note": "Lead gives diameter 3,474 km (mean radius 1,737.4 km), Wikipedia Moon",
-  "source_url": "https://en.wikipedia.org/wiki/Moon",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "The Moon spans roughly the width of Australia or the continental US. It is about a quarter of Earth's diameter.",
+  "id": "fermi-us-movie-screens",
+  "question": "How many movie screens are there in the United States?",
+  "unit": "screens",
+  "truth": 31000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Cinema United (formerly NATO): more than 31,000 movie screens in all 50 states. Another report puts the figure at 32,000+; the range is 31,000 to 32,000.",
+  "source_url": "https://cinemaunited.org",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Cinema United (theater trade association) website; figure stated as 'more than 31,000'. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Estimate annual tickets sold, then seats needed per screen.",
+  "decomposition": [
+   "Annual US box office is about 800 million to 900 million tickets in a post-pandemic year.",
+   "A screen has about 150 seats and is full maybe 15 percent of the time on average (about 4 shows a day at 25 percent, plus empties).",
+   "Tickets per screen per year: 150 seats x 4 shows x 365 days x about 15 percent = about 33,000.",
+   "850 million / 33,000 is about 26,000 screens.",
+   "Estimate about 26,000 to 30,000 versus 31,000+ reported."
+  ],
   "tags": [
-   "science"
+   "interview",
+   "us-counts",
+   "leisure"
   ],
   "typical_log10_error_range": [
-   0.1,
+   0.02,
+   0.35
+  ]
+ },
+ {
+  "id": "fermi-us-dentists",
+  "question": "How many dentists are employed in the United States?",
+  "unit": "dentists",
+  "truth": 161400,
+  "truth_kind": "official statistic",
+  "truth_note": "BLS Occupational Outlook Handbook: dentists held about 161,400 jobs in 2025 (includes specialists; a snippet reported about 149,300 for 2024, so check method before comparing years).",
+  "source_url": "https://www.bls.gov/ooh/healthcare/dentists.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: BLS Occupational Outlook Handbook page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Estimate dental visits per year, then visits per dentist per day.",
+  "decomposition": [
+   "About 65 percent of Americans see a dentist at least once a year, and many go twice: roughly 340 million x 0.65 x 1.7 = about 375 million visits.",
+   "A dentist sees about 10 patients a day over about 230 working days: roughly 2,300 visits a year.",
+   "375 million / 2,300 is about 163,000 dentists (assistants and hygienists handle many cleanings, so maybe lower).",
+   "Estimate about 150,000 to 160,000 versus BLS's 161,400."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "health",
+   "jobs"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.25
+  ]
+ },
+ {
+  "id": "fermi-us-veterinarians",
+  "question": "How many veterinarians work in the United States?",
+  "unit": "veterinarians",
+  "truth": 91100,
+  "truth_kind": "official statistic",
+  "truth_note": "BLS Occupational Outlook Handbook: veterinarians held about 91,100 jobs in 2025.",
+  "source_url": "https://www.bls.gov/ooh/healthcare/veterinarians.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: BLS Occupational Outlook Handbook page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Count pets, then vet visits per pet per year, then visits per vet per day.",
+  "decomposition": [
+   "About 90 million dogs and 75 million cats, say 165 million pets that see a vet; about 75 percent of them go at least once a year.",
+   "Average maybe 1.5 visits per treated pet a year: 165 million x 0.75 x 1.5 = about 185 million visits.",
+   "A vet sees about 15 pets a day over about 230 days: roughly 3,500 visits a year.",
+   "185 million / 3,500 is about 53,000, then add farm and large-animal vets, shelters and research: about 70,000 to 90,000.",
+   "Estimate about 80,000 versus BLS 91,100."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "health",
+   "jobs"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-us-lawyers",
+  "question": "How many lawyers are there in the United States?",
+  "unit": "lawyers",
+  "truth": 1370000,
+  "truth_kind": "industry estimate",
+  "truth_note": "American Bar Association profile of the legal profession: about 1.37 million US lawyers in 2025 (about 1.35 million in 2024), as quoted by the ABA Journal and AALS TaxProf Blog. ABA's own page returned an access error when we tried it.",
+  "source_url": "https://www.abajournal.com/web/article/number-of-u.s-lawyers-increases-over-10-year-period-aba-report-says",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: ABA Journal article, quoting the ABA lawyer-population survey (read directly; ABA's own page was not accessible to us). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Count lawyers per capita using a place you know, or count law-school graduates per year times career length.",
+  "decomposition": [
+   "US law schools graduate about 35,000 JDs per year (about 200 schools x 175 graduates).",
+   "A career lasts about 40 years, so if the flow were steady, the stock is about 35,000 x 40 = 1.4 million.",
+   "Sanity check: that is about 1 lawyer per 250 people, which seems plausible (more than doctors per capita).",
+   "Estimate about 1.4 million versus ABA's 1.37 million."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "jobs"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.25
+  ]
+ },
+ {
+  "id": "fermi-us-coffee-shops",
+  "question": "How many snack and nonalcoholic beverage bars (coffee shops, juice bars, ice cream and cookie shops) are there in the United States?",
+  "unit": "establishments",
+  "truth": 85140,
+  "truth_kind": "industry estimate",
+  "truth_note": "Census County Business Patterns 2023 NAICS 722515 (Snack and Nonalcoholic Beverage Bars): 85,140 establishments. We read this number on a republishing site (Vanta Insights) and could not open the Census table itself. The category is broader than coffee shops.",
+  "source_url": "https://vantainsights.com/reports/722515-snack-nonalcoholic-beverage-bars",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Second-hand republication of Census County Business Patterns data (Census tables were not accessible to us); category includes more than coffee. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Think of how many coffee drinkers are served per shop and add the other beverage and snack shops.",
+  "decomposition": [
+   "Starbucks has about 17,000 US stores; Dunkin about 9,500; together with McDonald's-type coffee sales they are only part of the market.",
+   "Independent coffee shops: roughly 1 per 6,000 people in a typical town, so about 55,000 nationwide.",
+   "Add juice bars, ice cream, bakeries and cookie shops: another 15,000 to 20,000.",
+   "17,000 + 9,500 + 40,000 independents + 20,000 others is about 85,000 to 90,000.",
+   "Estimate about 90,000 versus the Census-based 85,140."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "food",
+   "retail"
+  ],
+  "typical_log10_error_range": [
+   0.05,
    0.5
   ]
  },
  {
-  "id": "fermi-sun-diameter",
-  "question": "What is the mean diameter of the Sun, in kilometers?",
-  "unit": "km",
-  "truth": 1391400,
-  "truth_note": "Mean diameter about 1,391,400 km, Wikipedia Sun",
-  "source_url": "https://en.wikipedia.org/wiki/Sun",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-beauty-salons",
+  "question": "How many employer beauty salon establishments (NAICS 812112) are there in the United States?",
+  "unit": "establishments",
+  "truth": 84176,
+  "truth_kind": "industry estimate",
+  "truth_note": "Census County Business Patterns 2023, NAICS 812112 beauty salons with employees: 84,176. Read on a republishing site (Start Business By State); not the Census table. Nonemployer salons and barber shops are many more.",
+  "source_url": "https://startbusinessbystate.com/salon-industry-statistics/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Second-hand republication of Census County Business Patterns data; employer firms only. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "The Sun is about 109 times Earth's diameter, and the Moon (400x closer) just covers it in the sky, so Sun/Moon diameter is about 400.",
+  "step_hint": "Estimate haircuts per year, and how many a stylist and a salon can do.",
+  "decomposition": [
+   "340 million people, about 6 haircuts a year each: roughly 2 billion cuts and styles a year (including coloring, which counts as one visit).",
+   "A stylist does about 8 clients a day for about 250 days: 2,000 per year; so about 1 million stylists.",
+   "An employer salon has about 5 stylists on average (many stylists are booth renters, so count 3 to 4 per shop): about 250,000 to 300,000 salons in total.",
+   "Many are one-person nonemployer businesses, so employer salons are only about a third of the total.",
+   "Estimate about 90,000 employer salons versus 84,176."
+  ],
   "tags": [
-   "science"
+   "interview",
+   "us-counts",
+   "services",
+   "retail"
   ],
   "typical_log10_error_range": [
-   0.2,
-   0.8
+   0.05,
+   0.5
   ]
  },
  {
-  "id": "fermi-sun-mass",
-  "question": "What is the mass of the Sun, in kilograms?",
-  "unit": "kg",
-  "truth": 1.988475e+30,
-  "truth_note": "Mass of Sun 1.988475e30 kg, Wikipedia Sun",
-  "source_url": "https://en.wikipedia.org/wiki/Sun",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-public-libraries",
+  "question": "How many public library outlets (central libraries, branches and bookmobiles) are there in the 50 US states and DC?",
+  "unit": "outlets",
+  "truth": 17351,
+  "truth_kind": "official statistic",
+  "truth_note": "IMLS Public Libraries Survey FY2023 documentation (released Aug 2025): 17,351 active outlets in the 50 states and DC, run by 9,252 library systems (administrative entities).",
+  "source_url": "https://www.imls.gov/sites/default/files/2025-08/fy23_pls_Documentation_Formatted.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: IMLS FY2023 survey documentation PDF, read directly. Note libraries (administrative entities) and outlets are different counts. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Think of how many people one branch serves in a town, and add rural libraries.",
+  "decomposition": [
+   "About 19,000 incorporated places and most towns above 2,500 people have a library; a mid-sized city of 100,000 has a main library plus about 5 branches.",
+   "Cities and suburbs: 250 million people / 25,000 per branch is about 10,000 outlets.",
+   "Rural and small town areas: about 60 million people, one small library per 8,000 people, about 7,500 outlets.",
+   "Estimate about 17,500 versus the reference 17,351."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "public"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-congregations",
+  "question": "How many religious congregations (churches, synagogues, mosques, temples) are there in the United States?",
+  "unit": "congregations",
+  "truth": 373000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Hartford Institute for Religion Research: roughly 373,000 religious congregations (the 2020 US Religion Census counted 356,642). No official register exists; credible figures run from about 350,000 to 375,000.",
+  "source_url": "https://hirr.hartfordinternational.edu/?p=40",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Hartford Institute page read directly; it cites congregational surveys and the US Religion Census. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "About what share of Americans attend, and how many people does a typical congregation have?",
+  "decomposition": [
+   "About 30 percent of Americans attend religious services at least monthly: about 100 million people.",
+   "Median congregation is small, about 70 regular attenders, though the average is higher (about 200) because of megachurches.",
+   "Using a typical 150 to 250 regular attenders: 100 million / 250 is about 400,000.",
+   "Check: 1 per 1,000 people is a rule of thumb for small towns, giving 340,000.",
+   "Estimate about 350,000 to 400,000 versus the reference 373,000."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "society"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-cell-sites",
+  "question": "At the end of 2021, how many operational cell sites (towers and rooftop sites) did US wireless carriers have?",
+  "unit": "cell sites",
+  "truth": 418887,
+  "truth_kind": "industry estimate",
+  "truth_note": "Light Reading, quoting CTIA: 'By the end of 2021, there were 418,887 operational cell sites across the nation.' CTIA reported more than 15,000 new towers activated in 2024, so the current number is higher. Counts include small cells and repeaters.",
+  "source_url": "https://www.lightreading.com/5g/us-cell-site-count-nears-half-million/d/d-id/780371",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Light Reading article quoting the CTIA annual survey (read directly); newer CTIA totals were not accessible to us. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 5,
+  "step_hint": "Cell sites are set by coverage area in rural areas and by traffic in cities. Estimate each separately.",
+  "decomposition": [
+   "Rural and suburban coverage: the US is about 3.8 million square miles but the populated, covered area is maybe 1.5 million; a macro tower covers about 10 square miles, so about 150,000 towers.",
+   "Urban capacity: 270 million metro residents, one carrier site serves about 2,500 people in dense areas: 108,000 sites per carrier.",
+   "With three national carriers (and a fourth smaller one), sites are mostly separate towers or antennas on shared towers; counting each carrier's site as a cell site gives roughly 2.5 times the single-carrier number in cities, but rural sites are shared more.",
+   "Rough total: 150,000 rural plus about 250,000 urban carrier-sites is about 400,000.",
+   "Estimate about 400,000 versus the reference 418,887."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "infrastructure",
+   "tech"
+  ],
+  "typical_log10_error_range": [
+   0.05,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-us-traffic-signals",
+  "question": "About how many traffic signals (signalized intersections) are there in the United States?",
+  "unit": "signals",
+  "truth": 327860,
+  "truth_kind": "industry estimate",
+  "truth_note": "National Operations Center of Excellence (NTOC) benchmarking report: 'the estimated 327,860 signals in the United States in 2018'. No one maintains a full count, so quote about 330,000.",
+  "source_url": "https://transportationops.org/trafficsignals/benchmarkingreport",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NTOC traffic signal benchmarking report page read directly; an estimate, not a census. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 5,
+  "step_hint": "Signals are mostly in towns and cities. Think of how many intersections a city has per person.",
+  "decomposition": [
+   "A mid-sized city of 100,000 has about 150 to 250 signalized intersections, say 200: 1 per 500 people.",
+   "About 80 percent of Americans live in urban areas: 270 million / 500 is about 540,000, but suburbs and small towns have fewer signals: use 1 per 800 people.",
+   "270 million / 800 is about 340,000.",
+   "Add a small number for rural intersections: about 345,000.",
+   "Estimate about 340,000 versus 327,860 in the NTOC report."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "infrastructure",
+   "transport"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.35
+  ]
+ },
+ {
+  "id": "fermi-us-fire-stations",
+  "question": "How many fire stations are there in the United States (among registered fire departments)?",
+  "unit": "fire stations",
+  "truth": 52309,
+  "truth_kind": "official statistic",
+  "truth_note": "US Fire Administration registry summary (Jan 2024): the 27,166 registered departments (about 92 percent of the NFPA-estimated 29,452) represent 52,309 fire stations. The true total is slightly higher.",
+  "source_url": "https://www.usfa.fema.gov/downloads/pdf/registry-summary-2024.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: USFA National Fire Department Registry summary PDF (text extracted and read). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "A station covers a response area sized for about 4 to 6 minute arrival. How many people or square miles per station?",
+  "decomposition": [
+   "An urban station covers about 5 to 10 square miles and 20,000 to 30,000 people, because that fits a 4 minute response.",
+   "Urban areas hold about 270 million people: 270 million / 25,000 is about 10,800 stations.",
+   "Rural and volunteer departments: about 65 million people in thousands of small towns, one small station per 1,500 people: 40,000+ stations.",
+   "10,800 + 40,000 is about 50,000.",
+   "Estimate about 50,000 versus the registry's 52,309."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "public",
+   "infrastructure"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-bridges",
+  "question": "How many highway bridges are in the National Bridge Inventory (spans over 20 feet) in the United States?",
+  "unit": "bridges",
+  "truth": 623218,
+  "truth_kind": "official statistic",
+  "truth_note": "FHWA National Bridge Inventory 2024 condition summary: 623,218 bridges in all. (Value read by our fetch tool from the table's total row.)",
+  "source_url": "https://www.fhwa.dot.gov/Bridge/nbi/no10/condition24.cfm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: FHWA NBI condition table, 2024, read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 4,
-  "reasoning_hint": "The Sun holds about 99.8% of the solar system's mass and is roughly 330,000 times Earth's mass.",
-  "tags": [
-   "science"
+  "step_hint": "Bridges are tied to road length. How many miles of road per bridge crossing?",
+  "decomposition": [
+   "The US has about 4.2 million miles of public roads, most are local streets.",
+   "A bridge over a stream, road or rail appears about once per 7 miles of road on average (every 7 miles is about 4 bridges per 28 miles).",
+   "4.2 million / 7 is about 600,000 bridges.",
+   "Estimate about 600,000 versus the NBI's 623,218."
   ],
-  "typical_log10_error_range": [
-   0.5,
-   2
-  ]
- },
- {
-  "id": "fermi-speed-of-light",
-  "question": "What is the speed of light in a vacuum, in meters per second?",
-  "unit": "m/s",
-  "truth": 299792458,
-  "truth_note": "Exact by definition of the meter, Wikipedia Speed of light",
-  "source_url": "https://en.wikipedia.org/wiki/Speed_of_light",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Light circles the Earth about 7.5 times per second. Earth's circumference is about 40,000 km.",
   "tags": [
-   "science",
-   "physics"
+   "interview",
+   "us-counts",
+   "infrastructure",
+   "transport"
   ],
   "typical_log10_error_range": [
    0,
@@ -147,130 +563,82 @@
   ]
  },
  {
-  "id": "fermi-speed-of-sound",
-  "question": "What is the speed of sound in dry air at 20 degrees Celsius, in meters per second?",
-  "unit": "m/s",
-  "truth": 343,
-  "truth_note": "About 343 m/s (343.2 in standard atmosphere table), Wikipedia Speed of sound",
-  "source_url": "https://en.wikipedia.org/wiki/Speed_of_sound",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "You count about 3 seconds per kilometer between lightning and thunder.",
-  "tags": [
-   "science",
-   "physics"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-human-genome",
-  "question": "How many base pairs are in the haploid human reference genome (GRCh38)?",
-  "unit": "base pairs",
-  "truth": 3100000000.0,
-  "truth_note": "About 3.1 billion base pairs, Wikipedia Human genome",
-  "source_url": "https://en.wikipedia.org/wiki/Human_genome",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-public-airports",
+  "question": "How many public-use airports are there in the United States?",
+  "unit": "airports",
+  "truth": 5146,
+  "truth_kind": "official statistic",
+  "truth_note": "FAA Air Traffic by the Numbers FY2024: 19,482 airports in all, of which 5,146 are public use and 14,336 private use. Most public-use airports are small general aviation fields.",
+  "source_url": "https://www.faa.gov/air_traffic/by_the_numbers/air-traffic-by-the-numbers-FY2024.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: FAA Air Traffic by the Numbers FY2024 PDF (downloaded and read). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "23 chromosomes of average length about 130 million bases each.",
+  "step_hint": "Separate big commercial airports from small general-aviation fields.",
+  "decomposition": [
+   "About 380 commercial service airports (about 30 large hubs and more medium and small).",
+   "General aviation: about 3,000 counties and most have at least one public airstrip, plus larger counties with several: about 4,000 to 5,000.",
+   "Add heliports and seaplane bases that count as public-use: a few hundred.",
+   "Estimate about 5,000 versus the FAA's 5,146."
+  ],
   "tags": [
-   "science",
-   "biology"
+   "interview",
+   "us-counts",
+   "infrastructure",
+   "travel"
   ],
   "typical_log10_error_range": [
-   0.2,
-   1
+   0,
+   0.25
   ]
  },
  {
-  "id": "fermi-universe-age",
-  "question": "How old is the universe according to the Planck 2018 results, in years?",
-  "unit": "years",
-  "truth": 13787000000.0,
-  "truth_note": "Planck 2018: 13.787 +/- 0.020 billion years, Wikipedia Age of the universe",
-  "source_url": "https://en.wikipedia.org/wiki/Age_of_the_universe",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-road-miles",
+  "question": "How many miles of public roads are there in the United States (centerline miles, not lane miles)?",
+  "unit": "miles",
+  "truth": 4199208,
+  "truth_kind": "official statistic",
+  "truth_note": "FHWA Highway Statistics 2023, Table HM-10: 4,199,208 public road miles (US total, excluding Puerto Rico). Lane miles are a different and much larger figure.",
+  "source_url": "https://www.fhwa.dot.gov/policyinformation/statistics/2023/hm10.cfm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: FHWA Highway Statistics table HM-10 read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Think of a grid: miles of road per square mile of land, and how much of the land is developed.",
+  "decomposition": [
+   "US land area is about 3.5 million square miles.",
+   "Developed and farmed land has a road grid of roughly 1 mile spacing: about 2 miles of road per square mile. Wilderness and mountains have nearly none.",
+   "Say 2 million square miles have a mile-grid of roads (2 miles each) = 4 million miles; empty areas add little.",
+   "Estimate about 4 million versus FHWA's 4.2 million."
+  ],
+  "tags": [
+   "interview",
+   "us-counts",
+   "infrastructure",
+   "transport"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-registered-vehicles",
+  "question": "How many motor vehicles are registered in the United States?",
+  "unit": "vehicles",
+  "truth": 284600000,
+  "truth_kind": "official statistic",
+  "truth_note": "FHWA Highway Statistics 2023 Table MV-1: about 284.6 million registered motor vehicles (cars, trucks, buses, motorcycles; 279.9 million excluding publicly owned). Extracted from a PDF table, so the exact digits are approximate.",
+  "source_url": "https://www.fhwa.dot.gov/policyinformation/statistics/2023/pdf/mv1.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: FHWA Table MV-1 PDF (downloaded; the all-vehicles columns were identified by position). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 2,
-  "reasoning_hint": "Hubble constant is about 70 km/s per megaparsec, so 1/H is about 14 billion years.",
-  "tags": [
-   "science"
+  "step_hint": "Households are the easy unit: vehicles per household plus fleets.",
+  "decomposition": [
+   "About 131 million US households, averaging about 1.9 vehicles each: roughly 250 million household vehicles.",
+   "Add commercial fleets, buses and trucks (about 15 million), motorcycles (about 8 million) and trailers or government fleets.",
+   "250 + 15 + 8 + 10 is about 283 million.",
+   "Estimate about 280 million versus FHWA's 284.6 million."
   ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-elements-count",
-  "question": "How many chemical elements are recognized by IUPAC (as of 2026)?",
-  "unit": "elements",
-  "truth": 118,
-  "truth_note": "118 elements recognized (since 2016), Wikipedia Chemical element",
-  "source_url": "https://en.wikipedia.org/wiki/Chemical_element",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "The periodic table has 7 rows; count the row lengths 2, 8, 8, 18, 18, 32, 32 less the missing end of the last row.",
   "tags": [
-   "science",
-   "chemistry"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-pacific-area",
-  "question": "What is the surface area of the Pacific Ocean, in square kilometers?",
-  "unit": "km^2",
-  "truth": 165250000,
-  "truth_note": "165,250,000 km^2, Wikipedia Pacific Ocean",
-  "source_url": "https://en.wikipedia.org/wiki/Pacific_Ocean",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Earth's surface is 510 million km^2, about 71% ocean, and the Pacific is roughly a third of Earth's surface.",
-  "tags": [
-   "geography",
-   "science"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.6
-  ]
- },
- {
-  "id": "fermi-challenger-deep",
-  "question": "How deep is the Challenger Deep (deepest known point in the ocean), in meters?",
-  "unit": "meters",
-  "truth": 10935,
-  "truth_note": "10,935 m +/- 6 m (Greenaway et al. 2021 survey), Wikipedia Challenger Deep",
-  "source_url": "https://en.wikipedia.org/wiki/Challenger_Deep",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "Mount Everest is about 8.8 km tall and the trench is deeper than Everest is high.",
-  "tags": [
-   "geography",
-   "science"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-everest-height",
-  "question": "How tall is Mount Everest above sea level (2020 official survey), in meters?",
-  "unit": "meters",
-  "truth": 8848.86,
-  "truth_note": "Joint Nepal-China 2020 survey: 8,848.86 m, Wikipedia Mount Everest",
-  "source_url": "https://en.wikipedia.org/wiki/Mount_Everest",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Commercial jets cruise at about 11 km; Everest is about 80% of that.",
-  "tags": [
-   "geography"
+   "interview",
+   "us-counts",
+   "transport"
   ],
   "typical_log10_error_range": [
    0,
@@ -278,54 +646,114 @@
   ]
  },
  {
-  "id": "fermi-kilimanjaro-height",
-  "question": "How tall is Mount Kilimanjaro (Uhuru Peak) above sea level, in meters?",
-  "unit": "meters",
-  "truth": 5895,
-  "truth_note": "Uhuru Peak 5,895 m, Wikipedia Mount Kilimanjaro",
-  "source_url": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "Tallest peak in Africa; it is roughly two thirds of Everest's height.",
+  "id": "fermi-us-ev-charging-ports",
+  "question": "How many EV charging ports (all levels) does the US Department of Energy's station locator list in the US?",
+  "unit": "ports",
+  "truth": 267873,
+  "truth_kind": "official statistic",
+  "truth_note": "DOE Alternative Fuels Data Center station counts page (December 2026): 84,826 station locations with 267,873 ports (685 Level 1, 185,531 Level 2, 81,645 DC fast). We could not confirm whether the table is public-only or includes private stations.",
+  "source_url": "https://afdc.energy.gov/stations/states",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: DOE AFDC page read directly; count changes weekly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Estimate how many EVs there are, then how many cars share a charger.",
+  "decomposition": [
+   "About 6 million EVs on US roads, and about 80 percent of charging happens at home.",
+   "Public charging need: 20 percent of charging for 6 million cars. Rule of thumb is about 20 to 25 EVs per public port.",
+   "6 million / 22 is about 270,000 ports.",
+   "Estimate about 270,000 versus DOE's 267,873."
+  ],
   "tags": [
-   "geography"
+   "interview",
+   "us-counts",
+   "transport",
+   "tech"
   ],
   "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-nile-length",
-  "question": "How long is the Nile, in kilometers (2009 satellite-based measurement)?",
-  "unit": "km",
-  "truth": 7088,
-  "truth_note": "7,088 km (4,404 mi), Wikipedia Nile",
-  "source_url": "https://en.wikipedia.org/wiki/Nile",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Egypt to the Great Lakes region is about 35 degrees of latitude, about 3,900 km straight, and rivers wiggle by about 1.5-2x.",
-  "tags": [
-   "geography"
-  ],
-  "typical_log10_error_range": [
-   0,
+   0.02,
    0.4
   ]
  },
  {
-  "id": "fermi-great-wall-length",
-  "question": "What is the total length of the Great Wall of China including all branches (2012 official survey), in kilometers?",
-  "unit": "km",
-  "truth": 21196.18,
-  "truth_note": "21,196.18 km (13,170.70 mi), 2012 China NCHA survey, Wikipedia Great Wall of China",
-  "source_url": "https://en.wikipedia.org/wiki/Great_Wall_of_China",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-school-buses",
+  "question": "How many school buses are registered in the United States?",
+  "unit": "buses",
+  "truth": 424199,
+  "truth_kind": "official statistic",
+  "truth_note": "FHWA Highway Statistics 2023 Table MV-10: 424,199 registered school buses (state-reported; data are incomplete in some states). The commonly cited figure of about 480,000 is not sourced here.",
+  "source_url": "https://www.fhwa.dot.gov/policyinformation/statistics/2023/mv10.cfm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: FHWA table MV-10 read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "China is about 5,000 km wide; walls built across many dynasties with branches might be several times that.",
+  "step_hint": "How many kids ride a bus, and how many seats and trips does one bus run?",
+  "decomposition": [
+   "About 49 million public school students; about half ride a bus: 25 million riders.",
+   "A bus holds about 60 kids but each route only fills it to about 45 on average, and each bus runs about 2 routes in the morning and afternoon.",
+   "25 million / (45 x 1.5 routes) is about 370,000 buses.",
+   "Add spares and special-needs buses: about 420,000.",
+   "Estimate about 400,000 versus FHWA's 424,199."
+  ],
   "tags": [
-   "geography",
-   "history"
+   "interview",
+   "us-counts",
+   "transport",
+   "education"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.35
+  ]
+ },
+ {
+  "id": "fermi-nyc-elevator-devices",
+  "question": "How many elevators and similar devices (escalators, dumbwaiters, and so on) were under NYC Department of Buildings oversight around 2017?",
+  "unit": "devices",
+  "truth": 84000,
+  "truth_kind": "official statistic",
+  "truth_note": "NYC Department of Buildings elevator report press release (April 2018): 'the city's 84,000+ elevator devices'. The figure includes escalators, freight and other devices, not only passenger elevators.",
+  "source_url": "https://www.nyc.gov/site/buildings/dob/pr-elevators-report.page",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NYC DOB press release page read directly; the passenger-only number was not on the page. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 5,
+  "step_hint": "How many large buildings, and how many elevators per building? Do not forget low-rises.",
+  "decomposition": [
+   "NYC has about 1.1 million buildings, but only about 15 percent are 4 stories or higher, and most low-rises have no elevator.",
+   "Mid and high-rises: perhaps 80,000 buildings of 4 or more stories, but they vary from 1 elevator (walk-up with a lift) to 60 (office towers); average about 0.8 passenger elevators per building across all those, giving about 64,000.",
+   "Add freight, escalators, dumbwaiters and wheelchair lifts: about 30 percent more.",
+   "Estimate about 80,000 versus the DOB's 84,000+."
+  ],
+  "tags": [
+   "interview",
+   "local",
+   "nyc",
+   "infrastructure"
+  ],
+  "typical_log10_error_range": [
+   0.05,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-piano-tuners-chicago",
+  "question": "How many musical instrument repairers and tuners (mostly piano tuners) are employed in the Chicago metro area?",
+  "unit": "people",
+  "truth": 350,
+  "truth_kind": "official statistic",
+  "truth_note": "BLS OEWS May 2023, occupation 49-9063 (musical instrument repairers and tuners) in Chicago-Naperville-Elgin: 350 employed (national: 6,170). OEWS counts wage and salary jobs only, so self-employed tuners are missing and the true count is higher.",
+  "source_url": "https://www.bls.gov/oes/2023/May/oes499063.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: BLS OEWS occupation page read directly; this is the classic Fermi question, answered here with the closest official statistic. May 2025 metro tables were not accessible to us. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Start with how many pianos are in the metro area, then how many tunings a tuner can do in a year.",
+  "decomposition": [
+   "Chicago metro has about 9.5 million people, about 3.5 million households.",
+   "About 1 in 20 households has a piano: about 175,000 pianos (plus schools, churches and venues, call it 200,000).",
+   "A piano is tuned about once every 2 years on average (many are never tuned): 100,000 tunings a year.",
+   "A tuner does about 3 tunings a day for 220 days: about 650 a year.",
+   "100,000 / 650 is about 150 tuners, but tuning is part time for some, so the headcount of people doing some tuning is higher: about 200 to 300.",
+   "Estimate about 200 versus BLS's 350 (which excludes the self-employed): same order of magnitude."
+  ],
+  "tags": [
+   "interview",
+   "local",
+   "chicago",
+   "jobs"
   ],
   "typical_log10_error_range": [
    0.1,
@@ -333,35 +761,88 @@
   ]
  },
  {
-  "id": "fermi-alaska-area",
-  "question": "What is the total area of Alaska, in square miles?",
-  "unit": "square miles",
-  "truth": 665384,
-  "truth_note": "665,384 sq mi total (infobox; geography section gives 663,268), Wikipedia Alaska",
-  "source_url": "https://en.wikipedia.org/wiki/Alaska",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-nyc-tlc-drivers",
+  "question": "How many drivers (yellow cab, green cab and for-hire vehicle such as Uber and Lyft) held an active NYC Taxi and Limousine Commission driver license at the end of 2025?",
+  "unit": "drivers",
+  "truth": 179670,
+  "truth_kind": "official statistic",
+  "truth_note": "NYC TLC Annual Report 2025: 179,670 TLC drivers (taxi and for-hire vehicle); total driver licenses of all kinds 180,169. A license is not the same as someone driving full time. Yellow medallion taxis: 13,589.",
+  "source_url": "https://www.nyc.gov/assets/tlc/downloads/pdf/annual_report_2025.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: TLC annual report PDF (text extracted and read). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "Texas is about 268,600 sq mi, and Alaska is a bit over twice as large.",
+  "step_hint": "Estimate daily trips in the city, then trips per driver per day, then account for shifts and part-time drivers.",
+  "decomposition": [
+   "NYC has about 8.3 million residents plus commuters and visitors. Say taxis and app rides total about 1.0 million trips a day.",
+   "A driver does about 20 trips on a full shift.",
+   "1.0 million / 20 is about 50,000 drivers on the road at the same time-equivalent of full shifts.",
+   "Most cars run two shifts, and many drivers work part time, so licensed drivers are about 3 times full-shift equivalents: about 150,000.",
+   "Estimate about 150,000 versus TLC's 179,670 licenses."
+  ],
   "tags": [
-   "geography"
+   "interview",
+   "local",
+   "nyc",
+   "transport",
+   "jobs"
   ],
   "typical_log10_error_range": [
-   0.1,
-   0.5
+   0.02,
+   0.4
   ]
  },
  {
-  "id": "fermi-texas-area",
-  "question": "What is the total area of Texas (land plus water), in square miles?",
-  "unit": "square miles",
-  "truth": 268597,
-  "truth_note": "268,597 sq mi total, Wikipedia Texas",
-  "source_url": "https://en.wikipedia.org/wiki/Texas",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "Texas is roughly 800 miles across and 750 miles tall, but not a rectangle.",
+  "id": "fermi-south-bend-general-dentists",
+  "question": "How many general dentists are employed in the South Bend-Mishawaka, IN-MI metro area (population about 325,000)?",
+  "unit": "dentists",
+  "truth": 110,
+  "truth_kind": "official statistic",
+  "truth_note": "BLS OEWS May 2023, occupation 29-1021 (dentists, general) in South Bend-Mishawaka IN-MI: 110 employed (relative standard error 9.5 percent). Specialists are not included and self-employed owners may be missed. Metro population 324,538 (Census, via FRED).",
+  "source_url": "https://www.bls.gov/oes/2023/May/oes_43780.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: BLS OEWS metro page read directly; metro population from FRED series SBNPOP. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Use dentists per person nationally and scale to the metro.",
+  "decomposition": [
+   "Nationally there is about 1 dentist per 2,100 people.",
+   "Not all of them are general dentists: about 80 percent are, so 1 general dentist per 2,600 people.",
+   "South Bend metro: 325,000 / 2,600 is about 125 general dentists.",
+   "A mid-sized metro with a university may differ, but within 20 percent.",
+   "Estimate about 125 versus BLS's 110."
+  ],
   "tags": [
-   "geography"
+   "interview",
+   "local",
+   "south-bend",
+   "jobs",
+   "health"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-nyc-subway-weekday-riders",
+  "question": "How many rides does the New York City Subway carry on an average weekday (2025)?",
+  "unit": "rides",
+  "truth": 4001735,
+  "truth_kind": "official statistic",
+  "truth_note": "MTA ridership page for 2025: average weekday 4,001,735 subway rides; annual total 1,281,883,362.",
+  "source_url": "https://www.mta.info/agency/new-york-city-transit/ridership/2025",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: MTA New York City Transit 2025 ridership page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Who rides: how many people live and work along the subway, and how many trips each?",
+  "decomposition": [
+   "NYC has about 8.3 million people; about 60 percent live near a subway line and about 40 percent of those use it on a weekday, so 8.3 x 0.6 x 0.4 = 2 million people.",
+   "Each rider takes about 2 trips a day (there and back; some take 3 or 4 with transfers counted once).",
+   "That gives about 4 million rides.",
+   "Add commuters from the suburbs and visitors, subtract people who work from home: still about 4 million.",
+   "Estimate about 4 million versus MTA's 4.0 million."
+  ],
+  "tags": [
+   "interview",
+   "local",
+   "nyc",
+   "transport"
   ],
   "typical_log10_error_range": [
    0,
@@ -369,184 +850,115 @@
   ]
  },
  {
-  "id": "fermi-panama-canal-length",
-  "question": "How long is the Panama Canal, in kilometers?",
-  "unit": "km",
-  "truth": 82,
-  "truth_note": "82 km (51 mi), Wikipedia Panama Canal",
-  "source_url": "https://en.wikipedia.org/wiki/Panama_Canal",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-nyc-refuse-tons",
+  "question": "How many tons of refuse (trash going to disposal) did New York City's Department of Sanitation dispose of in fiscal year 2025?",
+  "unit": "tons",
+  "truth": 3154600,
+  "truth_kind": "official statistic",
+  "truth_note": "NYC Mayor's Management Report FY2025, DSNY chapter: 'In Fiscal 2025, DSNY disposed of 3,154,600 tons of refuse' (two percent less than FY2024). About 8,640 tons per day. DSNY-collected recycling was another 669,000 tons.",
+  "source_url": "https://www.nyc.gov/assets/operations/downloads/pdf/mmr2025/dsny.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NYC Mayor's Management Report PDF (text extracted and read). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Pounds per person per day, times people, converted to tons per year.",
+  "decomposition": [
+   "Americans generate about 5 pounds of municipal waste per person per day, but New Yorkers are lower, about 3.5 pounds, and part is recycled.",
+   "Residents: 8.3 million x 3.5 lb x 365 = about 10.6 billion lb = 5.3 million tons.",
+   "Subtract recycling and organics diversion (about 25 percent), and note DSNY handles residential waste only (commercial waste is picked up by private carters): so maybe 60 percent of the total: about 3 million tons.",
+   "Estimate about 3 million versus DSNY's 3.15 million."
+  ],
+  "tags": [
+   "interview",
+   "local",
+   "nyc",
+   "flows"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-fbs-season-attendance",
+  "question": "About how many tickets (total attendance) are recorded at NCAA FBS college football games in a full season (2025)?",
+  "unit": "attendees",
+  "truth": 38973119,
+  "truth_kind": "official statistic",
+  "truth_note": "NCAA FBS attendance table: 2025 season, 136 teams, 934 games, total 38,973,119, average 41,727 per game. The games count is marked provisional and includes neutral-site and bowl games.",
+  "source_url": "https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/football_records/Attend.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NCAA football attendance records PDF (text extracted and read). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 2,
-  "reasoning_hint": "A ship takes about 8-10 hours to transit at a few knots.",
+  "step_hint": "Count teams, home games per team, and attendance per game. Then the Saturday total is the season total spread over about 14 weeks.",
+  "decomposition": [
+   "There are about 135 FBS teams, each plays about 6 to 7 home games a season (12 regular games, half at home).",
+   "Games: 135 x 6.5 = about 880 plus some neutral-site and bowl games: about 930.",
+   "Average attendance: stadiums range from 20,000 (small schools) to 105,000 (big ones); the average is about 40,000.",
+   "930 games x 40,000 is about 37 million.",
+   "Estimate about 37 million versus the NCAA's 39.0 million; a big Saturday has about 60 games, so about 2.5 million fans."
+  ],
   "tags": [
-   "geography"
+   "interview",
+   "local",
+   "sports",
+   "flows"
   ],
   "typical_log10_error_range": [
    0,
-   0.4
+   0.2
   ]
  },
  {
-  "id": "fermi-burj-khalifa",
-  "question": "What is the architectural height of the Burj Khalifa, in meters?",
-  "unit": "meters",
-  "truth": 828,
-  "truth_note": "Architectural height 828 m (829.8 m with spire), Wikipedia Burj Khalifa",
-  "source_url": "https://en.wikipedia.org/wiki/Burj_Khalifa",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "About 160 floors at 4 to 5 meters each, plus a spire.",
-  "tags": [
-   "landmarks"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-empire-state",
-  "question": "What is the total height of the Empire State Building including its antenna, in feet?",
-  "unit": "feet",
-  "truth": 1454,
-  "truth_note": "1,454 ft (443.2 m) to antenna top (roof 1,250 ft), Wikipedia Empire State Building",
-  "source_url": "https://en.wikipedia.org/wiki/Empire_State_Building",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "102 stories at about 12 feet each is about 1,250 ft, then add the mast.",
-  "tags": [
-   "landmarks",
-   "nyc"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-statue-of-liberty",
-  "question": "How tall is the Statue of Liberty from ground level (base of pedestal) to the tip of the torch, in feet?",
-  "unit": "feet",
-  "truth": 305.083,
-  "truth_note": "305 ft 1 in from ground to torch (copper figure alone is 151 ft 1 in), Wikipedia Statue of Liberty",
-  "source_url": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-ohare-passengers-year",
+  "question": "How many passengers used Chicago O'Hare International Airport in 2025?",
+  "unit": "passengers",
+  "truth": 84800000,
+  "truth_kind": "industry estimate",
+  "truth_note": "ABC7 Chicago report on 2025 world airport rankings: 84.8 million passengers at O'Hare, up 6 percent, sixth busiest in the world. This is a news report of airport statistics, which we could not check against the airport's own release. About 232,000 passengers a day.",
+  "source_url": "https://abc7chicago.com/post/chicagos-ohare-airport-ranked-among-10-busiest-world-2025-atlanta-dallas-denver-list/18886000/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: ABC7 Chicago news article read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "The figure alone is about half the total height; the pedestal and foundation make up the rest.",
+  "step_hint": "Estimate flights per day and passengers per flight, then double count (arrivals and departures).",
+  "decomposition": [
+   "O'Hare has about 2,400 aircraft operations a day (about 1,200 departures).",
+   "Average aircraft carries about 100 passengers at a load factor of 85 percent (from small regional jets to widebodies).",
+   "Passengers counted on both arrival and departure: 2,400 operations x 100 passengers = 240,000 a day.",
+   "240,000 x 365 is about 88 million.",
+   "Estimate about 88 million versus 84.8 million."
+  ],
   "tags": [
-   "landmarks",
-   "nyc"
+   "interview",
+   "local",
+   "chicago",
+   "travel",
+   "flows"
   ],
   "typical_log10_error_range": [
    0,
-   0.4
+   0.2
   ]
  },
  {
-  "id": "fermi-eiffel-tower",
-  "question": "How tall is the Eiffel Tower to the tip of its antenna, in meters?",
-  "unit": "meters",
-  "truth": 330,
-  "truth_note": "330 m (1,083 ft) including antennas; architectural height 300 m, Wikipedia Eiffel Tower",
-  "source_url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "It was the tallest structure in the world from 1889 until 1930, beating the 169 m Washington Monument.",
-  "tags": [
-   "landmarks"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-golden-gate-span",
-  "question": "What is the length of the main span of the Golden Gate Bridge, in feet?",
-  "unit": "feet",
-  "truth": 4200,
-  "truth_note": "Main span 4,200 ft (1,280 m), Wikipedia Golden Gate Bridge",
-  "source_url": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-gasoline-gallons-year",
+  "question": "How many gallons of gasoline does the United States consume in a year (2025)?",
+  "unit": "gallons",
+  "truth": 136720000000,
+  "truth_kind": "official statistic",
+  "truth_note": "EIA Energy Explained: 'In 2025, Americans used about 136.72 billion gallons of gasoline.' (About 375 million gallons a day.)",
+  "source_url": "https://www.eia.gov/energyexplained/gasoline/use-of-gasoline.php",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: EIA Energy Explained page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "The strait is about 1 mile wide (5,280 ft) and the span covers most of it.",
-  "tags": [
-   "landmarks"
+  "step_hint": "Vehicles times miles per vehicle divided by miles per gallon.",
+  "decomposition": [
+   "About 285 million registered vehicles, but roughly 250 million of them are gasoline cars and light trucks.",
+   "Each is driven about 11,000 miles a year (average).",
+   "Average fuel economy of the on-road fleet is about 25 mpg for light vehicles.",
+   "250 million x 11,000 / 25 = 110 billion gallons; add gasoline used in light-duty trucks and SUVs that get 18 mpg (about 20 percent of the miles), so about 125 to 135 billion.",
+   "Estimate about 130 billion versus EIA's 136.7 billion."
   ],
-  "typical_log10_error_range": [
-   0,
-   0.4
-  ]
- },
- {
-  "id": "fermi-hoover-dam-height",
-  "question": "How tall is the Hoover Dam, in feet?",
-  "unit": "feet",
-  "truth": 726.4,
-  "truth_note": "726.4 ft (221.4 m), Wikipedia Hoover Dam",
-  "source_url": "https://en.wikipedia.org/wiki/Hoover_Dam",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "It was the tallest dam in the world when built; compare with the 1,250 ft Empire State roof.",
   "tags": [
-   "landmarks"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.4
-  ]
- },
- {
-  "id": "fermi-great-pyramid",
-  "question": "What is the current height of the Great Pyramid of Giza, in meters?",
-  "unit": "meters",
-  "truth": 138.5,
-  "truth_note": "About 138.5 m today (146.6 m originally), Wikipedia Great Pyramid of Giza",
-  "source_url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Each side is about 230 m and the slope is roughly 51 degrees; height is about 0.6 of the half-base times tan.",
-  "tags": [
-   "landmarks",
-   "history"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-titanic-length",
-  "question": "How long was the RMS Titanic, in feet?",
-  "unit": "feet",
-  "truth": 882.75,
-  "truth_note": "882 ft 9 in (269.1 m) overall, Wikipedia Titanic",
-  "source_url": "https://en.wikipedia.org/wiki/Titanic",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "A football field is 300 ft; the ship was close to three of them.",
-  "tags": [
-   "history",
-   "landmarks"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.4
-  ]
- },
- {
-  "id": "fermi-us-population-2020",
-  "question": "What was the resident population of the United States in the 2020 census?",
-  "unit": "people",
-  "truth": 331449281,
-  "truth_note": "2020 Census apportionment resident population, Wikipedia 2020 United States census",
-  "source_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Roughly 130 million households at 2.5 people each; or recall 300 million in 2006 plus growth.",
-  "tags": [
-   "population",
-   "us"
+   "interview",
+   "us-flows",
+   "energy",
+   "transport"
   ],
   "typical_log10_error_range": [
    0,
@@ -554,57 +966,55 @@
   ]
  },
  {
-  "id": "fermi-california-population-2020",
-  "question": "What was the 2020 census population of California?",
-  "unit": "people",
-  "truth": 39538223,
-  "truth_note": "2020 census resident population, Wikipedia 2020 United States census",
-  "source_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "About 12% of the US population lives there.",
+  "id": "fermi-us-vehicle-miles-year",
+  "question": "How many vehicle miles do Americans drive in a year (12 months ending September 2026)?",
+  "unit": "miles",
+  "truth": 3336332000000,
+  "truth_kind": "official statistic",
+  "truth_note": "FHWA Travel Volume Trends via FRED series M12MTVUSM227NFWA: 3,336,332 million miles for the 12 months ending Sep 2026 (about 3.34 trillion).",
+  "source_url": "https://fred.stlouisfed.org/series/M12MTVUSM227NFWA",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: FRED page for the FHWA series, read directly (FHWA pages were not accessible to us). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Drivers times miles per driver, or vehicles times miles per vehicle.",
+  "decomposition": [
+   "About 235 million licensed drivers; about 87 percent of adults, plus teens.",
+   "Average driver covers about 13,500 miles a year (about 37 miles a day, including commuting, errands and trips).",
+   "235 million x 13,500 is about 3.2 trillion miles.",
+   "Add commercial trucking (about 300 billion miles) if you are using personal driving only: so about 3.2 to 3.4 trillion.",
+   "Estimate about 3.3 trillion versus the FHWA's 3.34 trillion."
+  ],
   "tags": [
-   "population",
-   "us"
+   "interview",
+   "us-flows",
+   "transport"
   ],
   "typical_log10_error_range": [
    0,
-   0.3
+   0.15
   ]
  },
  {
-  "id": "fermi-wyoming-population-2020",
-  "question": "What was the 2020 census population of Wyoming?",
-  "unit": "people",
-  "truth": 576851,
-  "truth_note": "2020 census resident population, Wikipedia 2020 United States census",
-  "source_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-flights-per-day",
+  "question": "About how many flights per day does the US air traffic system handle (2025)?",
+  "unit": "flights per day",
+  "truth": 47100,
+  "truth_kind": "industry estimate",
+  "truth_note": "Derived from FAA counts: about 17.2 million flights in 2025 (reported by ACI-NA and the FAA's The Slice, via AeroCorner), or about 47,100 a day. FAA's own page was not accessible to us and a snippet suggested the FAA's current page shows about 44,000, so quote 'about 45,000'.",
+  "source_url": "https://aerocorner.com/blog/how-many-flights-a-day-in-the-us/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: AeroCorner blog page summarizing FAA and ACI-NA data (read directly; FAA pages returned an access error). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "Least populous state; roughly the size of a mid-sized US city such as Milwaukee.",
-  "tags": [
-   "population",
-   "us"
+  "step_hint": "Count airline passengers per day and divide by passengers per flight, then add cargo, general aviation and military.",
+  "decomposition": [
+   "About 2.7 million people fly on US commercial flights per day (about 1 billion a year on all flights).",
+   "An average commercial flight carries about 100 passengers: about 27,000 airline flights a day.",
+   "Add cargo, business jets and general aviation: about 15,000 more.",
+   "Add regional, air taxi and military flights under FAA control: about 5,000 more.",
+   "Estimate about 47,000 versus the source's 47,100."
   ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-chicago-population-2020",
-  "question": "What was the 2020 census population of the city of Chicago (the one in the piano-tuner question)?",
-  "unit": "people",
-  "truth": 2746388,
-  "truth_note": "2020 census, city proper, Wikipedia Chicago",
-  "source_url": "https://en.wikipedia.org/wiki/Chicago",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Third largest US city after New York (8.8M) and Los Angeles (3.9M).",
   "tags": [
-   "population",
-   "us",
-   "classic"
+   "interview",
+   "us-flows",
+   "travel"
   ],
   "typical_log10_error_range": [
    0,
@@ -612,18 +1022,219 @@
   ]
  },
  {
-  "id": "fermi-chicago-land-area",
-  "question": "What is the land area of the city of Chicago, in square miles?",
-  "unit": "square miles",
-  "truth": 227.73,
-  "truth_note": "Land area 227.73 sq mi (total 234.53 sq mi), Wikipedia Chicago",
-  "source_url": "https://en.wikipedia.org/wiki/Chicago",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "It is about 25 miles north to south and 10 miles east to west along the lake, but not a full rectangle.",
+  "id": "fermi-tsa-screenings-year",
+  "question": "How many travelers did TSA screen at airport checkpoints in 2025?",
+  "unit": "travelers",
+  "truth": 904000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "KTVU report on 2025 air travel (attributed to an AAA Northeast analysis of TSA data): over 904 million travelers went through a TSA checkpoint in 2025. TSA's own throughput page was not used. This counts screenings, not airline-counted enplanements.",
+  "source_url": "https://www.ktvu.com/news/americans-air-travel-record-2025",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: KTVU news article read directly; it reports AAA Northeast analysis of TSA data. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "How many flights per day and passengers each, converting to people screened (departures only).",
+  "decomposition": [
+   "About 2.5 million people are screened on a typical day (about 2.2 million on a slow day, 3 million on holiday peaks).",
+   "2.5 million x 365 is about 910 million.",
+   "Cross-check: about 15 million passengers a year per big hub across 30 hubs plus smaller airports, which also gives close to 900 million.",
+   "Estimate about 900 million versus 904 million."
+  ],
   "tags": [
-   "geography",
-   "us"
+   "interview",
+   "us-flows",
+   "travel"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-ups-daily-packages",
+  "question": "How many packages does UPS deliver per day on average (2025, consolidated average daily package volume)?",
+  "unit": "packages per day",
+  "truth": 20847000,
+  "truth_kind": "official statistic",
+  "truth_note": "UPS Q4 2025 financial statements exhibit 99.2: consolidated average daily package volume 20,847 (thousands) for full-year 2025, down 7.0 percent from 22,418 in 2024.",
+  "source_url": "https://investors.ups.com/sec-filings/all-sec-filings/content/0001628280-26-003510/exhibit992-financialstatem.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: UPS investor SEC filing exhibit read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Packages are shipped to households and businesses. Estimate by shares of the parcel market.",
+  "decomposition": [
+   "US households receive about 3 parcels a week in the e-commerce era: 131 million households x 3 / 7 is about 56 million a day.",
+   "Add business-to-business parcels, about 10 million a day: 66 million parcels a day in the US in total.",
+   "UPS has about 25 to 30 percent of US parcels: about 17 to 20 million a day, with some of that international.",
+   "Estimate about 18 million versus UPS's 20.8 million."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "logistics",
+   "business"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.25
+  ]
+ },
+ {
+  "id": "fermi-usps-mail-pieces-year",
+  "question": "How many pieces of mail and packages did USPS handle in fiscal year 2025?",
+  "unit": "pieces",
+  "truth": 108695000000,
+  "truth_kind": "official statistic",
+  "truth_note": "USPS fiscal year 2025 results release: total mail and package volume 108,695 million pieces (112,456 million in FY2024). That is about 298 million per day.",
+  "source_url": "https://about.usps.com/newsroom/national-releases/2025/1114-usps-reports-fiscal-year-2025-results.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: USPS press release for FY2025 read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Delivery points times pieces per delivery point per day.",
+  "decomposition": [
+   "About 170 million delivery points (addresses) in the US, 150 million households and 20 million businesses.",
+   "A household gets about 1.5 pieces of mail a day (mostly marketing and bills), a business about 8 a day.",
+   "150 million x 1.5 + 20 million x 8 is about 385 million a day for deliveries.",
+   "385 million x 310 delivery days is about 119 billion pieces a year.",
+   "Estimate about 119 billion versus 108.7 billion reported: a decline in letters shows up here."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "logistics"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-new-vehicle-sales-2025",
+  "question": "How many new light vehicles (cars, SUVs, pickups) were sold in the United States in 2025?",
+  "unit": "vehicles",
+  "truth": 16200000,
+  "truth_kind": "industry estimate",
+  "truth_note": "NADA Market Beat, December 2025: new light-vehicle sales totaled 16.2 million units in 2025, up 2.4 percent from 2024.",
+  "source_url": "https://www.nada.org/nada/nada-headlines/december-2025-market-beat-new-light-vehicle-sales-totaled-162-million-units",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NADA (auto dealers association) news page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Steady-state fleet divided by how long a vehicle lasts.",
+  "decomposition": [
+   "About 285 million registered vehicles; about 250 million are light vehicles.",
+   "The average light vehicle is scrapped after about 15 years (the average age on the road is 12.6 years).",
+   "Steady-state replacement sales are about 250 million / 15 = 16.7 million a year, plus growth in the fleet.",
+   "Estimate about 16.5 million versus NADA's 16.2 million."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "transport",
+   "business"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-us-electricity-sales",
+  "question": "How many kilowatt-hours of electricity were sold to US end-use customers in 2025?",
+  "unit": "kWh",
+  "truth": 4058000000000,
+  "truth_kind": "official statistic",
+  "truth_note": "EIA Energy Explained: US retail electricity sales to end-use customers were about 4,058 billion kWh in 2025. Retail sales exclude direct use of self-generated power, so total consumption is a bit higher.",
+  "source_url": "https://www.eia.gov/energyexplained/electricity/electricity-in-the-us-generation-capacity-and-sales.php",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: EIA Energy Explained page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Split into homes, commercial buildings and industry. Start with a home.",
+  "decomposition": [
+   "A household uses about 10,500 kWh a year (about 29 kWh a day: heating, cooling, appliances, lighting).",
+   "131 million households x 10,500 is about 1,375 billion kWh residential.",
+   "Commercial buildings (stores, offices, data centers) use about as much as homes in the US: about 1,400 billion kWh.",
+   "Industry uses about 1,000 billion kWh, and transportation a few billion.",
+   "Total about 3,800 to 4,000 billion kWh versus EIA's 4,058 billion."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "energy"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-coffee-cups-day",
+  "question": "How many cups of coffee do Americans drink per day?",
+  "unit": "cups per day",
+  "truth": 580000000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: National Coffee Association Fall 2023 data trends give 1.7 cups per capita per day (2.8 per drinker; 63 percent of adults drink coffee daily). 1.7 x 341.8 million (Census, July 2025) is about 580 million cups. The NCA page does not say explicitly that the figures are daily.",
+  "source_url": "https://www.ncausa.org/Newsroom/Celebrate-National-Coffee-Day-with-latest-data-on-Americas-favorite-beverage",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NCA page read directly (data from 2023, and the page says it is out of date); population from the Census 2025 estimate. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Split people into drinkers and non-drinkers, then multiply by cups per drinker.",
+  "decomposition": [
+   "US adults: about 260 million. About 63 percent drink coffee daily: about 165 million.",
+   "A typical drinker has about 2.8 cups a day (morning cup, a second, sometimes a mid-afternoon one).",
+   "165 million x 2.8 is about 460 million; add some teens: about 480 million.",
+   "Estimate about 480 million versus the computed 580 million. The two NCA figures do not reconcile exactly (63 percent x 2.8 per drinker gives less than 1.7 per capita), which is the kind of fuzziness to expect here."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "food"
+  ],
+  "typical_log10_error_range": [
+   0.02,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-emails-sent-received-day",
+  "question": "How many emails are sent and received worldwide per day (2024)?",
+  "unit": "emails per day",
+  "truth": 361600000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Radicati Group email statistics report, as reproduced by Clean Email: 361.6 billion emails sent and received per day in 2024 (376.4 billion estimated for 2025). The Radicati report itself is paywalled and we read only a secondary summary. It counts sent and received, and includes spam.",
+  "source_url": "https://clean.email/blog/insights/email-productivity-statistics-report",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Secondary summary of the Radicati Email Statistics Report (read directly); not the original. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Email users times emails per user, and be explicit about whether spam counts.",
+  "decomposition": [
+   "About 4.5 billion email users worldwide, about 55 percent of the world population.",
+   "A user sends about 10 and receives about 70 per day, but a lot of that is spam and bulk (the sender count is lower).",
+   "Count sent + received: 4.5 billion x 80 is about 360 billion a day.",
+   "Estimate about 360 billion versus Radicati's 361.6 billion."
+  ],
+  "tags": [
+   "interview",
+   "world-flows",
+   "tech"
+  ],
+  "typical_log10_error_range": [
+   0.05,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-us-texts-per-day",
+  "question": "How many text messages (SMS and MMS) did Americans exchange per day in 2024?",
+  "unit": "messages per day",
+  "truth": 6000000000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: CTIA 2025 Annual Survey (via RCR Wireless) says Americans exchanged almost 2.2 trillion SMS and MMS messages in 2024; 2.2 trillion / 366 days is about 6.0 billion per day. Another write-up said over 2.1 trillion. Excludes iMessage and apps such as WhatsApp.",
+  "source_url": "https://www.rcrwireless.com/20250919/5g/cellular-demand-in-2025-ctia",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: RCR Wireless report on the CTIA survey, read directly (the CTIA PDF was unreadable to us). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Number of phone users times texts per user per day. Think about how carrier SMS differs from apps.",
+  "decomposition": [
+   "About 300 million US wireless subscribers (including phone lines and connected devices).",
+   "A typical user sends and receives about 20 carrier-counted texts a day (many chats happen in apps, but business and verification texts add up).",
+   "300 million x 20 is about 6 billion a day.",
+   "Estimate about 6 billion versus the computed 6.0 billion."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "tech"
   ],
   "typical_log10_error_range": [
    0.1,
@@ -631,271 +1242,550 @@
   ]
  },
  {
-  "id": "fermi-south-bend-population-2020",
-  "question": "What was the 2020 census population of South Bend, Indiana?",
-  "unit": "people",
-  "truth": 103453,
-  "truth_note": "2020 census, city proper, Wikipedia South Bend",
-  "source_url": "https://en.wikipedia.org/wiki/South_Bend,_Indiana",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Fourth largest city in Indiana; about 4 percent of Chicago's population.",
+  "id": "fermi-us-eggs-per-year",
+  "question": "How many eggs do Americans eat per year (2025)?",
+  "unit": "eggs per year",
+  "truth": 88000000000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed from USDA ERS: per-capita availability of 21.5 dozen table eggs in 2025 (258 eggs, projected) x 341.8 million people (Census July 2025) = about 88 billion eggs. ERS availability is a proxy for consumption. Other series give 274 to 284 eggs per person.",
+  "source_url": "https://ers.usda.gov/data-products/charts-of-note/113119",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: USDA ERS chart-of-note page read directly; US population from the Census 2025 estimate. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 1,
+  "step_hint": "Eggs per person per week.",
+  "decomposition": [
+   "The average American eats about 5 eggs a week (breakfast, baking, as an ingredient in other foods).",
+   "5 x 52 = 260 eggs a year per person.",
+   "260 x 340 million people is about 88 billion eggs.",
+   "Estimate about 88 billion versus the computed 88 billion."
+  ],
   "tags": [
-   "population",
-   "us",
-   "notre-dame"
+   "interview",
+   "us-flows",
+   "food"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.25
+  ]
+ },
+ {
+  "id": "fermi-google-searches-per-day",
+  "question": "How many searches does Google handle per day?",
+  "unit": "searches per day",
+  "truth": 13700000000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: Google said in early 2025 it sees 'more than 5 trillion searches on Google annually' (quoted by Search Engine Roundtable). 5 trillion / 365 is about 13.7 billion per day. The per-day number is our division, not a Google statement.",
+  "source_url": "https://www.seroundtable.com/google-5-trillion-searches-per-year-38995.html",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Search Engine Roundtable post quoting Google (read directly; Google's own pages were not accessible to us). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Internet users times searches per user per day.",
+  "decomposition": [
+   "About 5.5 billion people are online worldwide, and maybe 4.5 billion use Google regularly (outside China).",
+   "A user searches about 3 times a day on average (heavy users 10+, many 0 to 1).",
+   "4.5 billion x 3 is about 13.5 billion a day.",
+   "Estimate about 13.5 billion versus 13.7 billion."
+  ],
+  "tags": [
+   "interview",
+   "world-flows",
+   "tech"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-equity-shares-per-day",
+  "question": "How many shares trade per day across all US equity markets (average daily volume, 2025)?",
+  "unit": "shares per day",
+  "truth": 17600000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Cboe 2025 U.S. Equities Year in Review: average daily volume rose 44.6 percent to 17.6 billion shares. A different Cboe page was reported to give the same number for Q3 2025, so one of the two may be mislabeled.",
+  "source_url": "https://www.cboe.com/insights/posts/2025-u-s-equities-year-in-review",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Cboe Insights page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 5,
+  "step_hint": "Count how many shares are outstanding and what fraction turns over each day. Then adjust for volume being dominated by low-priced stocks and algos.",
+  "decomposition": [
+   "US listed stocks: about 6,000 companies; total market cap about $60 trillion.",
+   "Average price per share is about $60 for the typical listed company but the volume-weighted price is about $50 (low-priced stocks trade more).",
+   "Dollar volume is about $600 billion a day (about 1 percent of market cap, a typical daily turnover).",
+   "Shares per day = $600 billion / $50 = 12 billion; add odd lots and pennystock volume: about 15 billion.",
+   "Estimate about 15 billion versus Cboe's 17.6 billion."
+  ],
+  "tags": [
+   "interview",
+   "markets",
+   "flows"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-options-contracts-per-day",
+  "question": "How many US listed options contracts trade per day on average (2025)?",
+  "unit": "contracts per day",
+  "truth": 61000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Cboe, The State of the Options Industry 2025: total options volume topped 15.2 billion contracts in 2025 and averaged about 61 million contracts per day. OCC's year-to-date ADV for H1 2025 was 57.6 million (opened via a news reprint).",
+  "source_url": "https://www.cboe.com/insights/posts/the-state-of-the-options-industry-2025",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Cboe Insights page read directly; OCC cross-check through a reprint of its release. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 5,
+  "step_hint": "Each contract controls 100 shares. Compare notional to equity volume and use a retail share.",
+  "decomposition": [
+   "Retail: about 25 million brokerage accounts can trade options, and perhaps 10 percent trade on a given day at about 8 contracts each: about 20 million contracts.",
+   "Index and ETF options (SPX, SPY, QQQ, IWM, VIX) used by institutions for hedging and by day traders for short-dated trades: about 25 million contracts.",
+   "Institutional and market-maker single-stock options trading: about 10 million contracts.",
+   "Total: 20 + 25 + 10 = 55 million contracts a day.",
+   "Estimate about 50 to 70 million versus 61 million."
+  ],
+  "tags": [
+   "interview",
+   "markets",
+   "flows"
+  ],
+  "typical_log10_error_range": [
+   0.05,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-us-municipal-waste-year",
+  "question": "How many tons of municipal solid waste did the United States generate in 2018 (EPA's latest national figure)?",
+  "unit": "tons",
+  "truth": 292400000,
+  "truth_kind": "official statistic",
+  "truth_note": "EPA national overview of materials and waste: 292.4 million tons of municipal solid waste generated in 2018, which is 4.9 pounds per person per day. The figure is dated and EPA's method changed (wasted food counted more broadly).",
+  "source_url": "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/national-overview-facts-and-figures-materials",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: EPA page read directly; most recent figure on the page is 2018. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Pounds per person per day, times people, times days, converted to tons.",
+  "decomposition": [
+   "Each person throws out about 4 to 5 pounds of trash a day (kitchen, packaging, yard waste, furniture).",
+   "4.9 lb x 330 million people = 1.6 billion lb a day.",
+   "1.6 billion x 365 is about 590 billion lb a year.",
+   "A short ton is 2,000 lb: 590 billion / 2,000 is about 295 million tons.",
+   "Estimate about 295 million versus EPA's 292.4 million."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "environment"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-indoor-water-per-person",
+  "question": "How many gallons of water does one American use per day for indoor home purposes (showers, toilets, laundry, sinks)?",
+  "unit": "gallons per day",
+  "truth": 90,
+  "truth_kind": "official statistic",
+  "truth_note": "USGS Water Science School: 'each person uses about 80-100 gallons of water per day, for indoor home uses'. We use the midpoint of 90; the page is undated.",
+  "source_url": "https://www.usgs.gov/water-science-school/science/water-qa-how-much-water-do-i-use-home-each-day",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: USGS page read directly; range midpoint. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "List the uses: toilet flushes, showers, laundry, dishes, taps.",
+  "decomposition": [
+   "Toilets: about 5 flushes a day at 1.6 gallons = 8 gallons (older toilets 3.5 gallons: use 15).",
+   "Showers: 1 shower a day of 8 minutes at 2 gallons per minute = 16 gallons.",
+   "Laundry: about 1 load every 3 days per person at 30 gallons = 10 gallons.",
+   "Dishes, faucets, cooking, leaks: about 25 gallons (leaks alone are about 10 percent).",
+   "Total about 65 to 75 gallons versus USGS 80 to 100."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "environment"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-pizza-slices-per-day",
+  "question": "How many slices of pizza do Americans eat per day?",
+  "unit": "slices per day",
+  "truth": 270000000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: Pizza Hut's trends report, reported by PMQ, says Americans eat an average of 288 slices of pizza per person per year; 288 x 341.8 million is about 98 billion a year, or about 270 million per day. A company marketing claim, not an independent survey.",
+  "source_url": "https://www.pmq.com/pizza-huts-annual-trends-report-32-percent-of-consumers-will-eat-more-pizza-this-year/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: PMQ article reporting a Pizza Hut figure (read directly); weak source. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Share of people who eat pizza on a given day, and slices per eater.",
+  "decomposition": [
+   "Surveys say about 1 in 8 Americans eats pizza on a given day, about 40 million people.",
+   "A pizza-eating person has about 3 slices on that day (a meal's worth, plus leftovers).",
+   "40 million x 3 is about 120 million slices a day.",
+   "Add school lunches and frozen pizza that surveys undercount: about 150 million.",
+   "Estimate about 150 million versus the computed 270 million (the Pizza Hut figure is a marketing claim and likely on the high side)."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "food"
   ],
   "typical_log10_error_range": [
    0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-us-er-visits-year",
+  "question": "How many emergency department visits happen in the United States per year (2022)?",
+  "unit": "visits",
+  "truth": 155000000,
+  "truth_kind": "official statistic",
+  "truth_note": "CDC NCHS Data Brief 503 (NHAMCS): about 155 million emergency department visits in 2022, or 47 per 100 people. NHAMCS ended after 2022.",
+  "source_url": "https://www.cdc.gov/nchs/products/databriefs/db503.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: CDC NCHS data brief read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "ER visits per person per year, or ER visits per hospital per day.",
+  "decomposition": [
+   "About 6,100 hospitals; about 5,000 have an ER. A typical ER sees about 85 patients a day (small rural 20, big urban 300).",
+   "5,000 x 85 x 365 is about 155 million.",
+   "Cross-check per person: about 1 in 2 Americans visits the ER once every 2 years: 330 million x 0.4 = 130 million.",
+   "Estimate about 150 million versus the CDC's 155 million."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "health"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-births-year",
+  "question": "How many babies were born in the United States in 2024?",
+  "unit": "births",
+  "truth": 3628934,
+  "truth_kind": "official statistic",
+  "truth_note": "CDC NCHS FastStats (final data for 2024): 3,628,934 births.",
+  "source_url": "https://www.cdc.gov/nchs/fastats/births.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: CDC FastStats page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 1,
+  "step_hint": "Population divided by lifespan gives a rough birth rate. Then adjust for fertility being below replacement.",
+  "decomposition": [
+   "US population 340 million and a lifespan of about 79 years means a steady-state birth count of about 4.3 million.",
+   "Fertility is below replacement (about 1.6 births per woman), roughly 15 percent less: about 3.7 million.",
+   "Check: about 70 million women aged 15 to 44, with about 5 percent giving birth each year: 3.5 million.",
+   "Estimate about 3.6 million versus CDC's 3.63 million."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "society"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-us-weddings-year",
+  "question": "How many marriages took place in the United States in 2023 (CDC provisional)?",
+  "unit": "marriages",
+  "truth": 2041926,
+  "truth_kind": "official statistic",
+  "truth_note": "CDC NCHS FastStats marriage and divorce: 2,041,926 marriages (provisional 2023 data).",
+  "source_url": "https://www.cdc.gov/nchs/fastats/marriage-divorce.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: CDC FastStats page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "People who marry over a lifetime, spread over adult years.",
+  "decomposition": [
+   "About 330 million people; roughly 5 million new 25-year-olds turn up each cohort (4 million births a year).",
+   "About 75 percent of people marry at least once and some marry twice: about 3.2 million people marry for the first time per cohort-year, but marriages involve 2 people, so 1.6 million; plus remarriages (about 25 percent): 2.0 million.",
+   "Cross-check: marriage rate of about 6 per 1,000 people: 330 million x 0.006 is about 2 million.",
+   "Estimate about 2.0 million versus the CDC's 2.04 million."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "society"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-us-tv-hours-year",
+  "question": "How many hours per year does the average American (age 15 and over) spend watching TV?",
+  "unit": "hours per year",
+  "truth": 949,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: BLS American Time Use Survey 2025: watching TV is the leisure activity with the most time at 2.6 hours per day (population age 15 and over); 2.6 x 365 = 949 hours.",
+  "source_url": "https://www.bls.gov/news.release/atus.nr0.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: BLS American Time Use Survey news release read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 1,
+  "step_hint": "Hours per day times days per year.",
+  "decomposition": [
+   "Waking hours: about 16. Work, commuting and school take about 8 on weekdays.",
+   "That leaves about 4 free hours a day, and about half of leisure is TV or streaming on a screen: 2 to 3 hours.",
+   "2.6 hours x 365 days is about 950 hours (about 40 full days).",
+   "Estimate about 950 hours versus the computed 949."
+  ],
+  "tags": [
+   "interview",
+   "us-flows",
+   "time"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-words-spoken-per-day",
+  "question": "About how many words does a person speak per day?",
+  "unit": "words per day",
+  "truth": 16000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Mehl et al. (Science, 2007) found women spoke an average of 16,215 words per day and men 15,669 (N=396 university students). A larger replication quoted in a CDC-hosted document found lower values, about 12,000 (men) to 13,000 (women). We read the figures in the replication; the original paper was not accessible. We use about 16,000.",
+  "source_url": "https://stacks.cdc.gov/view/cdc/261777/cdc_261777_DS1.pdf",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: CDC-hosted replication PDF (text extracted and read), quoting the original study. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 1,
+  "step_hint": "Hours spent talking per day times words per minute.",
+  "decomposition": [
+   "People speak at about 150 words per minute.",
+   "A typical person talks for about 1.5 to 2 hours a day (conversation, calls, meetings).",
+   "100 minutes x 150 = 15,000 words.",
+   "Estimate about 15,000 versus the study's 16,000 (a replication found 12,000 to 13,000, so the answer is soft)."
+  ],
+  "tags": [
+   "interview",
+   "time",
+   "society"
+  ],
+  "typical_log10_error_range": [
+   0.05,
    0.4
   ]
  },
  {
-  "id": "fermi-world-population-2024",
-  "question": "What was the world population in mid-2024 according to the UN World Population Prospects 2024, in people?",
-  "unit": "people",
-  "truth": 8160000000.0,
-  "truth_note": "UN WPP 2024, 2024 row ~8,160 million, Wikipedia World population",
-  "source_url": "https://en.wikipedia.org/wiki/World_population",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-hairs-on-human-head",
+  "question": "About how many hairs are on a typical human head?",
+  "unit": "hairs",
+  "truth": 100000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Healthline: 'the average person has about 100,000 hairs on their head at one time' (range 80,000 to 120,000; Cleveland Clinic similar: more than 100,000, blondes about 150,000, brunettes about 110,000).",
+  "source_url": "https://www.healthline.com/health/how-many-hairs-on-a-human-head",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Healthline page read directly; Cleveland Clinic page used as a cross-check. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 1,
-  "reasoning_hint": "8 billion was marked on November 15, 2022; growth is about 0.9% per year.",
+  "step_hint": "Area of the scalp times follicle density.",
+  "decomposition": [
+   "Scalp area is about 600 cm^2 (a head about 56 cm around and 20 cm tall for the covered part).",
+   "Follicle density on the scalp is about 200 per cm^2 (about 1 hair every 0.7 mm in each direction).",
+   "600 x 200 = 120,000 hairs.",
+   "Estimate about 120,000 versus the reference 100,000."
+  ],
   "tags": [
-   "population",
+   "interview",
+   "physical",
+   "body"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-blood-liters",
+  "question": "How many liters of blood are inside all the people in the United States combined?",
+  "unit": "liters",
+  "truth": 1700000000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: Healthline gives adult blood volume of about 4,500 to 5,700 mL (about 5 L) and the Census Bureau reports a US population of 341.8 million (July 2025). 5 L x 341.8 million = about 1.7 billion L. Children have less blood, so this is a slight overestimate. We did not read the Red Cross or NIH pages.",
+  "source_url": "https://www.healthline.com/health/how-much-blood-in-human-body",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Healthline page for the blood volume (read directly) and Census press release for the population. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 1,
+  "step_hint": "Blood volume is about 7 percent of body weight.",
+  "decomposition": [
+   "An adult weighs about 75 kg; blood is about 7 percent of body mass, so 5 kg, which is about 5 liters (density about 1.05).",
+   "Children (about 22 percent of the population) have about 2.5 liters; average across everyone is about 4.4 liters.",
+   "4.4 L x 340 million is about 1.5 billion L.",
+   "Estimate about 1.5 billion versus 1.7 billion computed (which uses 5 L for everyone)."
+  ],
+  "tags": [
+   "interview",
+   "physical",
+   "body",
+   "us-counts"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-boeing-747-8-max-takeoff-weight",
+  "question": "What is the maximum takeoff weight of a fully loaded Boeing 747-8 Intercontinental, in pounds?",
+  "unit": "pounds",
+  "truth": 987000,
+  "truth_kind": "official statistic",
+  "truth_note": "Wikipedia Boeing 747-8 specifications (citing Boeing): maximum takeoff weight 987,000 lb (447,696 kg); operating empty weight 485,300 lb (220.1 t) for the 747-8I. Boeing's own PDFs were not accessible to us.",
+  "source_url": "https://en.wikipedia.org/wiki/Boeing_747-8",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Wikipedia specifications table, read directly (first half of the page). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 2,
+  "step_hint": "Empty airplane plus fuel plus people and cargo.",
+  "decomposition": [
+   "Empty weight of a big four-engine jumbo: about 220 tonnes (485,000 lb), roughly the weight of 150 cars.",
+   "Fuel: the tanks hold about 240,000 liters; at 0.8 kg per liter that is 190 tonnes if full, but a full-range flight carries about 160 tonnes (350,000 lb).",
+   "Payload: 400 passengers x 100 kg with bags = 40 tonnes, plus belly cargo about 20 tonnes: 60 tonnes (130,000 lb).",
+   "Total: 220 + 160 + 60 = 440 tonnes, about 970,000 lb.",
+   "Estimate about 970,000 lb versus the reference 987,000 lb."
+  ],
+  "tags": [
+   "interview",
+   "physical",
+   "aviation"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-golf-balls-in-school-bus",
+  "question": "About how many golf balls fit inside a full-size school bus (Blue Bird Vision type, ignoring seats)?",
+  "unit": "golf balls",
+  "truth": 600000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: golf ball diameter at least 1.680 in (Wikipedia, golf ball) gives 2.48 cubic inches per ball. A bus interior of 91 in wide x 77 in high (Wikipedia, Blue Bird Vision) x about 28 ft long (from a bus-sales listing search snippet, NOT verified) is about 1,363 cubic feet. Random close packing fills about 64 percent (Wikipedia, random close pack). 1.507 million cubic inches / 2.483 is about 607,000. Seats, wheel wells and the curved roof reduce this a lot, so the real number is lower.",
+  "source_url": "https://en.wikipedia.org/wiki/Golf_ball",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Inputs read from three Wikipedia pages; the bus length is unverified, hence a wide error range. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Volume of the bus divided by volume of a ball, with a packing correction.",
+  "decomposition": [
+   "Interior of a long bus: about 8 ft wide x 7 ft high x 28 ft long = roughly 1,500 cubic feet; subtract for seats and curves, so call it 1,200.",
+   "A golf ball has a diameter of 1.68 inches: volume = (4/3)pi r^3 is about 2.5 cubic inches, or 0.0014 cubic feet.",
+   "Spheres pack to about 64 percent of the volume.",
+   "Balls = 1,200 x 0.64 / 0.0014 is about 550,000.",
+   "Estimate about 550,000 versus the computed 600,000 (a box with no seats)."
+  ],
+  "tags": [
+   "interview",
+   "physical",
+   "volume"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-esb-bricks",
+  "question": "About how many bricks were used to build the Empire State Building?",
+  "unit": "bricks",
+  "truth": 10000000,
+  "truth_kind": "official statistic",
+  "truth_note": "Empire State Building official facts and figures: '10M bricks used in construction'. Steel figure of 57,000 tons from ENR.",
+  "source_url": "https://www.esbnyc.com/about/facts-figures",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Official Empire State Building facts page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Volume of the building's walls (not the interior) divided by the volume of one brick.",
+  "decomposition": [
+   "The building is 1,250 ft high (without the antenna) with a footprint of about 200 x 425 ft at the base, narrower above.",
+   "Say the average floor perimeter is 1,000 ft over 1,250 ft of height: wall area = 1.25 million sq ft; subtract windows (about 25 percent, 6,500 windows): about 940,000 sq ft of brick.",
+   "A brick wall is about 8 inches thick with 6 bricks per sq ft of face: 940,000 x 6 x 2 (two wythes) is about 11 million.",
+   "Estimate about 11 million versus the reference 10 million."
+  ],
+  "tags": [
+   "interview",
+   "physical",
+   "nyc"
+  ],
+  "typical_log10_error_range": [
+   0.05,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-human-biomass-adults-2005",
+  "question": "What was the total mass of all adult humans on Earth in 2005, in tonnes?",
+  "unit": "tonnes",
+  "truth": 287000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Walpole et al. 2012, BMC Public Health (PMC3408371): global adult human biomass approximately 287 million tonnes in 2005, from 4.63 billion adults at an average body mass of 62 kg.",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3408371",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Peer-reviewed paper read directly (full text on PubMed Central). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Number of adults times average body mass, with an adjustment for the average being lower outside North America.",
+  "decomposition": [
+   "World population in 2005 was about 6.5 billion; about 70 percent were adults: 4.6 billion.",
+   "Average adult mass: Americans about 80 kg, Asians about 57 kg, Africans about 60 kg. A world mean of about 62 kg.",
+   "4.6 billion x 62 kg = 285 billion kg = 285 million tonnes.",
+   "Estimate about 285 million tonnes versus the paper's 287 million."
+  ],
+  "tags": [
+   "interview",
+   "physical",
    "world"
   ],
   "typical_log10_error_range": [
    0,
-   0.1
+   0.2
   ]
  },
  {
-  "id": "fermi-us-counties",
-  "question": "How many counties and county-equivalents are in the 50 US states?",
-  "unit": "counties",
-  "truth": 3144,
-  "truth_note": "3,144 counties and equivalents in the 50 states, Wikipedia List of US counties and county equivalents",
-  "source_url": "https://en.wikipedia.org/wiki/List_of_United_States_counties_and_county_equivalents",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 4,
-  "reasoning_hint": "About 3,000 for 330M people; Texas alone has 254 and Delaware only 3.",
+  "id": "fermi-us-solar-suitable-rooftop-area",
+  "question": "How many square meters of rooftop in the United States are suitable for solar panels (small and large buildings)?",
+  "unit": "square meters",
+  "truth": 8000000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "NREL/DOE: 'over 8 billion square meters of rooftops on which solar panels could be installed' (Gagnon et al. 2016, about 8.13 billion in the report, not read directly). The page reports suitable area only, a fraction of all roofs.",
+  "source_url": "https://www.energy.gov/eere/sunshot/solar-mapping-resources",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: DOE solar mapping resources page; a modeled estimate for suitable roofs. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 5,
+  "step_hint": "Count buildings by type and the roof area per building, then discount for shading, orientation and obstructions.",
+  "decomposition": [
+   "About 130 million housing units, of which about 80 million are single-family homes with roofs of about 1,500 square feet (140 m^2) each: 11 billion m^2.",
+   "Apartments and townhomes have smaller roof area per unit; call it 1 billion m^2 for 50 million units.",
+   "Commercial buildings: 6 million buildings, about 100 billion sq ft of floor space; one-story roofs are about 60 percent: 6 billion sq ft = 560 million m^2.",
+   "Total roof about 12 billion m^2; only about 60 percent is suitable (orientation, shade, structure): about 7 billion.",
+   "Estimate about 7 billion versus the reference 8 billion (suitable roofs only)."
+  ],
   "tags": [
-   "geography",
-   "us"
+   "interview",
+   "physical",
+   "us-counts",
+   "energy"
   ],
   "typical_log10_error_range": [
-   0,
-   0.4
-  ]
- },
- {
-  "id": "fermi-nyc-subway-stations",
-  "question": "How many stations does the New York City Subway have (MTA count, counting each station on a line as a separate station)?",
-  "unit": "stations",
-  "truth": 472,
-  "truth_note": "472 stations (423 if complexes counted once), Wikipedia New York City Subway",
-  "source_url": "https://en.wikipedia.org/wiki/New_York_City_Subway",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Stations are about a half mile apart on 248 route miles with several overlapping lines.",
-  "tags": [
-   "transport",
-   "nyc"
-  ],
-  "typical_log10_error_range": [
-   0.1,
+   0.05,
    0.5
   ]
  },
  {
-  "id": "fermi-atl-passengers-2024",
-  "question": "How many passengers used Atlanta Hartsfield-Jackson Airport in 2024 (world's busiest)?",
-  "unit": "passengers",
-  "truth": 108067766,
-  "truth_note": "2024 passenger traffic, Wikipedia List of busiest airports by passenger traffic",
-  "source_url": "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-us-pet-food-spend",
+  "question": "How many dollars did Americans spend on pet food and treats in 2025?",
+  "unit": "US dollars",
+  "truth": 68300000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "American Pet Products Association industry trends: $68.3 billion for pet food and treats in 2025, within $158 billion total pet industry spending. The category label sat beside the figure on the page and the extractor attributed it to food and treats.",
+  "source_url": "https://www.americanpetproducts.org/industry-trends-and-stats",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: APPA industry statistics page read directly; trade-association survey estimate. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "About 1,000 flights a day at ~100 passengers each including both arrivals and departures, which gives about 36 million; then add the large hub flows.",
-  "tags": [
-   "transport",
-   "us"
+  "step_hint": "Count pets, then spend per pet per year.",
+  "decomposition": [
+   "About 90 million dogs and 75 million cats (about 165 million pets).",
+   "A dog eats about $500 of food and treats a year; a cat about $350 (range is wide: kibble versus premium fresh).",
+   "Dogs: 90 million x $500 = $45 billion. Cats: 75 million x $350 = $26 billion.",
+   "Total about $71 billion.",
+   "Estimate about $70 billion versus the reference $68.3 billion."
   ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-ord-passengers-2024",
-  "question": "How many passengers used Chicago O'Hare International Airport in 2024?",
-  "unit": "passengers",
-  "truth": 80043050,
-  "truth_note": "2024 passenger traffic (rank 8 worldwide), Wikipedia List of busiest airports by passenger traffic",
-  "source_url": "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Around 2,500 takeoffs and landings a day at ~85 passengers each.",
   "tags": [
-   "transport",
-   "us",
-   "classic"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-interstate-miles",
-  "question": "How many miles long is the US Interstate Highway System (2022 figure)?",
-  "unit": "miles",
-  "truth": 48890,
-  "truth_note": "48,890 mi (78,680 km) as of 2022, Wikipedia Interstate Highway System",
-  "source_url": "https://en.wikipedia.org/wiki/Interstate_Highway_System",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Coast-to-coast is about 3,000 miles; a few dozen major routes in each direction and many short spurs.",
-  "tags": [
-   "transport",
-   "us"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.6
-  ]
- },
- {
-  "id": "fermi-walmart-revenue-fy26",
-  "question": "What was Walmart's total revenue for fiscal year 2026 (ended January 31, 2026), in US dollars?",
-  "unit": "dollars",
-  "truth": 713163000000.0,
-  "truth_note": "Total revenues $713,163 million, FY2026 earnings release (Feb 2026)",
-  "source_url": "https://stock.walmart.com/sec-filings/all-sec-filings/content/0000104169-26-000032/earningsreleasefy26q4.htm",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Walmart Q4 FY26 earnings release page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "About 4,600 US stores at ~$30M per store per year, plus Sam's Club, international, and online.",
-  "tags": [
-   "companies",
-   "finance"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-amazon-net-sales-2025",
-  "question": "What were Amazon's net sales for full-year 2025, in US dollars?",
-  "unit": "dollars",
-  "truth": 716900000000.0,
-  "truth_note": "Net sales $716.9 billion in 2025 (up 12% from $638.0B), Amazon Q4 2025 results",
-  "source_url": "https://www.aboutamazon.com/news/company-news/amazon-earnings-q4-2025-report",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Amazon Q4 2025 earnings release page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "Think of AWS plus retail: about $130B of cloud plus roughly $4k of retail per US household and more abroad.",
-  "tags": [
-   "companies",
-   "finance",
-   "tech"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-mcdonalds-restaurants",
-  "question": "How many McDonald's restaurants were there worldwide at the end of 2025?",
-  "unit": "restaurants",
-  "truth": 45356,
-  "truth_note": "45,356 restaurants at end of 2025, Wikipedia McDonald's",
-  "source_url": "https://en.wikipedia.org/wiki/McDonald%27s",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "About 13,500 in the US plus a large presence in about 100 other countries.",
-  "tags": [
-   "companies",
-   "consumer"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-starbucks-stores",
-  "question": "About how many Starbucks stores were there worldwide in 2025?",
-  "unit": "stores",
-  "truth": 40990,
-  "truth_note": "40,990 stores in 2025 (infobox), Wikipedia Starbucks",
-  "source_url": "https://en.wikipedia.org/wiki/Starbucks",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "About 16,000 in the US and a similar number in China and the rest of the world combined.",
-  "tags": [
-   "companies",
-   "consumer"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-netflix-subscribers",
-  "question": "How many paid memberships did Netflix report worldwide as of early 2026?",
-  "unit": "memberships",
-  "truth": 325000000.0,
-  "truth_note": "325 million paid memberships, infobox dated January 20, 2026, Wikipedia Netflix",
-  "source_url": "https://en.wikipedia.org/wiki/Netflix",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "About 85 million in the US and Canada-level penetration, plus many international markets.",
-  "tags": [
-   "companies",
-   "tech",
-   "consumer"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.5
-  ]
- },
- {
-  "id": "fermi-options-volume-2025",
-  "question": "How many US listed options contracts were traded in 2025 (total)?",
-  "unit": "contracts",
-  "truth": 15200000000.0,
-  "truth_note": "Total US listed options volume topped 15.2 billion contracts in 2025, Cboe State of the Options Industry 2025",
-  "source_url": "https://www.cboe.com/insights/posts/the-state-of-the-options-industry-2025",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Cboe page at source_url on 2026-12-09.",
-  "difficulty": 4,
-  "reasoning_hint": "About 250 trading days; daily volume is on the order of tens of millions of contracts, each representing 100 shares.",
-  "tags": [
-   "finance",
-   "options",
-   "markets"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.8
-  ]
- },
- {
-  "id": "fermi-us-gdp-2025",
-  "question": "What was US nominal GDP for calendar year 2025 (BEA, as shown on FRED series GDPA), in US dollars?",
-  "unit": "dollars",
-  "truth": 30861292000000.0,
-  "truth_note": "30,861.292 billion dollars, FRED GDPA, annual 2025 (vintage retrieved Dec 2026)",
-  "source_url": "https://fred.stlouisfed.org/series/gdpa",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against FRED (St. Louis Fed) page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "About 335M people times about $90,000 of output per person.",
-  "tags": [
-   "finance",
-   "economy",
-   "us"
+   "interview",
+   "money",
+   "pets"
   ],
   "typical_log10_error_range": [
    0,
@@ -903,305 +1793,224 @@
   ]
  },
  {
-  "id": "fermi-us-median-household-income",
-  "question": "What was the US median household income in 2024 (Census Bureau, 2024 dollars)?",
-  "unit": "dollars",
-  "truth": 83730,
-  "truth_note": "$83,730 median household income in 2024, Census Bureau press release (Sept 2025)",
-  "source_url": "https://census.gov/newsroom/press-releases/2025/income-poverty-health-insurance-coverage.html",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against US Census Bureau page at source_url on 2026-12-09.",
+  "id": "fermi-us-dog-owning-households",
+  "question": "How many US households own a dog?",
+  "unit": "households",
+  "truth": 71000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "APPA (2025 data release): 53 percent of US households own a dog, which is 71 million households (up from 51 percent in 2024). This counts households, not dogs.",
+  "source_url": "https://americanpetproducts.org/news/u.s.-pet-industry-reaches-158-billion-in-2025-poised-for-continued-growth-in-2026",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: APPA news release read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 2,
-  "reasoning_hint": "Two earners at about $40,000 each, with some one-earner and retired households pulling it down.",
+  "step_hint": "Households times the share with a dog.",
+  "decomposition": [
+   "About 131 million US households (333 million people at 2.5 per household).",
+   "Pet ownership is about 65 to 70 percent of households; dogs are the most common pet, owned by about half of households.",
+   "131 million x 0.5 = 65 million households.",
+   "Estimate about 65 million versus the reference 71 million."
+  ],
   "tags": [
-   "economy",
-   "us"
+   "interview",
+   "us-counts",
+   "pets"
   ],
   "typical_log10_error_range": [
    0,
-   0.3
+   0.2
   ]
  },
  {
-  "id": "fermi-us-life-expectancy-2024",
-  "question": "What was US life expectancy at birth in 2024, in years (CDC NCHS)?",
-  "unit": "years",
-  "truth": 79.0,
-  "truth_note": "79.0 years in 2024 (record high), NCHS Data Brief 548",
-  "source_url": "https://cdc.gov/nchs/products/databriefs/db548.htm",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against CDC NCHS page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Roughly 75 to 80; women live about 5 years longer than men.",
-  "tags": [
-   "health",
-   "us"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.1
-  ]
- },
- {
-  "id": "fermi-us-deaths-2024",
-  "question": "How many US residents died in 2024 (CDC NCHS final count)?",
+  "id": "fermi-us-millionaires",
+  "question": "About how many US millionaires (in US dollars) were there at the end of 2024?",
   "unit": "people",
-  "truth": 3072666,
-  "truth_note": "3,072,666 resident deaths in 2024, NCHS Data Brief 548",
-  "source_url": "https://cdc.gov/nchs/products/databriefs/db548.htm",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against CDC NCHS page at source_url on 2026-12-09.",
+  "truth": 24000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "UBS Global Wealth Report 2025, as reported by Fortune: the US had almost 24 million millionaires (adding over 379,000 in 2024). UBS's own release gives no absolute count; the Fortune article is a secondary source.",
+  "source_url": "https://fortune.com/2025/07/14/how-many-millionaires-america-created-every-day-ubs-wealth/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Fortune article summarizing the UBS report (read directly). Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 3,
-  "reasoning_hint": "Death rate is about 0.9% of 340 million people per year.",
+  "step_hint": "Households with net worth over $1 million: use the wealth distribution, not the income distribution.",
+  "decomposition": [
+   "About 131 million households with net worth rising steeply with age: the median household net worth is about $190,000.",
+   "About 10 percent of households have net worth above $1 million (home equity plus retirement accounts), so about 13 million households, with 1.5 adults counted per millionaire household (a couple counts as 2 if each is above the threshold).",
+   "13 million households x 1.8 adults is about 23 million.",
+   "Estimate about 23 million versus the reference of almost 24 million."
+  ],
   "tags": [
-   "health",
-   "us",
-   "population"
+   "interview",
+   "money",
+   "us-counts"
   ],
   "typical_log10_error_range": [
    0,
-   0.2
+   0.3
   ]
  },
  {
-  "id": "fermi-michigan-stadium-capacity",
-  "question": "What is the official seating capacity of Michigan Stadium?",
-  "unit": "seats",
-  "truth": 107601,
-  "truth_note": "Official capacity 107,601, Wikipedia Michigan Stadium",
-  "source_url": "https://en.wikipedia.org/wiki/Michigan_Stadium",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "Largest stadium in the US; compare with 77,000 at Notre Dame Stadium.",
-  "tags": [
-   "sports",
-   "college-football"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.2
-  ]
- },
- {
-  "id": "fermi-notre-dame-stadium-capacity",
-  "question": "What is the current seating capacity of Notre Dame Stadium?",
-  "unit": "seats",
-  "truth": 77622,
-  "truth_note": "Capacity 77,622 (2017-present), Wikipedia Notre Dame Stadium",
-  "source_url": "https://en.wikipedia.org/wiki/Notre_Dame_Stadium",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "About 6 home games a year and student section of ~20,000 is a quarter of the stadium.",
-  "tags": [
-   "sports",
-   "notre-dame"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.2
-  ]
- },
- {
-  "id": "fermi-notre-dame-endowment",
-  "question": "What was the University of Notre Dame's endowment at fiscal year-end 2025, in US dollars?",
-  "unit": "dollars",
-  "truth": 20090000000.0,
-  "truth_note": "$20.09 billion at FY2025, Wikipedia University of Notre Dame",
-  "source_url": "https://en.wikipedia.org/wiki/University_of_Notre_Dame",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "id": "fermi-starbucks-store-daily-revenue",
+  "question": "What was the average revenue per company-operated Starbucks store in North America per day in fiscal 2025, in US dollars?",
+  "unit": "US dollars per store per day",
+  "truth": 6165,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed from Starbucks FY2025 10-K: North America company-operated store revenue $24,793.0 million and 11,018 company-operated stores at year end (average of opening and closing counts, 11,089.5, gives $6,125): 24,793.0 million / 11,018 / 365 = $6,165 per day, or about $2.25 million per store per year.",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/829224/000082922425000114/sbux-20250928.htm",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Starbucks 10-K for fiscal 2025 on SEC EDGAR, read directly; the division is ours. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 4,
-  "reasoning_hint": "About 13,000 students; top university endowments run from $1M to $5M per student.",
+  "step_hint": "Customers per hour times ticket size times hours open.",
+  "decomposition": [
+   "A busy store has about 40 transactions an hour over a 15-hour day, but peaks are between 7 and 10 a.m. Say 600 transactions a day over the whole day.",
+   "Average ticket is about $8 (a drink or two plus a food item; app and drive-through orders skew higher).",
+   "600 x $8 = $4,800 a day.",
+   "Add that busy suburban drive-through stores do 1,000 transactions, and city stores do 400: average comes out near 800 transactions: 800 x $8 = $6,400.",
+   "Estimate about $6,400 versus the computed $6,165."
+  ],
   "tags": [
-   "finance",
-   "notre-dame"
+   "interview",
+   "money",
+   "business",
+   "food"
   ],
   "typical_log10_error_range": [
-   0.1,
-   0.5
+   0.02,
+   0.3
   ]
  },
  {
-  "id": "fermi-notre-dame-enrollment",
-  "question": "What was the total enrollment at the University of Notre Dame in fall 2024?",
+  "id": "fermi-us-advertising-revenue",
+  "question": "What was the forecast of total US advertising revenue for media owners in 2025, in US dollars?",
+  "unit": "US dollars",
+  "truth": 398000000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "Magna (IPG Mediabrands) June 2025 update as reported by Marketing Dive: US advertising revenue for media owners expected to hit a record $398 billion in 2025, up 4.6 percent. A forecast, from trade press (Magna's own site returned an error).",
+  "source_url": "https://www.marketingdive.com/news/magna-latest-to-downgrade-global-ad-spending-forecast-expects-979b/750871/",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Marketing Dive article read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Advertising is a fraction of GDP; or total it by who spends: big tech, TV, direct mail, local.",
+  "decomposition": [
+   "US GDP is about $30 trillion; advertising is about 1.3 percent of GDP in typical years: about $390 billion.",
+   "Check by segment: digital (Google, Meta, Amazon and others) is about $250 billion in the US, TV and streaming $60 billion, radio $12 billion, print $15 billion, out-of-home $9 billion, direct mail and other $50 billion.",
+   "That adds to about $396 billion.",
+   "Estimate about $390 billion versus the forecast of $398 billion."
+  ],
+  "tags": [
+   "interview",
+   "money",
+   "business"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-halloween-spending",
+  "question": "How many dollars did Americans spend on Halloween in 2025 (NRF survey projection)?",
+  "unit": "US dollars",
+  "truth": 13100000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "National Retail Federation survey, September 2025: Halloween spending to reach a record $13.1 billion. A survey projection (the 2026 survey projects $13.5 billion).",
+  "source_url": "https://www.nrf.com/media-center/press-releases/nrf-consumer-survey-finds-halloween-spending-to-reach-record-13-1-billion",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NRF press release page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 3,
+  "step_hint": "Share of people who celebrate times spend per person, split into costumes, candy and decorations.",
+  "decomposition": [
+   "About 70 percent of Americans celebrate Halloween: about 230 million people.",
+   "Average spend per celebrant is about $60 across candy ($20), costumes ($25: adults, kids and pets), decorations ($15), cards and other.",
+   "230 million x $60 = $13.8 billion.",
+   "Estimate about $14 billion versus $13.1 billion."
+  ],
+  "tags": [
+   "interview",
+   "money",
+   "society"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-us-restaurant-foodservice-sales",
+  "question": "What did the National Restaurant Association forecast for total US restaurant and foodservice industry sales in 2025, in US dollars?",
+  "unit": "US dollars",
+  "truth": 1500000000000,
+  "truth_kind": "industry estimate",
+  "truth_note": "National Restaurant Association State of the Industry (2025): the foodservice industry is forecast to reach $1.5 trillion in sales in 2025, across more than 1 million restaurant and foodservice outlets. A forecast, and 'foodservice' is wider than restaurants.",
+  "source_url": "https://go.restaurant.org/SOI2025-PR.html",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: National Restaurant Association page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
+  "difficulty": 4,
+  "step_hint": "Meals eaten out per person per year times average spend per meal.",
+  "decomposition": [
+   "About 330 million people eat out or take out about 4 meals a week on average (about 200 meals a year, including coffee and snacks).",
+   "Average ticket per person: about $10 (fast food $8, casual $15, fine dining $60, coffee $5).",
+   "330 million x 200 x $10 = $660 billion.",
+   "Add foodservice outside restaurants (cafeterias, hotels, stadiums, catering, vending) and tips and taxes included in the total: roughly double, to $1.3 trillion.",
+   "Estimate about $1.3 trillion versus the reference of $1.5 trillion."
+  ],
+  "tags": [
+   "interview",
+   "money",
+   "food",
+   "business"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-public-school-students",
+  "question": "How many students were enrolled in US public elementary and secondary schools in fall 2022?",
   "unit": "students",
-  "truth": 13016,
-  "truth_note": "13,016 students fall 2024, Wikipedia University of Notre Dame",
-  "source_url": "https://en.wikipedia.org/wiki/University_of_Notre_Dame",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "truth": 49600000,
+  "truth_kind": "official statistic",
+  "truth_note": "NCES Fast Facts: about 49.6 million students enrolled in fall 2022 (and 3.2 million full-time-equivalent teachers).",
+  "source_url": "https://nces.ed.gov/fastfacts/display.asp?id=372",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: NCES Fast Facts page read directly. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 2,
-  "reasoning_hint": "About 8,800 undergraduates plus graduate and professional students.",
+  "step_hint": "Birth cohorts times the grades K through 12, minus private school and homeschool.",
+  "decomposition": [
+   "About 3.7 million kids in each birth cohort; 13 grades (K to 12): 3.7 million x 13 = 48 million.",
+   "Subtract private school (about 9 percent) and homeschool (about 4 percent): about 42 million.",
+   "Add pre-K in public schools (about 1.5 million) and larger older cohorts (4.0 million, not 3.7): about 47 to 49 million.",
+   "Estimate about 48 million versus NCES's 49.6 million."
+  ],
   "tags": [
-   "notre-dame",
-   "population"
+   "interview",
+   "us-counts",
+   "education"
   ],
   "typical_log10_error_range": [
    0,
-   0.3
+   0.15
   ]
  },
  {
-  "id": "fermi-bonds-home-runs",
-  "question": "How many career home runs did Barry Bonds hit (MLB all-time record)?",
-  "unit": "home runs",
-  "truth": 762,
-  "truth_note": "762 career home runs, Wikipedia List of MLB career home run leaders",
-  "source_url": "https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_career_home_run_leaders",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "22 seasons at about 35 per year. Babe Ruth finished with 714.",
-  "tags": [
-   "sports",
-   "baseball"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.2
-  ]
- },
- {
-  "id": "fermi-malone-career-points",
-  "question": "How many career regular-season points did Karl Malone score in the NBA (third on the all-time list as of Dec 2026)?",
-  "unit": "points",
-  "truth": 36928,
-  "truth_note": "36,928 points, Wikipedia List of NBA career scoring leaders (as of Dec 7, 2026)",
-  "source_url": "https://en.wikipedia.org/wiki/List_of_NBA_career_scoring_leaders",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 3,
-  "reasoning_hint": "19 seasons of about 80 games at about 25 points per game.",
-  "tags": [
-   "sports",
-   "basketball"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.3
-  ]
- },
- {
-  "id": "fermi-phelps-medals",
-  "question": "How many Olympic medals did Michael Phelps win in total?",
-  "unit": "medals",
-  "truth": 28,
-  "truth_note": "28 Olympic medals (23 gold, 3 silver, 2 bronze), Wikipedia Michael Phelps",
-  "source_url": "https://en.wikipedia.org/wiki/Michael_Phelps",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 1,
-  "reasoning_hint": "Five Olympics from 2000 to 2016 with up to 6-8 events each.",
-  "tags": [
-   "sports",
-   "olympics"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.2
-  ]
- },
- {
-  "id": "fermi-chicago-fire-buildings",
-  "question": "About how many buildings were destroyed in the Great Chicago Fire of October 1871?",
-  "unit": "buildings",
-  "truth": 17500,
-  "truth_note": "About 17,500 buildings (infobox 17,501), Wikipedia Great Chicago Fire",
-  "source_url": "https://en.wikipedia.org/wiki/Great_Chicago_Fire",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 4,
-  "reasoning_hint": "The burned area was 3.3 square miles; city blocks hold a few dozen buildings each in a densely built wooden city.",
-  "tags": [
-   "history",
-   "chicago"
-  ],
-  "typical_log10_error_range": [
-   0.1,
-   0.6
-  ]
- },
- {
-  "id": "fermi-bitcoin-supply",
-  "question": "How many bitcoin were in circulation as of June 12, 2026?",
-  "unit": "bitcoin",
-  "truth": 20057778,
-  "truth_note": "Circulating supply 20,057,778 BTC as of 12 June 2026 (cap 21,000,000), Wikipedia Bitcoin",
-  "source_url": "https://en.wikipedia.org/wiki/Bitcoin",
-  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
-  "difficulty": 2,
-  "reasoning_hint": "Hard cap is 21 million, issuance halves every four years, and nearly 95% is mined.",
-  "tags": [
-   "finance",
-   "crypto",
-   "tech"
-  ],
-  "typical_log10_error_range": [
-   0,
-   0.1
-  ]
- },
- {
-  "id": "fermi-tm-steps-per-year",
-  "question": "How many steps does an average person walk in a year?",
+  "id": "fermi-steps-per-year-us-adult",
+  "question": "About how many steps does the average US adult take in a year (NHANES accelerometer data, 2005 to 2006)?",
   "unit": "steps",
-  "truth": 1800000,
-  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
-  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
-  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
+  "truth": 2400000,
+  "truth_kind": "computed from stated inputs",
+  "truth_note": "Computed: Tudor-Locke et al. 2010 (NHANES 2005-2006, accelerometer): US adults averaged 6,564 steps per day (censored); 6,564 x 365 = 2.4 million. Other studies, especially with wrist-worn devices or phone apps, report more (about 8,800 to 9,700 steps per day), so there is no single answer.",
+  "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20682057&resultType=core&format=json",
+  "found_via": "Question: classic interview-style Fermi/guesstimate chosen by us (not copied from a question bank). Reference: Europe PMC record of the Tudor-Locke study abstract (read directly); the figure depends on the device and method. Page opened and the figure read on 2026-12-09 by a research pass; nothing here is from memory.",
   "difficulty": 1,
-  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
+  "step_hint": "Steps per day, then multiply by 365. How many per day if you walk a few miles?",
+  "decomposition": [
+   "A typical person walks about 2.5 to 3.5 miles a day when you add up errands, walking at work and short trips.",
+   "A stride is about 2.5 feet, and so there are about 2,100 steps per mile.",
+   "3 miles x 2,100 is about 6,300 steps a day.",
+   "6,300 x 365 is about 2.3 million steps a year.",
+   "Estimate about 2.3 million versus the computed 2.4 million."
+  ],
   "tags": [
-   "tradermath"
+   "interview",
+   "time",
+   "body"
   ],
   "typical_log10_error_range": [
-   0,
-   1
-  ]
- },
- {
-  "id": "fermi-tm-esb-windows",
-  "question": "How many windows are in the Empire State Building?",
-  "unit": "windows",
-  "truth": 6500,
-  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
-  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
-  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
-  "difficulty": 2,
-  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
-  "tags": [
-   "tradermath"
-  ],
-  "typical_log10_error_range": [
-   0,
-   1
-  ]
- },
- {
-  "id": "fermi-tm-us-pet-dogs",
-  "question": "How many pet dogs are there in the United States?",
-  "unit": "dogs",
-  "truth": 90000000,
-  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
-  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
-  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
-  "difficulty": 2,
-  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
-  "tags": [
-   "tradermath"
-  ],
-  "typical_log10_error_range": [
-   0,
-   1
-  ]
- },
- {
-  "id": "fermi-tm-us-mcdonalds",
-  "question": "How many McDonald's restaurants are there in the US?",
-  "unit": "restaurants",
-  "truth": 13600,
-  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
-  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
-  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
-  "difficulty": 2,
-  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
-  "tags": [
-   "tradermath"
-  ],
-  "typical_log10_error_range": [
-   0,
-   1
+   0.05,
+   0.4
   ]
  }
 ]

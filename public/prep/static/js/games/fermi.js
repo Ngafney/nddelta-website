@@ -119,12 +119,25 @@
 
   L.errLog10 = (theo, T) => Math.abs(Math.log10(theo / T));
 
+  // Tolerance scale for a question: >= 1. Fuzzy references (industry estimates, computed values, or a wide
+  // typical_log10_error_range) widen the accuracy and tightness scales so a sound decomposition is not punished.
+  L.tolScale = function (q) {
+    if (!q) return 1;
+    const r = q.typical_log10_error_range;
+    const hi = Array.isArray(r) && isFinite(r[1]) ? r[1] : 0.3;
+    let s = Math.max(1, hi / 0.3);
+    if (q.truth_kind && q.truth_kind !== 'official statistic') s = Math.max(s, 1.25);
+    return L.clamp(s, 1, 3);
+  };
+
   // score 0..100: 30 base + pnl (+-25) + accuracy (0..25) + tight accurate final market (0..20)
-  L.scoreQuestion = function (pnlRel, errLog, finalBid, finalAsk, T) {
+  // scale (>= 1) stretches the log-error scale (0.5 decades) and the width scale (40%) for fuzzy references
+  L.scoreQuestion = function (pnlRel, errLog, finalBid, finalAsk, T, scale) {
+    scale = scale >= 1 ? scale : 1;
     const pnlPart = 25 * Math.tanh(pnlRel / 4);
-    const acc = 25 * Math.max(0, 1 - errLog / 0.5);
+    const acc = 25 * Math.max(0, 1 - errLog / (0.5 * scale));
     const inside = finalBid <= T && T <= finalAsk;
-    const tight = inside ? 20 * Math.max(0, 1 - ((finalAsk - finalBid) / T) / 0.4) : 0;
+    const tight = inside ? 20 * Math.max(0, 1 - ((finalAsk - finalBid) / T) / (0.4 * scale)) : 0;
     return { pnlPart, acc, tight, total: L.clamp(Math.round(30 + pnlPart + acc + tight), 0, 100) };
   };
 
@@ -136,10 +149,10 @@
     if (x < 1e6) return Math.round(x).toLocaleString('en-US');
     return x.toExponential(1).replace('e+', 'e');
   };
-  L.coach = function (theo, T, hint) {
+  L.coach = function (theo, T, hint, scale) {
     const ratio = theo / T, err = L.errLog10(theo, T);
     let head;
-    if (err < 0.05) head = 'Spot on.';
+    if (err < 0.05 * (scale || 1)) head = 'Right on the reference.';
     else { const x = ratio < 1 ? 1 / ratio : ratio; head = 'You were ' + (ratio < 1 ? 'low' : 'high') + ' by a factor of ' + L.fmtMult(x) + '.'; }
     return head + (hint ? ' ' + hint : '');
   };
@@ -220,6 +233,12 @@
 .fm .fm-sumrow .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fm .fm-sumrow .s{font-weight:700;font-variant-numeric:tabular-nums}
 .fm .fm-lock input{pointer-events:none;opacity:.6}
+.fm .fm-sub{font-size:13.5px;color:var(--muted);margin:2px 0 0}
+.fm details.fm-det{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--card-2)}
+.fm details.fm-det summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.fm details.fm-det ol{margin:8px 0 4px;padding-left:20px;display:grid;gap:5px;font-size:14px;line-height:1.45}
+.fm details.fm-det p{margin:8px 0 2px;font-size:14px}
+.fm .fm-kind{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
 `;
 
   let styleEl = null, timerId = null, root = null, dead = false;
@@ -246,11 +265,11 @@
       const best = getBest();
       wrap.innerHTML =
         '<div class="card fm-rev"><div class="fm-lab">How it works</div><ul class="fm-howl">' +
-        '<li><b>1</b><span>Read the question. Set your theo and quote a bid and ask.</span></li>' +
-        '<li><b>2</b><span>A bot knows the truth and trades against you.</span></li>' +
+        '<li><b>1</b><span>Read the question. It is a real Fermi problem: break it into steps (how many people, how often, how many per unit) and multiply. Set your theo, then quote a bid and ask.</span></li>' +
+        '<li><b>2</b><span>A bot knows a reference figure from an official or industry source and trades against you.</span></li>' +
         '<li><b>3</b><span>The more wrong you are, the bigger it trades (up to ' + BOT_MAX + ' lots). It also makes small random trades inside your market. Read it, then re-quote.</span></li>' +
-        '<li><b>4</b><span>You must quote every round (no passing), and your theo must sit inside your bid and ask. After ' + ROUNDS + ' rounds the truth is revealed and every trade is marked at it. P&amp;L stays hidden until then.</span></li>' +
-        '<li><b>5</b><span>Score per question out of 100: a base of 30, plus P&amp;L, plus how close your theo was, plus a bonus for a tight final market that contains the truth. All ' + QUESTIONS + ' questions share one 10:00 clock, including time spent reading results.</span></li></ul></div>' +
+        '<li><b>4</b><span>You must quote every round (no passing), and your theo must sit inside your bid and ask. After ' + ROUNDS + ' rounds the reference figure, its source and a worked decomposition are shown, and every trade is marked at it. P&amp;L stays hidden until then.</span></li>' +
+        '<li><b>5</b><span>Score per question out of 100: a base of 30, plus P&amp;L, plus how close your theo was, plus a bonus for a tight final market that contains the reference. Fuzzier references (industry estimates, computed values) are scored on a more forgiving scale. All ' + QUESTIONS + ' questions share one 10:00 clock, including time spent reading results.</span></li></ul></div>' +
         '<div class="card fm-rev" style="margin-top:14px"><div class="grid g2">' +
         '<div><div class="fm-lab">Difficulty</div><div class="row"><select id="fm-lo" aria-label="Min difficulty"></select><span class="muted">to</span><select id="fm-hi" aria-label="Max difficulty"></select></div></div>' +
         '<div><div class="fm-lab">Quote width</div><div class="fm-seg" id="fm-rule"></div><div class="muted small" id="fm-rtxt" style="margin-top:6px"></div></div></div>' +
@@ -307,7 +326,8 @@
         '<div class="fm-top"><div class="fm-steps" title="Question ' + (G.qi + 1) + ' of ' + G.qs.length + '">' + dots + '</div>' +
         '<span class="chip">Level ' + q.difficulty + '</span><span class="fm-timer' + (G.left <= 60 ? ' low' : '') + '" id="fm-timer">' + clock(G.left) + '</span></div>' +
         '<div class="card" id="fm-card"><p class="fm-q">' + esc(q.question) + '</p>' +
-        '<div class="muted small">Unit: ' + esc(q.unit) + '</div>' +
+        '<div class="small"><span class="chip">Unit: ' + esc(q.unit) + '</span></div><p class="fm-sub">Estimate, then make a market.</p>' +
+        (q.step_hint ? '<details class="fm-det"><summary>Need a nudge on the first split?</summary><p>' + esc(q.step_hint) + '</p></details>' : '') +
         '<div class="fm-ladder"><div class="fm-lanes" id="fm-lanes"></div><div class="fm-ticks" id="fm-ticks"></div></div>' +
         '<form class="fm-form" id="fm-form" autocomplete="off">' +
         '<div><div class="fm-lab">Theo</div><input type="text" inputmode="decimal" id="fm-theo" placeholder="e.g. 3m" aria-label="Theo"></div>' +
@@ -481,7 +501,8 @@
       Q.rounds.forEach((r) => { const p = L.tradePnl(r.trade, T); per.push(p); pnlRel += p.rel; });
       const last = Q.rounds[Q.rounds.length - 1];
       const err = L.errLog10(last.theo, T);
-      const sc = noQuote ? { total: 0 } : L.scoreQuestion(pnlRel, err, last.bid, last.ask, T);
+      const scale = L.tolScale(q);
+      const sc = noQuote ? { total: 0 } : L.scoreQuestion(pnlRel, err, last.bid, last.ask, T, scale);
       G.results.push({ id: q.id, question: q.question, score: sc.total, pnl: pnlRel * 100, err });
       P.$$('.pn', wrap).forEach((n) => {
         const p = per[+n.dataset.i]; if (!p) return;
@@ -494,14 +515,16 @@
       const next = G.qi + 1 < G.qs.length && !G.expired;
       rv.innerHTML =
         '<div class="fm-rev" style="border-top:1px solid var(--line);margin-top:20px;padding-top:18px">' +
-        '<div class="fm-lab">Truth</div><div class="fm-truthv">' + L.fmt(T) + ' <span class="muted" style="font-size:16px;font-weight:600">' + esc(q.unit) + '</span></div>' +
-        '<div class="small muted">' + esc(q.truth_note || '') + (q.source_url ? ' <a href="' + esc(q.source_url) + '" target="_blank" rel="noopener">Source</a>' : '') + '</div>' +
+        '<div class="fm-lab">Reference figure' + (q.truth_kind ? '<span class="fm-kind">' + esc(q.truth_kind) + '</span>' : '') + '</div><div class="fm-truthv">' + L.fmt(T) + ' <span class="muted" style="font-size:16px;font-weight:600">' + esc(q.unit) + '</span></div>' +
+        '<div class="small muted">' + esc(q.truth_note || '') + (q.source_url ? ' <a href="' + esc(q.source_url) + '" target="_blank" rel="noopener noreferrer">Source</a>' : '') + '</div>' +
+        (scale > 1.01 ? '<div class="small muted">This reference is fuzzy (' + (Array.isArray(q.typical_log10_error_range) ? 'good estimates land within about ' + L.fmtMult(Math.pow(10, q.typical_log10_error_range[1])) + 'x' : 'rough') + '), so accuracy is scored on a ' + L.fmtMult(scale) + 'x wider scale.</div>' : '') +
         '<div class="fm-score"><div><div class="fm-lab">P&amp;L</div><div class="big" style="color:var(' + (pts >= 0 ? '--ok' : '--bad') + ')">' + L.fmtSigned(pts) + '</div></div>' +
         '<div><div class="fm-lab">Your theo</div><div class="big">Off by ' + offBy(err) + '&times;</div></div>' +
         '<div><div class="fm-lab">Final market</div><div class="big" style="color:var(' + (inside ? '--ok' : '--bad') + ')">' + (inside ? 'Inside' : 'Missed') + '</div><div class="small muted">' + L.fmt(last.bid) + ' / ' + L.fmt(last.ask) + '</div></div>' +
         '<div><div class="fm-lab">Score</div><div class="big" style="color:var(--gold)">' + sc.total + '</div><div class="small muted">of 100</div></div></div>' +
-        '<div class="fb info">' + esc(L.coach(last.theo, T, q.reasoning_hint)) + '</div>' +
-        '<div class="row"><button class="btn primary" id="fm-next">' + (next ? 'Next' : 'Finish') + '</button><span class="muted small">P&amp;L in points: 1 pt = 1% of truth per lot</span></div></div>';
+        '<div class="fb info">' + esc(L.coach(last.theo, T, '', scale)) + '</div>' +
+        (Array.isArray(q.decomposition) && q.decomposition.length ? '<details class="fm-det"><summary>Worked decomposition</summary><ol>' + q.decomposition.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ol></details>' : '') +
+        '<div class="row"><button class="btn primary" id="fm-next">' + (next ? 'Next' : 'Finish') + '</button><span class="muted small">P&amp;L in points: 1 pt = 1% of the reference per lot</span></div></div>';
       const nb = P.$('#fm-next', wrap); nb.focus();
       nb.onclick = () => { if (next && !G.expired) { G.qi++; question(); } else finish(); };
       const card = P.$('#fm-card', wrap);
