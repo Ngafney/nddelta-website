@@ -1,0 +1,101 @@
+{
+ "title": "Resources",
+ "intro": "Where to practice once you have used up this site. We link out to the original sites; support them.",
+ "groups": [
+  {
+   "name": "Question banks",
+   "items": [
+    {
+     "title": "OpenQuant",
+     "url": "https://openquant.co/questions",
+     "blurb": "The community question bank behind much of our problem set: probability, brain teasers, statistics, finance, with upvotes and video solutions."
+    },
+    {
+     "title": "QuantQuestions",
+     "url": "https://www.quantquestions.io",
+     "blurb": "Very well organized lists of interview questions by topic and firm style."
+    },
+    {
+     "title": "TraderMath",
+     "url": "https://www.tradermath.org",
+     "blurb": "Market-making and mental-math games used by trader candidates. Compare with our own Market Making games."
+    }
+   ]
+  },
+  {
+   "name": "Mental math",
+   "items": [
+    {
+     "title": "Zetamac Arithmetic Game",
+     "url": "https://arithmetic.zetamac.com",
+     "blurb": "The standard 120-second speed drill. Ours (under the Games tab) uses the same default settings and has a leaderboard."
+    }
+   ]
+  },
+  {
+   "name": "Books",
+   "items": [
+    {
+     "title": "A Practical Guide to Quantitative Finance Interviews (the Green Book), Xinfeng Zhou",
+     "url": "https://www.goodreads.com/book/show/53829842",
+     "blurb": "The classic: brain teasers, probability, calculus, stochastic processes and finance with worked solutions. Buy it or borrow it from a library; we do not link to pirated copies."
+    },
+    {
+     "title": "Heard on the Street, Timothy Crack",
+     "url": "https://www.goodreads.com/book/show/1225735.Heard_on_The_Street",
+     "blurb": "A large collection of quantitative interview questions with solutions."
+    },
+    {
+     "title": "Fifty Challenging Problems in Probability, Frederick Mosteller",
+     "url": "https://www.goodreads.com/book/show/1007329.Fifty_Challenging_Problems_in_Probability_with_Solutions",
+     "blurb": "Short, beautiful probability problems; many show up in interviews."
+    }
+   ]
+  },
+  {
+   "name": "Coding practice",
+   "items": [
+    {
+     "title": "LeetCode",
+     "url": "https://leetcode.com",
+     "blurb": "Algorithm practice for quant developer and software roles. Start with the Blind 75 / NeetCode 150 lists."
+    },
+    {
+     "title": "Codeforces",
+     "url": "https://codeforces.com",
+     "blurb": "Competitive programming contests; good for fast, careful problem solving."
+    }
+   ]
+  },
+  {
+   "name": "Programs and job boards",
+   "items": [
+    {
+     "title": "Northwestern FinTech Club: 2027 Quant Internships",
+     "url": "https://github.com/northwesternfintech/2027QuantInternships",
+     "blurb": "Public, community-maintained list of quant internship postings."
+    },
+    {
+     "title": "Northwestern FinTech Club on GitHub",
+     "url": "https://github.com/northwesternfintech",
+     "blurb": "Also home to their competition and interview-problem repositories."
+    },
+    {
+     "title": "OpenQuant Jobs",
+     "url": "https://openquant.co",
+     "blurb": "Internships and full-time roles in quant trading and research (listed on the OpenQuant home page)."
+    }
+   ]
+  },
+  {
+   "name": "Delta",
+   "items": [
+    {
+     "title": "nddelta.com",
+     "url": "https://nddelta.com",
+     "blurb": "The Delta club site: weekly meetings, games and the trading competition."
+    }
+   ]
+  }
+ ]
+}

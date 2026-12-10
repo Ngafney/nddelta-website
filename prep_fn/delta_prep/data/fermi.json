@@ -1,0 +1,1207 @@
+[
+ {
+  "id": "fermi-earth-circumference",
+  "question": "What is the equatorial circumference of Earth, in kilometers?",
+  "unit": "km",
+  "truth": 40075.017,
+  "truth_note": "Equatorial circumference, Wikipedia Earth infobox",
+  "source_url": "https://en.wikipedia.org/wiki/Earth",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "A 1 km grid of degrees: 1 degree of latitude is about 111 km, times 360. Or recall the original meter definition (1e-7 of the pole-to-equator arc).",
+  "tags": [
+   "science",
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-earth-mass",
+  "question": "What is the mass of Earth, in kilograms?",
+  "unit": "kg",
+  "truth": 5.97217e+24,
+  "truth_note": "Mass of Earth 5.97217e24 kg, Wikipedia Earth",
+  "source_url": "https://en.wikipedia.org/wiki/Earth",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 4,
+  "reasoning_hint": "Mass = density x volume. Mean density is about 5.5 g/cm^3 and radius is about 6,400 km, so volume is 4/3 pi r^3.",
+  "tags": [
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0.5,
+   2
+  ]
+ },
+ {
+  "id": "fermi-earth-age",
+  "question": "How old is Earth, in years?",
+  "unit": "years",
+  "truth": 4540000000.0,
+  "truth_note": "Age of Earth 4.54 +/- 0.04 billion years, Wikipedia Earth",
+  "source_url": "https://en.wikipedia.org/wiki/Earth",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Universe is about 13.8 billion years old and the solar system formed roughly two-thirds of the way through its history.",
+  "tags": [
+   "science",
+   "history"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-moon-distance",
+  "question": "What is the average distance from Earth to the Moon, in kilometers?",
+  "unit": "km",
+  "truth": 384399,
+  "truth_note": "Semi-major axis of lunar orbit, Wikipedia Moon",
+  "source_url": "https://en.wikipedia.org/wiki/Moon",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Light takes about 1.3 seconds to travel from the Moon, and light moves about 300,000 km each second.",
+  "tags": [
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-moon-diameter",
+  "question": "What is the mean diameter of the Moon, in kilometers?",
+  "unit": "km",
+  "truth": 3474,
+  "truth_note": "Lead gives diameter 3,474 km (mean radius 1,737.4 km), Wikipedia Moon",
+  "source_url": "https://en.wikipedia.org/wiki/Moon",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "The Moon spans roughly the width of Australia or the continental US. It is about a quarter of Earth's diameter.",
+  "tags": [
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-sun-diameter",
+  "question": "What is the mean diameter of the Sun, in kilometers?",
+  "unit": "km",
+  "truth": 1391400,
+  "truth_note": "Mean diameter about 1,391,400 km, Wikipedia Sun",
+  "source_url": "https://en.wikipedia.org/wiki/Sun",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "The Sun is about 109 times Earth's diameter, and the Moon (400x closer) just covers it in the sky, so Sun/Moon diameter is about 400.",
+  "tags": [
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0.2,
+   0.8
+  ]
+ },
+ {
+  "id": "fermi-sun-mass",
+  "question": "What is the mass of the Sun, in kilograms?",
+  "unit": "kg",
+  "truth": 1.988475e+30,
+  "truth_note": "Mass of Sun 1.988475e30 kg, Wikipedia Sun",
+  "source_url": "https://en.wikipedia.org/wiki/Sun",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 4,
+  "reasoning_hint": "The Sun holds about 99.8% of the solar system's mass and is roughly 330,000 times Earth's mass.",
+  "tags": [
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0.5,
+   2
+  ]
+ },
+ {
+  "id": "fermi-speed-of-light",
+  "question": "What is the speed of light in a vacuum, in meters per second?",
+  "unit": "m/s",
+  "truth": 299792458,
+  "truth_note": "Exact by definition of the meter, Wikipedia Speed of light",
+  "source_url": "https://en.wikipedia.org/wiki/Speed_of_light",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Light circles the Earth about 7.5 times per second. Earth's circumference is about 40,000 km.",
+  "tags": [
+   "science",
+   "physics"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-speed-of-sound",
+  "question": "What is the speed of sound in dry air at 20 degrees Celsius, in meters per second?",
+  "unit": "m/s",
+  "truth": 343,
+  "truth_note": "About 343 m/s (343.2 in standard atmosphere table), Wikipedia Speed of sound",
+  "source_url": "https://en.wikipedia.org/wiki/Speed_of_sound",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "You count about 3 seconds per kilometer between lightning and thunder.",
+  "tags": [
+   "science",
+   "physics"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-human-genome",
+  "question": "How many base pairs are in the haploid human reference genome (GRCh38)?",
+  "unit": "base pairs",
+  "truth": 3100000000.0,
+  "truth_note": "About 3.1 billion base pairs, Wikipedia Human genome",
+  "source_url": "https://en.wikipedia.org/wiki/Human_genome",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "23 chromosomes of average length about 130 million bases each.",
+  "tags": [
+   "science",
+   "biology"
+  ],
+  "typical_log10_error_range": [
+   0.2,
+   1
+  ]
+ },
+ {
+  "id": "fermi-universe-age",
+  "question": "How old is the universe according to the Planck 2018 results, in years?",
+  "unit": "years",
+  "truth": 13787000000.0,
+  "truth_note": "Planck 2018: 13.787 +/- 0.020 billion years, Wikipedia Age of the universe",
+  "source_url": "https://en.wikipedia.org/wiki/Age_of_the_universe",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Hubble constant is about 70 km/s per megaparsec, so 1/H is about 14 billion years.",
+  "tags": [
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-elements-count",
+  "question": "How many chemical elements are recognized by IUPAC (as of 2026)?",
+  "unit": "elements",
+  "truth": 118,
+  "truth_note": "118 elements recognized (since 2016), Wikipedia Chemical element",
+  "source_url": "https://en.wikipedia.org/wiki/Chemical_element",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "The periodic table has 7 rows; count the row lengths 2, 8, 8, 18, 18, 32, 32 less the missing end of the last row.",
+  "tags": [
+   "science",
+   "chemistry"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-pacific-area",
+  "question": "What is the surface area of the Pacific Ocean, in square kilometers?",
+  "unit": "km^2",
+  "truth": 165250000,
+  "truth_note": "165,250,000 km^2, Wikipedia Pacific Ocean",
+  "source_url": "https://en.wikipedia.org/wiki/Pacific_Ocean",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Earth's surface is 510 million km^2, about 71% ocean, and the Pacific is roughly a third of Earth's surface.",
+  "tags": [
+   "geography",
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.6
+  ]
+ },
+ {
+  "id": "fermi-challenger-deep",
+  "question": "How deep is the Challenger Deep (deepest known point in the ocean), in meters?",
+  "unit": "meters",
+  "truth": 10935,
+  "truth_note": "10,935 m +/- 6 m (Greenaway et al. 2021 survey), Wikipedia Challenger Deep",
+  "source_url": "https://en.wikipedia.org/wiki/Challenger_Deep",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Mount Everest is about 8.8 km tall and the trench is deeper than Everest is high.",
+  "tags": [
+   "geography",
+   "science"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-everest-height",
+  "question": "How tall is Mount Everest above sea level (2020 official survey), in meters?",
+  "unit": "meters",
+  "truth": 8848.86,
+  "truth_note": "Joint Nepal-China 2020 survey: 8,848.86 m, Wikipedia Mount Everest",
+  "source_url": "https://en.wikipedia.org/wiki/Mount_Everest",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Commercial jets cruise at about 11 km; Everest is about 80% of that.",
+  "tags": [
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-kilimanjaro-height",
+  "question": "How tall is Mount Kilimanjaro (Uhuru Peak) above sea level, in meters?",
+  "unit": "meters",
+  "truth": 5895,
+  "truth_note": "Uhuru Peak 5,895 m, Wikipedia Mount Kilimanjaro",
+  "source_url": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Tallest peak in Africa; it is roughly two thirds of Everest's height.",
+  "tags": [
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-nile-length",
+  "question": "How long is the Nile, in kilometers (2009 satellite-based measurement)?",
+  "unit": "km",
+  "truth": 7088,
+  "truth_note": "7,088 km (4,404 mi), Wikipedia Nile",
+  "source_url": "https://en.wikipedia.org/wiki/Nile",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Egypt to the Great Lakes region is about 35 degrees of latitude, about 3,900 km straight, and rivers wiggle by about 1.5-2x.",
+  "tags": [
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-great-wall-length",
+  "question": "What is the total length of the Great Wall of China including all branches (2012 official survey), in kilometers?",
+  "unit": "km",
+  "truth": 21196.18,
+  "truth_note": "21,196.18 km (13,170.70 mi), 2012 China NCHA survey, Wikipedia Great Wall of China",
+  "source_url": "https://en.wikipedia.org/wiki/Great_Wall_of_China",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "China is about 5,000 km wide; walls built across many dynasties with branches might be several times that.",
+  "tags": [
+   "geography",
+   "history"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.7
+  ]
+ },
+ {
+  "id": "fermi-alaska-area",
+  "question": "What is the total area of Alaska, in square miles?",
+  "unit": "square miles",
+  "truth": 665384,
+  "truth_note": "665,384 sq mi total (infobox; geography section gives 663,268), Wikipedia Alaska",
+  "source_url": "https://en.wikipedia.org/wiki/Alaska",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Texas is about 268,600 sq mi, and Alaska is a bit over twice as large.",
+  "tags": [
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-texas-area",
+  "question": "What is the total area of Texas (land plus water), in square miles?",
+  "unit": "square miles",
+  "truth": 268597,
+  "truth_note": "268,597 sq mi total, Wikipedia Texas",
+  "source_url": "https://en.wikipedia.org/wiki/Texas",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Texas is roughly 800 miles across and 750 miles tall, but not a rectangle.",
+  "tags": [
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-panama-canal-length",
+  "question": "How long is the Panama Canal, in kilometers?",
+  "unit": "km",
+  "truth": 82,
+  "truth_note": "82 km (51 mi), Wikipedia Panama Canal",
+  "source_url": "https://en.wikipedia.org/wiki/Panama_Canal",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "A ship takes about 8-10 hours to transit at a few knots.",
+  "tags": [
+   "geography"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-burj-khalifa",
+  "question": "What is the architectural height of the Burj Khalifa, in meters?",
+  "unit": "meters",
+  "truth": 828,
+  "truth_note": "Architectural height 828 m (829.8 m with spire), Wikipedia Burj Khalifa",
+  "source_url": "https://en.wikipedia.org/wiki/Burj_Khalifa",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "About 160 floors at 4 to 5 meters each, plus a spire.",
+  "tags": [
+   "landmarks"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-empire-state",
+  "question": "What is the total height of the Empire State Building including its antenna, in feet?",
+  "unit": "feet",
+  "truth": 1454,
+  "truth_note": "1,454 ft (443.2 m) to antenna top (roof 1,250 ft), Wikipedia Empire State Building",
+  "source_url": "https://en.wikipedia.org/wiki/Empire_State_Building",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "102 stories at about 12 feet each is about 1,250 ft, then add the mast.",
+  "tags": [
+   "landmarks",
+   "nyc"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-statue-of-liberty",
+  "question": "How tall is the Statue of Liberty from ground level (base of pedestal) to the tip of the torch, in feet?",
+  "unit": "feet",
+  "truth": 305.083,
+  "truth_note": "305 ft 1 in from ground to torch (copper figure alone is 151 ft 1 in), Wikipedia Statue of Liberty",
+  "source_url": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "The figure alone is about half the total height; the pedestal and foundation make up the rest.",
+  "tags": [
+   "landmarks",
+   "nyc"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-eiffel-tower",
+  "question": "How tall is the Eiffel Tower to the tip of its antenna, in meters?",
+  "unit": "meters",
+  "truth": 330,
+  "truth_note": "330 m (1,083 ft) including antennas; architectural height 300 m, Wikipedia Eiffel Tower",
+  "source_url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "It was the tallest structure in the world from 1889 until 1930, beating the 169 m Washington Monument.",
+  "tags": [
+   "landmarks"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-golden-gate-span",
+  "question": "What is the length of the main span of the Golden Gate Bridge, in feet?",
+  "unit": "feet",
+  "truth": 4200,
+  "truth_note": "Main span 4,200 ft (1,280 m), Wikipedia Golden Gate Bridge",
+  "source_url": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "The strait is about 1 mile wide (5,280 ft) and the span covers most of it.",
+  "tags": [
+   "landmarks"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-hoover-dam-height",
+  "question": "How tall is the Hoover Dam, in feet?",
+  "unit": "feet",
+  "truth": 726.4,
+  "truth_note": "726.4 ft (221.4 m), Wikipedia Hoover Dam",
+  "source_url": "https://en.wikipedia.org/wiki/Hoover_Dam",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "It was the tallest dam in the world when built; compare with the 1,250 ft Empire State roof.",
+  "tags": [
+   "landmarks"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-great-pyramid",
+  "question": "What is the current height of the Great Pyramid of Giza, in meters?",
+  "unit": "meters",
+  "truth": 138.5,
+  "truth_note": "About 138.5 m today (146.6 m originally), Wikipedia Great Pyramid of Giza",
+  "source_url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Each side is about 230 m and the slope is roughly 51 degrees; height is about 0.6 of the half-base times tan.",
+  "tags": [
+   "landmarks",
+   "history"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-titanic-length",
+  "question": "How long was the RMS Titanic, in feet?",
+  "unit": "feet",
+  "truth": 882.75,
+  "truth_note": "882 ft 9 in (269.1 m) overall, Wikipedia Titanic",
+  "source_url": "https://en.wikipedia.org/wiki/Titanic",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "A football field is 300 ft; the ship was close to three of them.",
+  "tags": [
+   "history",
+   "landmarks"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-us-population-2020",
+  "question": "What was the resident population of the United States in the 2020 census?",
+  "unit": "people",
+  "truth": 331449281,
+  "truth_note": "2020 Census apportionment resident population, Wikipedia 2020 United States census",
+  "source_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Roughly 130 million households at 2.5 people each; or recall 300 million in 2006 plus growth.",
+  "tags": [
+   "population",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.15
+  ]
+ },
+ {
+  "id": "fermi-california-population-2020",
+  "question": "What was the 2020 census population of California?",
+  "unit": "people",
+  "truth": 39538223,
+  "truth_note": "2020 census resident population, Wikipedia 2020 United States census",
+  "source_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "About 12% of the US population lives there.",
+  "tags": [
+   "population",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-wyoming-population-2020",
+  "question": "What was the 2020 census population of Wyoming?",
+  "unit": "people",
+  "truth": 576851,
+  "truth_note": "2020 census resident population, Wikipedia 2020 United States census",
+  "source_url": "https://en.wikipedia.org/wiki/2020_United_States_census",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Least populous state; roughly the size of a mid-sized US city such as Milwaukee.",
+  "tags": [
+   "population",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-chicago-population-2020",
+  "question": "What was the 2020 census population of the city of Chicago (the one in the piano-tuner question)?",
+  "unit": "people",
+  "truth": 2746388,
+  "truth_note": "2020 census, city proper, Wikipedia Chicago",
+  "source_url": "https://en.wikipedia.org/wiki/Chicago",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Third largest US city after New York (8.8M) and Los Angeles (3.9M).",
+  "tags": [
+   "population",
+   "us",
+   "classic"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-chicago-land-area",
+  "question": "What is the land area of the city of Chicago, in square miles?",
+  "unit": "square miles",
+  "truth": 227.73,
+  "truth_note": "Land area 227.73 sq mi (total 234.53 sq mi), Wikipedia Chicago",
+  "source_url": "https://en.wikipedia.org/wiki/Chicago",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "It is about 25 miles north to south and 10 miles east to west along the lake, but not a full rectangle.",
+  "tags": [
+   "geography",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-south-bend-population-2020",
+  "question": "What was the 2020 census population of South Bend, Indiana?",
+  "unit": "people",
+  "truth": 103453,
+  "truth_note": "2020 census, city proper, Wikipedia South Bend",
+  "source_url": "https://en.wikipedia.org/wiki/South_Bend,_Indiana",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Fourth largest city in Indiana; about 4 percent of Chicago's population.",
+  "tags": [
+   "population",
+   "us",
+   "notre-dame"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-world-population-2024",
+  "question": "What was the world population in mid-2024 according to the UN World Population Prospects 2024, in people?",
+  "unit": "people",
+  "truth": 8160000000.0,
+  "truth_note": "UN WPP 2024, 2024 row ~8,160 million, Wikipedia World population",
+  "source_url": "https://en.wikipedia.org/wiki/World_population",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "8 billion was marked on November 15, 2022; growth is about 0.9% per year.",
+  "tags": [
+   "population",
+   "world"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.1
+  ]
+ },
+ {
+  "id": "fermi-us-counties",
+  "question": "How many counties and county-equivalents are in the 50 US states?",
+  "unit": "counties",
+  "truth": 3144,
+  "truth_note": "3,144 counties and equivalents in the 50 states, Wikipedia List of US counties and county equivalents",
+  "source_url": "https://en.wikipedia.org/wiki/List_of_United_States_counties_and_county_equivalents",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 4,
+  "reasoning_hint": "About 3,000 for 330M people; Texas alone has 254 and Delaware only 3.",
+  "tags": [
+   "geography",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.4
+  ]
+ },
+ {
+  "id": "fermi-nyc-subway-stations",
+  "question": "How many stations does the New York City Subway have (MTA count, counting each station on a line as a separate station)?",
+  "unit": "stations",
+  "truth": 472,
+  "truth_note": "472 stations (423 if complexes counted once), Wikipedia New York City Subway",
+  "source_url": "https://en.wikipedia.org/wiki/New_York_City_Subway",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Stations are about a half mile apart on 248 route miles with several overlapping lines.",
+  "tags": [
+   "transport",
+   "nyc"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-atl-passengers-2024",
+  "question": "How many passengers used Atlanta Hartsfield-Jackson Airport in 2024 (world's busiest)?",
+  "unit": "passengers",
+  "truth": 108067766,
+  "truth_note": "2024 passenger traffic, Wikipedia List of busiest airports by passenger traffic",
+  "source_url": "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "About 1,000 flights a day at ~100 passengers each including both arrivals and departures, which gives about 36 million; then add the large hub flows.",
+  "tags": [
+   "transport",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-ord-passengers-2024",
+  "question": "How many passengers used Chicago O'Hare International Airport in 2024?",
+  "unit": "passengers",
+  "truth": 80043050,
+  "truth_note": "2024 passenger traffic (rank 8 worldwide), Wikipedia List of busiest airports by passenger traffic",
+  "source_url": "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Around 2,500 takeoffs and landings a day at ~85 passengers each.",
+  "tags": [
+   "transport",
+   "us",
+   "classic"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-interstate-miles",
+  "question": "How many miles long is the US Interstate Highway System (2022 figure)?",
+  "unit": "miles",
+  "truth": 48890,
+  "truth_note": "48,890 mi (78,680 km) as of 2022, Wikipedia Interstate Highway System",
+  "source_url": "https://en.wikipedia.org/wiki/Interstate_Highway_System",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Coast-to-coast is about 3,000 miles; a few dozen major routes in each direction and many short spurs.",
+  "tags": [
+   "transport",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.6
+  ]
+ },
+ {
+  "id": "fermi-walmart-revenue-fy26",
+  "question": "What was Walmart's total revenue for fiscal year 2026 (ended January 31, 2026), in US dollars?",
+  "unit": "dollars",
+  "truth": 713163000000.0,
+  "truth_note": "Total revenues $713,163 million, FY2026 earnings release (Feb 2026)",
+  "source_url": "https://stock.walmart.com/sec-filings/all-sec-filings/content/0000104169-26-000032/earningsreleasefy26q4.htm",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Walmart Q4 FY26 earnings release page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "About 4,600 US stores at ~$30M per store per year, plus Sam's Club, international, and online.",
+  "tags": [
+   "companies",
+   "finance"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-amazon-net-sales-2025",
+  "question": "What were Amazon's net sales for full-year 2025, in US dollars?",
+  "unit": "dollars",
+  "truth": 716900000000.0,
+  "truth_note": "Net sales $716.9 billion in 2025 (up 12% from $638.0B), Amazon Q4 2025 results",
+  "source_url": "https://www.aboutamazon.com/news/company-news/amazon-earnings-q4-2025-report",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Amazon Q4 2025 earnings release page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Think of AWS plus retail: about $130B of cloud plus roughly $4k of retail per US household and more abroad.",
+  "tags": [
+   "companies",
+   "finance",
+   "tech"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-mcdonalds-restaurants",
+  "question": "How many McDonald's restaurants were there worldwide at the end of 2025?",
+  "unit": "restaurants",
+  "truth": 45356,
+  "truth_note": "45,356 restaurants at end of 2025, Wikipedia McDonald's",
+  "source_url": "https://en.wikipedia.org/wiki/McDonald%27s",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "About 13,500 in the US plus a large presence in about 100 other countries.",
+  "tags": [
+   "companies",
+   "consumer"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-starbucks-stores",
+  "question": "About how many Starbucks stores were there worldwide in 2025?",
+  "unit": "stores",
+  "truth": 40990,
+  "truth_note": "40,990 stores in 2025 (infobox), Wikipedia Starbucks",
+  "source_url": "https://en.wikipedia.org/wiki/Starbucks",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "About 16,000 in the US and a similar number in China and the rest of the world combined.",
+  "tags": [
+   "companies",
+   "consumer"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-netflix-subscribers",
+  "question": "How many paid memberships did Netflix report worldwide as of early 2026?",
+  "unit": "memberships",
+  "truth": 325000000.0,
+  "truth_note": "325 million paid memberships, infobox dated January 20, 2026, Wikipedia Netflix",
+  "source_url": "https://en.wikipedia.org/wiki/Netflix",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "About 85 million in the US and Canada-level penetration, plus many international markets.",
+  "tags": [
+   "companies",
+   "tech",
+   "consumer"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-options-volume-2025",
+  "question": "How many US listed options contracts were traded in 2025 (total)?",
+  "unit": "contracts",
+  "truth": 15200000000.0,
+  "truth_note": "Total US listed options volume topped 15.2 billion contracts in 2025, Cboe State of the Options Industry 2025",
+  "source_url": "https://www.cboe.com/insights/posts/the-state-of-the-options-industry-2025",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Cboe page at source_url on 2026-12-09.",
+  "difficulty": 4,
+  "reasoning_hint": "About 250 trading days; daily volume is on the order of tens of millions of contracts, each representing 100 shares.",
+  "tags": [
+   "finance",
+   "options",
+   "markets"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.8
+  ]
+ },
+ {
+  "id": "fermi-us-gdp-2025",
+  "question": "What was US nominal GDP for calendar year 2025 (BEA, as shown on FRED series GDPA), in US dollars?",
+  "unit": "dollars",
+  "truth": 30861292000000.0,
+  "truth_note": "30,861.292 billion dollars, FRED GDPA, annual 2025 (vintage retrieved Dec 2026)",
+  "source_url": "https://fred.stlouisfed.org/series/gdpa",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against FRED (St. Louis Fed) page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "About 335M people times about $90,000 of output per person.",
+  "tags": [
+   "finance",
+   "economy",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-median-household-income",
+  "question": "What was the US median household income in 2024 (Census Bureau, 2024 dollars)?",
+  "unit": "dollars",
+  "truth": 83730,
+  "truth_note": "$83,730 median household income in 2024, Census Bureau press release (Sept 2025)",
+  "source_url": "https://census.gov/newsroom/press-releases/2025/income-poverty-health-insurance-coverage.html",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against US Census Bureau page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Two earners at about $40,000 each, with some one-earner and retired households pulling it down.",
+  "tags": [
+   "economy",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-us-life-expectancy-2024",
+  "question": "What was US life expectancy at birth in 2024, in years (CDC NCHS)?",
+  "unit": "years",
+  "truth": 79.0,
+  "truth_note": "79.0 years in 2024 (record high), NCHS Data Brief 548",
+  "source_url": "https://cdc.gov/nchs/products/databriefs/db548.htm",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against CDC NCHS page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Roughly 75 to 80; women live about 5 years longer than men.",
+  "tags": [
+   "health",
+   "us"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.1
+  ]
+ },
+ {
+  "id": "fermi-us-deaths-2024",
+  "question": "How many US residents died in 2024 (CDC NCHS final count)?",
+  "unit": "people",
+  "truth": 3072666,
+  "truth_note": "3,072,666 resident deaths in 2024, NCHS Data Brief 548",
+  "source_url": "https://cdc.gov/nchs/products/databriefs/db548.htm",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against CDC NCHS page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "Death rate is about 0.9% of 340 million people per year.",
+  "tags": [
+   "health",
+   "us",
+   "population"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-michigan-stadium-capacity",
+  "question": "What is the official seating capacity of Michigan Stadium?",
+  "unit": "seats",
+  "truth": 107601,
+  "truth_note": "Official capacity 107,601, Wikipedia Michigan Stadium",
+  "source_url": "https://en.wikipedia.org/wiki/Michigan_Stadium",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Largest stadium in the US; compare with 77,000 at Notre Dame Stadium.",
+  "tags": [
+   "sports",
+   "college-football"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-notre-dame-stadium-capacity",
+  "question": "What is the current seating capacity of Notre Dame Stadium?",
+  "unit": "seats",
+  "truth": 77622,
+  "truth_note": "Capacity 77,622 (2017-present), Wikipedia Notre Dame Stadium",
+  "source_url": "https://en.wikipedia.org/wiki/Notre_Dame_Stadium",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "About 6 home games a year and student section of ~20,000 is a quarter of the stadium.",
+  "tags": [
+   "sports",
+   "notre-dame"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-notre-dame-endowment",
+  "question": "What was the University of Notre Dame's endowment at fiscal year-end 2025, in US dollars?",
+  "unit": "dollars",
+  "truth": 20090000000.0,
+  "truth_note": "$20.09 billion at FY2025, Wikipedia University of Notre Dame",
+  "source_url": "https://en.wikipedia.org/wiki/University_of_Notre_Dame",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 4,
+  "reasoning_hint": "About 13,000 students; top university endowments run from $1M to $5M per student.",
+  "tags": [
+   "finance",
+   "notre-dame"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.5
+  ]
+ },
+ {
+  "id": "fermi-notre-dame-enrollment",
+  "question": "What was the total enrollment at the University of Notre Dame in fall 2024?",
+  "unit": "students",
+  "truth": 13016,
+  "truth_note": "13,016 students fall 2024, Wikipedia University of Notre Dame",
+  "source_url": "https://en.wikipedia.org/wiki/University_of_Notre_Dame",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "About 8,800 undergraduates plus graduate and professional students.",
+  "tags": [
+   "notre-dame",
+   "population"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-bonds-home-runs",
+  "question": "How many career home runs did Barry Bonds hit (MLB all-time record)?",
+  "unit": "home runs",
+  "truth": 762,
+  "truth_note": "762 career home runs, Wikipedia List of MLB career home run leaders",
+  "source_url": "https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_career_home_run_leaders",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "22 seasons at about 35 per year. Babe Ruth finished with 714.",
+  "tags": [
+   "sports",
+   "baseball"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-malone-career-points",
+  "question": "How many career regular-season points did Karl Malone score in the NBA (third on the all-time list as of Dec 2026)?",
+  "unit": "points",
+  "truth": 36928,
+  "truth_note": "36,928 points, Wikipedia List of NBA career scoring leaders (as of Dec 7, 2026)",
+  "source_url": "https://en.wikipedia.org/wiki/List_of_NBA_career_scoring_leaders",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 3,
+  "reasoning_hint": "19 seasons of about 80 games at about 25 points per game.",
+  "tags": [
+   "sports",
+   "basketball"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "id": "fermi-phelps-medals",
+  "question": "How many Olympic medals did Michael Phelps win in total?",
+  "unit": "medals",
+  "truth": 28,
+  "truth_note": "28 Olympic medals (23 gold, 3 silver, 2 bronze), Wikipedia Michael Phelps",
+  "source_url": "https://en.wikipedia.org/wiki/Michael_Phelps",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 1,
+  "reasoning_hint": "Five Olympics from 2000 to 2016 with up to 6-8 events each.",
+  "tags": [
+   "sports",
+   "olympics"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.2
+  ]
+ },
+ {
+  "id": "fermi-chicago-fire-buildings",
+  "question": "About how many buildings were destroyed in the Great Chicago Fire of October 1871?",
+  "unit": "buildings",
+  "truth": 17500,
+  "truth_note": "About 17,500 buildings (infobox 17,501), Wikipedia Great Chicago Fire",
+  "source_url": "https://en.wikipedia.org/wiki/Great_Chicago_Fire",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 4,
+  "reasoning_hint": "The burned area was 3.3 square miles; city blocks hold a few dozen buildings each in a densely built wooden city.",
+  "tags": [
+   "history",
+   "chicago"
+  ],
+  "typical_log10_error_range": [
+   0.1,
+   0.6
+  ]
+ },
+ {
+  "id": "fermi-bitcoin-supply",
+  "question": "How many bitcoin were in circulation as of June 12, 2026?",
+  "unit": "bitcoin",
+  "truth": 20057778,
+  "truth_note": "Circulating supply 20,057,778 BTC as of 12 June 2026 (cap 21,000,000), Wikipedia Bitcoin",
+  "source_url": "https://en.wikipedia.org/wiki/Bitcoin",
+  "found_via": "Question: standard order-of-magnitude estimation item in the style of Fermi calibration games (e.g. TraderMath Fermi game, trading-interview Fermi guides); the specific item was chosen by us. Truth value fetched and checked against Wikipedia page at source_url on 2026-12-09.",
+  "difficulty": 2,
+  "reasoning_hint": "Hard cap is 21 million, issuance halves every four years, and nearly 95% is mined.",
+  "tags": [
+   "finance",
+   "crypto",
+   "tech"
+  ],
+  "typical_log10_error_range": [
+   0,
+   0.1
+  ]
+ },
+ {
+  "id": "fermi-tm-steps-per-year",
+  "question": "How many steps does an average person walk in a year?",
+  "unit": "steps",
+  "truth": 1800000,
+  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
+  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
+  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
+  "difficulty": 1,
+  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
+  "tags": [
+   "tradermath"
+  ],
+  "typical_log10_error_range": [
+   0,
+   1
+  ]
+ },
+ {
+  "id": "fermi-tm-esb-windows",
+  "question": "How many windows are in the Empire State Building?",
+  "unit": "windows",
+  "truth": 6500,
+  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
+  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
+  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
+  "difficulty": 2,
+  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
+  "tags": [
+   "tradermath"
+  ],
+  "typical_log10_error_range": [
+   0,
+   1
+  ]
+ },
+ {
+  "id": "fermi-tm-us-pet-dogs",
+  "question": "How many pet dogs are there in the United States?",
+  "unit": "dogs",
+  "truth": 90000000,
+  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
+  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
+  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
+  "difficulty": 2,
+  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
+  "tags": [
+   "tradermath"
+  ],
+  "typical_log10_error_range": [
+   0,
+   1
+  ]
+ },
+ {
+  "id": "fermi-tm-us-mcdonalds",
+  "question": "How many McDonald's restaurants are there in the US?",
+  "unit": "restaurants",
+  "truth": 13600,
+  "truth_note": "Answer shown by TraderMath's Fermi game results page (Easy set); value is TraderMath's own, not independently re-derived",
+  "source_url": "https://tradermath.org/market-games/fermi-estimation-game",
+  "found_via": "Real question from tradermath.org Fermi Estimation Game (played Easy set 2026-12-09, true value read from the results page). Public bank index at tradermath.org/fermi-questions lists 158 titles without answers.",
+  "difficulty": 2,
+  "reasoning_hint": "Break into population x rate (or count x per-unit) and sanity check order of magnitude.",
+  "tags": [
+   "tradermath"
+  ],
+  "typical_log10_error_range": [
+   0,
+   1
+  ]
+ }
+]

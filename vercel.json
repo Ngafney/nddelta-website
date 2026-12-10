@@ -1,6 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/prep",
+      "destination": "/prep/index.html"
+    },
+    {
+      "source": "/prep/",
+      "destination": "/prep/index.html"
+    },
+    {
+      "source": "/prep/zetamac",
+      "destination": "/prep/zetamac.html"
+    },
+    {
+      "source": "/prep/:path*",
+      "destination": "/api/prep?__path=:path*"
+    },
+    {
       "source": "/games",
       "destination": "/index.html"
     },
@@ -531,6 +547,69 @@
           "value": "no-store, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/prep/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/prep",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/prep/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/prep/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/prep/zetamac",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/prep/zetamac.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/prep/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "functions": {
@@ -551,6 +630,10 @@
     },
     "api/leadership/router.mjs": {
       "maxDuration": 30
+    },
+    "api/prep.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{node_modules/**,src/**,public/**,build/**,week*/**,solo/**,ndtceg/**,trade/**,leadership/**,**/*.mjs,**/test_*.py,**/tests/**}"
     }
   },
   "redirects": [
@@ -583,6 +666,12 @@
       "source": "/solo/week6",
       "destination": "/solo/week6/",
       "permanent": false
+    }
+  ],
+  "crons": [
+    {
+      "path": "/prep/healthz",
+      "schedule": "0 12 */3 * *"
     }
   ]
 }

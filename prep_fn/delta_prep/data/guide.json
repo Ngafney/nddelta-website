@@ -1,0 +1,409 @@
+{
+ "sections": [
+  {
+   "id": "landscape",
+   "title": "The landscape in brief",
+   "summary": "Four kinds of firms, three kinds of roles, one recruiting calendar that starts earlier than most people expect.",
+   "body_markdown": "Quant recruiting is mostly about market makers and quantitative funds hiring students into trading, research, and engineering roles. The main groups:\n\n- **Proprietary trading and market-making firms**: Jane Street, Optiver, IMC, SIG, Citadel Securities, HRT, Jump, DRW, Five Rings, Akuna, and others. They hire the most undergraduates directly and run the most structured programs.\n- **Multi-manager and systematic funds**: Citadel, Two Sigma, D. E. Shaw, AQR, and others. Many research roles prefer graduate degrees, but they do take undergraduates.\n- **Banks and asset managers**: their quant roles often want a master's or PhD. Their internship calendar is a separate and earlier one.\n- **Everyone else**: smaller shops and trading firms, which often recruit later in the cycle.\n\nThe Northwestern FinTech Club keeps a public, community-maintained board of about 70 firms and their posted summer 2027 roles, with role codes for quant trader, researcher, developer, and software engineer. Use it to see who exists and what they hire for, then confirm on the firm's own page.\n\nSee the Delta firms directory for firm-by-firm profiles.",
+   "sources": [
+    "https://github.com/northwesternfintech/2027QuantInternships"
+   ]
+  },
+  {
+   "id": "timeline",
+   "title": "Timeline by year",
+   "summary": "Programs for first- and second-years run December to March. Internship applications open roughly a year ahead, mostly July to September.",
+   "body_markdown": "**The one thing sources agree on**: applications open early and are reviewed on a rolling basis. Several secondary sources say most summer 2027 postings went live in July and August 2026, and that many seats were filled by mid-October. Those are reports, not firm statements, so treat the exact dates as approximate. The Northwestern board lists Jane Street as opening roles in July. Simplify's 2027 guide says Jane Street and HRT have historically opened earliest and that some roles close within days.\n\n**Where sources conflict**: one guide says the strongest pipelines open \"a year or more\" ahead (spring 2026 for summer 2027), another says July to September. Both can be true: a few firms open early, most open in summer. Plan for July of the year before the internship, and check careers pages earlier.\n\n**Freshman year**\n- Apply to first-year programs (Jane Street FTTP, Citadel and Citadel Securities Discover, HRT Inside HRT, SIG discovery events, Two Sigma New Seekers Summit). Deadlines cluster between October and March.\n- Join the firms' talent communities and email lists. HRT, Jane Street, and others use \"notify me\" forms before they post dates.\n- Start the prep that compounds: probability, mental math, one programming language.\n- **Enter a competition.** First-years can enter: the UChicago Trading Competition is limited to freshmen and sophomores, and the Notre Dame Trading Competition needs no experience. A competition on your resume gets interviews (Delta officer advice). See the Competitions section below.\n\n**Sophomore year (fall and winter)**\n- Sophomore programs (Citadel Securities Spark, Optiver FutureFocus, IMC Launchpad, Five Rings QT Connect, HRT Explore) have deadlines from late fall to early spring. Some are rolling, so earlier is better.\n- Some firms recruit sophomores directly for the next summer. Optiver's summer 2027 quant posting accepted sophomore standing, and Citadel Securities calls Spark a pathway to its 2028 trading internship. Many other firms target the class that will be juniors, so being a sophomore in the application cycle is the norm for the summer after sophomore year.\n- Winter internships and women-focused programs also run in this window, with fall deadlines.\n- **Enter a competition.** Trading, algorithm and poker competitions are open to sophomores too, and many include recruiters on site. Do one before the fall recruiting cycle if you can. See the Competitions section below.\n\n**Sophomore summer and junior year**\n- For the summer after junior year (the main internship): applications open about July to September of junior year's start, with interviews from September through December. This is the cycle that produces most return offers.\n- For the summer after sophomore year: you apply and interview in the fall and winter of sophomore year, so the same July to September window applies, one year earlier. Fewer firms hire for it, and the posting must accept your graduation year (see resume section).\n\n**Senior year**\n- Full-time recruiting runs on a similar calendar. Most full-time hires come from return offers. If you have no offer, apply in summer and fall of senior year, and also consider off-cycle roles and January to March postings, which exist but have fewer seats.\n- **No internship by senior year?** Seriously consider a one-year master's, or any plan that moves your graduation back a year, and then apply to internships again. Plenty of interns at trading firms have already graduated, and doing an internship after you graduate is normal. List the graduation date you will really have, and only claim a master's you are actually planning to do.\n\n**Caveat**: The exact dates move every year, and firms change programs. Before relying on any date, open the firm's page.",
+   "sources": [
+    "https://github.com/northwesternfintech/2027QuantInternships",
+    "https://quantvault.org/quant-internship-timeline-2027.html",
+    "https://www.extern.com/post/quant-internships-summer-2027-guide",
+    "https://simplify.jobs/blog/break-into-quant-swe-internships-2027",
+    "https://youngandcalculated.substack.com/p/when-to-start-preparing-for-quant",
+    "https://www.janestreet.com/join-jane-street/programs-and-events/",
+    "https://www.hudsonrivertrading.com/student-opportunities/"
+   ]
+  },
+  {
+   "id": "programs",
+   "title": "Freshman and sophomore programs",
+   "summary": "Many firms run 1 to 5 day programs for first- and second-years. Eligibility is by graduation date, not class year.",
+   "body_markdown": "These programs are usually short (1 to 5 days), paid for by the firm (travel and housing), and often come with a fast track to interviews. Several are explicitly a pipeline: Citadel Securities says Spark leads to its 2028 trading internship, Optiver says strong FutureFocus performers can get a fast-tracked internship offer, and IMC says Launchpad leads to an accelerated process.\n\nTwo rules that trip people up:\n\n- **Eligibility is a graduation date window.** For example, Five Rings QT Connect asks for December 2028 or spring/summer 2029, and IMC Launchpad asks for a September 2028 to July 2029 graduation. Check the exact window.\n- **Applying is a mini recruiting process.** Optiver and IMC send an assessment after the resume, and Citadel Securities starts technical interviews in January. Prepare for these as you would for an internship.\n\nThe full list is on the Timeline tab. Highlights as of December 2026; programs checked directly on the firm's page are marked Verified there:\n\n- Five Rings QT Connect: deadline Jan 4, 2027.\n- Jane Street FTTP (first-years): New York deadline Jan 31, 2027, as listed on the firm's page on Dec 9.\n- Citadel Securities Spark (sophomores): Feb 9, 2027 (reported; confirm on the firm's page).\n- Optiver FutureFocus: Quants and Tech: no deadline stated, rolling.\n- IMC Launchpad: no deadline stated, rolling.\n- HRT Inside HRT and Explore HRT: not open yet, express interest.",
+   "sources": [
+    "https://job-boards.greenhouse.io/fiveringsllc/jobs/5473043008",
+    "https://www.optiver.com/join-us/jobs/trading/chicago/futurefocus-quants-trading-and-research-2027/",
+    "https://www.imc.com/us/careers/students-graduates/programs/launchpad",
+    "https://www.hudsonrivertrading.com/student-opportunities/",
+    "https://www.janestreet.com/join-jane-street/programs-and-events/fttp/",
+    "https://www.citadelsecurities.com/?p=45990"
+   ]
+  },
+  {
+   "id": "now",
+   "title": "What to do now as a freshman or sophomore",
+   "summary": "Build probability, mental math, and coding depth early, then add one real project.",
+   "body_markdown": "**Courses** (the strongest signal is that you can handle them, not that you took them):\n- A calculus-based probability course, then statistics. These map directly onto interview questions.\n- Linear algebra, multivariable calculus.\n- A data structures and algorithms course, and a systems or C++ course if you want developer roles.\n\n**Practice problems early.** Interview sources agree that the pool of question types is finite and repeats, so more months of practice beat a crash course. Common starting points:\n- *A Practical Guide to Quantitative Finance Interviews* (the \"Green Book\") and *Heard on the Street* (Timothy Crack). One review says most strong candidates end up reading both, and that neither replaces coding prep.\n- **Zetamac** (arithmetic.zetamac.com) for mental math. Delta's target is the 60s or better at default settings (120 seconds); one blog says 75 or more. Neither is a firm requirement. Firms do run timed arithmetic screens, but the exact format varies.\n- Jane Street's own interview page has a recorded mock interview.\n\n**Build**\n- One project you can defend under questioning beats several shallow ones. A Substack guide suggests a limit order book analysis, a backtest that honestly reports a negative result, or an implementation of a paper. For developer roles, Simplify suggests a C++ order-matching engine on GitHub.\n- Join a trading or finance club that runs a trading competition or an interview prep group.\n- Try competitions: Putnam, math contests, Kaggle, and school or firm-run trading competitions. The Northwestern FinTech Club runs NUTC (a trading competition) and a low-latency C++ matching engine competition, and their code is public.\n- Research with a professor helps for quant researcher roles.",
+   "sources": [
+    "https://youngandcalculated.substack.com/p/when-to-start-preparing-for-quant",
+    "https://simplify.jobs/blog/break-into-quant-swe-internships-2027",
+    "https://www.janestreet.com/trading-interviews",
+    "https://github.com/northwesternfintech",
+    "https://www.techinterview.org/post/3233474557/mental-math-trading-interviews/"
+   ]
+  },
+  {
+   "id": "resume",
+   "title": "Resume strategy and the graduation date",
+   "summary": "Put a real engineering internship on a CS resume. List your true expected graduation date, and plan the date you will actually graduate.",
+   "body_markdown": "**Competitions on a resume get interviews.** Delta officer advice: a trading, poker or algorithm competition, especially a placing or a well-known one like the UChicago Trading Competition or the Notre Dame Trading Competition, is one of the strongest things a student without an internship can list. It shows you can do the work, and firms sponsor these events to find people. This is practitioner experience, not a published statistic. List the event, your team's result and what you built.\n\n**Software engineering internships help.** Quant developer and SWE roles screen like software jobs, and a normal tech internship counts for the trading and research tracks too. Simplify's guide says non-finance engineers can switch into quant SWE because the bar is the same.\n\n**Graduation date, and why it matters.** Eligibility is defined by graduation date. Examples from firm pages: IMC Launchpad wants September 2028 to July 2029 graduation, Optiver FutureFocus wants December 2028 to June 2030, Five Rings QT Connect wants December 2028 or spring/summer 2029, HRT Software Engineering internships are labeled for 2028 graduates. Most firms want the internship to be in your penultimate year.\n\n**The tactic: an earlier graduation date.** If you could graduate in three years, your graduation date is a year earlier than a normal four-year student's, so you can be eligible for programs and internships a year sooner.\n\nWhat the sources say, with some uncertainty:\n- Firms do read eligibility by graduation date, not class year, and several secondary guides say so. That makes the tactic legitimate when it is true.\n- Flexible graduation dates are common. Many firms ask for a window rather than one date.\n- It is not universal. Some postings are tied to a specific date or require an actual class year, and a visa or a master's requirement can change things (for example, Marshall Wace's event pages require undergraduates to be enrolling in a master's).\n- The risk is misstating. In a Blind thread about a company that required a December 2026 graduation, a commenter warned that employers dislike dishonesty and want candidates they can hire after the internship. A background check or offer paperwork can verify dates.\n- No reliable Reddit consensus was found, so search r/quant and r/csMajors yourself (queries below).\n\n**Practical advice**\n- List the date you can truly achieve, and only if you are actually planning to meet it. Ask your registrar about the process.\n- If you are applying on a 3-year plan, expect a recruiter to ask. Be ready to say \"I plan to graduate in X, here is how.\"\n- A real plan to graduate in three years is reasonable. Graduating early means fewer chances to recruit, though, and one WSO poster in a related thread reasoned the other way (add a semester to get one more summer of recruiting). Weigh both.\n- If a firm needs a date you cannot honestly give, apply to a firm whose window fits, or email the recruiter and ask.\n\n**Seniors without an internship**: a one-year master's (or another real plan that delays graduation a year) lets you recruit as a student again. Delta officer advice: this is common, and many people at trading firms started as interns after finishing undergrad. Not sourced online, so confirm eligibility on each firm's posting.",
+   "sources": [
+    "https://www.teamblind.com/post/lying-about-graduation-date-for-internship-lvywnlqc",
+    "https://www.imc.com/us/careers/students-graduates/programs/launchpad",
+    "https://www.optiver.com/join-us/jobs/trading/chicago/futurefocus-quants-trading-and-research-2027/",
+    "https://www.hudsonrivertrading.com/student-opportunities/",
+    "https://youngandcalculated.substack.com/p/when-to-start-preparing-for-quant",
+    "https://www.extern.com/post/quant-internships-summer-2027-guide",
+    "https://simplify.jobs/blog/break-into-quant-swe-internships-2027"
+   ]
+  },
+  {
+   "id": "interviews",
+   "title": "The interview process",
+   "summary": "Resume, online assessment, one to three phone rounds, then a multi-round final with a trading game for trader roles.",
+   "body_markdown": "**Typical shape** (varies by firm and track):\n1. Resume screen (rolling).\n2. Online assessment, usually within days. Trading tracks: probability and mental math. Developer tracks: coding. Research tracks: statistics and modeling. Per Extern's 2027 guide, almost every pipeline starts with a timed assessment.\n3. One to three phone or video rounds with a trader, researcher, or engineer.\n4. A final round (often called a superday), in person or virtual, with several interviews in one day.\n5. Behavioral and fit conversations, usually inside the final.\n\n**What each stage tests**\n- **Trader roles**: probability, expected value, mental math, game theory, and market making games. In a market making game an interviewer asks you to quote a bid and ask on an unknown quantity and trade against you.\n- **Researcher roles**: probability and statistics, modeling, data analysis, sometimes coding.\n- **Developer and SWE roles**: coding (often LeetCode medium level, in a shared editor), data structures, and for C++ shops, memory and systems questions. Some firms use pair programming.\n\n**Firm examples**\n- **Jane Street** states that interviews start with phone interviews and move to in-person finals, that interviewers are quantitative traders, and that the final mixes problem solving, probability and statistics, coding, and data analysis. It calls the process more like a conversation than a quiz. Glassdoor reviewers describe three phone rounds then four trading game sessions, but those are anonymous and dated, so treat the numbers as rough.\n- **HRT** (Extern, 2026): a coding test, one to two phone screens, then a virtual multi-round final.\n- **Optiver** (anonymous reports): early rounds with expected value games, then a take-home project and a meeting with researchers. FutureFocus uses a resume, then an online assessment.\n- **IMC Launchpad**: resume, assessment, then behavioral and technical interviews.\n- **Citadel Securities Spark**: technical interviews for shortlisted applicants begin in January.\n\n**What the questions are like** (Delta officer advice unless a source is named):\n- Mostly probability and statistics, much of it like the practice problems on this site, the Green Book, and sites like openquant.co (a quant job board that links to interview questions and a study guide) and quantquestions.io (a question platform whose contents could not be reviewed). Jane Street's own page lists probability and statistics in the final.\n- **Mental math matters a lot.** Aim for the 60s or better on Zetamac at default settings (120 seconds). A blogger benchmark says 75 or more, so the bar varies by who you ask. Practice talking through the arithmetic out loud, since interviewers want to hear your process.\n- **Options and trading knowledge** helps a little but is rarely needed, since firms expect to teach you. Jane Street says no prior finance knowledge or advanced math is needed.\n- **LeetCode**: for dev roles, be very good at it. For main trading roles at places like Jane Street or Optiver you can often get by without it, but Jane Street's final does include coding in a language of your choice, and LeetCode opens far more roles (SWE, QD, and many firms' assessments).\n\n**Length**: reports range from two weeks to two months from first interview to decision. Several firms say they respond within about a week at each step.\n\n**Honest limit**: no firm publishes its full pipeline, and most details here come from candidate reports. Search forums for your firm and year (next section).\n\nDelta officers recommend joining the Delta GroupMe to compare interview experiences, share what firms asked, and practice together. Ask a Delta officer for the invite.",
+   "sources": [
+    "https://www.janestreet.com/trading-interviews",
+    "https://www.extern.com/post/quant-internships-summer-2027-guide",
+    "https://www.tryexponent.com/experiences/jane-street-quantitative-trader-intern-interview-77e267",
+    "https://www.glassdoor.com/Interview/Jane-Street-Interview-E255549-RVW99830484.htm",
+    "https://www.imc.com/us/careers/students-graduates/programs/launchpad",
+    "https://www.citadelsecurities.com/?p=45990",
+    "https://www.optiver.com/join-us/jobs/trading/chicago/futurefocus-quants-trading-and-research-2027/",
+    "https://simplify.jobs/blog/break-into-quant-swe-internships-2027",
+    "https://openquant.co",
+    "https://quantquestions.io"
+   ]
+  },
+  {
+   "id": "reddit",
+   "title": "Use Reddit and forums",
+   "summary": "r/quant, r/quantfinance, r/csMajors, and r/FinancialCareers are the best source for real timelines. Search the firm before every interview.",
+   "body_markdown": "Reddit is a good place to see what actually happened this cycle: when a firm opened, when OAs went out, how many rounds, what was asked. It is anonymous and noisy, so look for several posts saying the same thing before believing one.\n\n**When you get an interview, search for it.** Look up the firm, the role, and the year, and read the 3 to 5 most recent threads. Also check Glassdoor, QuantNet, Wall Street Oasis, Blind, and 1point3acres, which carry similar reports.\n\n**Subreddits**: r/quant (includes weekly career megathreads), r/quantfinance (undergrad-heavy), r/csMajors (SWE and quant dev crossover), r/FinancialCareers (banks and some trading).\n\n**Talk to Delta members**: Delta officers recommend the Delta GroupMe for discussing interviews, comparing experiences, sharing what firms asked and practicing together. Ask a Delta officer for the invite.\n\n**Suggested searches** (use Reddit's search or Google with \"reddit\"):\n- `Jane Street trading internship interview 2026`\n- `Optiver online assessment 2026 reddit`\n- `IMC Launchpad` / `Citadel Securities Spark interview`\n- `quant sophomore internship timeline`\n- `quant graduation date early graduate resume`\n- `HRT internship timeline OA`\n- `quant developer vs software engineer`\n\n**Note on this guide**: No Reddit threads are listed as examples because none have been opened and checked yet, so search for your firm and year yourself. The one forum thread checked here is a Blind thread on stating a graduation date.",
+   "sources": [
+    "https://www.teamblind.com/post/lying-about-graduation-date-for-internship-lvywnlqc"
+   ]
+  },
+  {
+   "id": "roles",
+   "title": "Roles: trader, researcher, developer, SWE",
+   "summary": "Roles differ in what you do, what you are tested on, and how many firms hire undergraduates into them.",
+   "body_markdown": "The three main roles (Delta officer description, marked as practitioner advice, plus what sources add):\n\n- **QT, quant trader**: watches the system and the market live and decides which trades and how much risk to take, adjusting strategies in real time. Recruiting and interviews: the most math-screen heavy (probability, expected value, mental math, market making games). Mostly at prop and market-making firms, and undergraduates are common. Sources: Jane Street's interviewers are quantitative traders, and its final round mixes probability, statistics, coding, and data analysis.\n- **QR, quant researcher**: researches data, often with heavy machine learning, to work out how to price things and how automated strategies should run. Historically usually a PhD, less so recently (practitioner view). The Northwestern board still lists separate PhD, master's, and BS/MS research tracks at Citadel, IMC, Optiver, HRT, SIG, and others, plus undergraduate research tracks at HRT and Virtu, so check the posting. Interviews: probability, statistics, modeling, data analysis, some coding.\n- **QD, quant developer (quant dev)**: software engineers who write the code that builds the trading systems. At some firms this overlaps with SWE or sits closer to research (Python and C++). Interviews: coding and data structures, often LeetCode style, and for C++ shops systems and memory questions. There are usually more openings than trading or research, and a more standard process.\n- **SWE**: some firms hire plain software engineers into infrastructure and low-latency roles. Same interview style as QD, with a systems emphasis.\n\n**Recruiting differences**: trader and researcher pools are often the most competitive and use math screens first. Developer tracks use coding assessments and have more seats. You can often apply to several tracks, though some limit it (IMC Launchpad allows one track).",
+   "sources": [
+    "https://github.com/northwesternfintech/2027QuantInternships",
+    "https://simplify.jobs/blog/break-into-quant-swe-internships-2027",
+    "https://www.imc.com/us/careers/students-graduates/programs/launchpad"
+   ]
+  },
+  {
+   "id": "major",
+   "title": "What to study",
+   "summary": "CS is probably best, then math. No single major is required.",
+   "body_markdown": "**Delta recommendation (practitioner advice)**: computer science is probably the best choice, then math. CS plus econ or CS plus finance combinations are very good. Engineering is fine, though fewer quants come from it. Delta suggests CS, but no single major is required.\n\n**What public sources add**\n- Public sources do not agree on one major, and no single undergraduate major is required.\n- Math is the most common recommendation in the guides reviewed, and statistics, mathematics, and econometrics are named for researcher backgrounds.\n- A forum answer suggests math plus CS for trading and research, and CS with a math minor for quant development. This fits the Delta view.\n- Stats, physics, and operations research (ORFE) are common at firms, but no source cited here covers physics or ORFE specifically, so treat those as general knowledge rather than sourced.\n- Firms' own pages say STEM broadly: Five Rings asks for a STEM major, Optiver for STEM, HRT for CS, math, or other STEM.\n- Source quality is mixed (a few blogs and forum posts), and graduate degrees matter more for research roles than the undergraduate major.",
+   "sources": [
+    "https://www.wallstreetoasis.com/forum/hedge-fund/good-major-for-quant",
+    "https://job-boards.greenhouse.io/fiveringsllc/jobs/5473043008",
+    "https://www.hudsonrivertrading.com/student-opportunities/"
+   ]
+  },
+  {
+   "id": "compensation",
+   "title": "Compensation sanity check",
+   "summary": "Internship pay is very high at top firms. Treat figures as employer-posted ranges, not guarantees.",
+   "body_markdown": "Figures from employer postings as reported by Extern's 2027 guide (August 2026, updated October 2026). Annualized base figures are not what you earn in a 10 to 12 week internship.\n\n- **Jane Street**: quant trader internship posted at $300,000 annualized base (reported by Extern and a school career-office listing, not confirmed on janestreet.com). Other Jane Street internships are posted lower, at $175,000 to $225,000 annualized.\n- **IMC**: $250,000 stated base for a Quantitative Research Intern.\n- **Hudson River Trading**: $5,800 per week in New York for Algorithm Development internships.\n- **Citadel Securities**: $4,500 to $5,800 per week for Quantitative Trader Intern.\n- **Optiver**: $70,000 to $88,000 base (Chicago, a posting that has since closed).\n\nFull-time pay is not covered here because no reliable public source was found. Check levels.fyi and firm postings, and remember that bonuses make much of it.",
+   "sources": [
+    "https://www.extern.com/post/quant-internships-summer-2027-guide",
+    "https://ocs.yale.edu/jobs/jane-street-capital-llc-quantitative-trader-2027-summer-internship/",
+    "https://fortune.com/2024/10/18/internships-at-wall-street-titan-listed-with-250k-salary-and-it-doesnt-even-require-any-finance-industry-experience/"
+   ]
+  },
+  {
+   "id": "mistakes",
+   "title": "Common mistakes",
+   "summary": "Starting late, applying late, and misreading eligibility.",
+   "body_markdown": "- **Applying late.** Rolling review means seats fill before any deadline. Apply the week a posting opens.\n- **Wrong graduation date.** Guides call this a common and avoidable rejection.\n- **Skipping the first-year and sophomore programs.** They are a lower-pressure way into the pipeline.\n- **Only grinding puzzles.** Firms test thinking out loud, communication, and fit too. Jane Street stresses a conversational process.\n- **Shallow projects.** One defendable project beats five notebooks.\n- **No SWE experience for developer roles.**\n- **Trusting one source.** Dates, pay, and rounds change every year. Check the firm page and recent threads.\n- **Not asking.** Recruiters often answer eligibility questions.",
+   "sources": [
+    "https://youngandcalculated.substack.com/p/when-to-start-preparing-for-quant",
+    "https://www.janestreet.com/trading-interviews"
+   ]
+  }
+ ],
+ "checklist": [
+  "Pick the 8 to 10 firms you care about and bookmark their student pages.",
+  "Sign up for firm talent communities and notify lists (HRT, Jane Street, Two Sigma).",
+  "Check your exact expected graduation date against each program's eligibility window.",
+  "Apply to open programs now: Five Rings QT Connect (Jan 4), Jane Street FTTP if first-year (Jan 31), Citadel Securities Spark if sophomore (Feb 9), Optiver and IMC (rolling).",
+  "Enroll in or plan probability, statistics, linear algebra, and a data structures course.",
+  "Do 15 minutes of Zetamac a few times a week and a few probability problems each week.",
+  "Start the Green Book or Heard on the Street.",
+  "Pick one project to build this semester and push it to GitHub.",
+  "Join a trading or finance club or a competition team.",
+  "Mark July on your calendar for internship postings, and update your resume before then.",
+  "Join the Delta GroupMe to talk through interviews with other members (ask a Delta officer for the invite), and search Reddit and forums for the firm's interview threads before any interview."
+ ],
+ "programs": [
+  {
+   "firm": "Five Rings",
+   "program": "QT Connect 2027 (New York)",
+   "eligibility": "Graduating Dec 2028 or spring/summer 2029; intending a STEM major",
+   "window": "Apply by Jan 4, 2027; sessions Mar 11-12 or Apr 1-2, 2027",
+   "link": "https://job-boards.greenhouse.io/fiveringsllc/jobs/5473043008",
+   "note": "Travel and housing provided. Page does not mention a stipend.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Optiver",
+   "program": "FutureFocus: Quants 2027 (Chicago)",
+   "eligibility": "STEM bachelor's, graduating Dec 2028 to Jun 2030",
+   "window": "Rolling; sessions Mar 8-12, Mar 15-19, Mar 29-Apr 2, Apr 5-9, 2027",
+   "link": "https://www.optiver.com/join-us/jobs/trading/chicago/futurefocus-quants-trading-and-research-2027/",
+   "note": "Resume, then online assessment. Travel and housing covered. Page lists no deadline.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Optiver",
+   "program": "FutureFocus: Tech 2027 (Chicago)",
+   "eligibility": "CS students graduating Dec 2028 to Jun 2029",
+   "window": "Rolling; Mar 8-12, Mar 15-19, Apr 5-9, 2027",
+   "link": "https://www.optiver.com/join-us/jobs/technology/chicago/futurefocus-tech-2027/",
+   "note": "Software engineering track. Chicago, five days; strong performers can get a fast-tracked internship offer.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "IMC",
+   "program": "Launchpad 2027 (Trading and Software tracks, Chicago)",
+   "eligibility": "Penultimate-year undergraduates graduating Sep 2028 to Jul 2029",
+   "window": "Rolling; Trading Mar 18-19, Software Mar 31-Apr 1, 2027",
+   "link": "https://www.imc.com/us/careers/students-graduates/programs/launchpad",
+   "note": "Resume, assessment, then behavioral and technical interviews. One track only.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Citadel Securities",
+   "program": "Spark (US)",
+   "eligibility": "Sophomores graduating winter 2028 or spring 2029",
+   "window": "Apply by Feb 9, 2027; US cohorts in March 2027; interviews start in January",
+   "link": "https://www.citadelsecurities.com/careers/programs-and-events/citadel-securities-spark/",
+   "note": "Three days, quant trading; pathway to 2028 trading internship. One application per person.",
+   "verified": "Dates reported; not verified on the firm's page 2026-12-09"
+  },
+  {
+   "firm": "Citadel / Citadel Securities",
+   "program": "Discover Citadel and Citadel Securities (US)",
+   "eligibility": "First- and second-years graduating Dec 2028 to Jun 2030",
+   "window": "Apply by Mar 5, 2027; New York, early April 2027",
+   "link": "https://www.citadel.com/careers/programs-and-events/discover-citadel/",
+   "note": "Two-day insight program.",
+   "verified": "Not verified on the firm's page (dates reported 2026-12-07)"
+  },
+  {
+   "firm": "Jane Street",
+   "program": "FTTP (first-year program, New York)",
+   "eligibility": "First-year undergraduates planning a STEM major",
+   "window": "Deadline Jan 31, 2027, 11:59 PM EST; Mar 21-25, 2027",
+   "link": "https://www.janestreet.com/join-jane-street/programs-and-events/fttp/",
+   "note": "Travel, meals, and housing covered. The firm's page lists this New York session with a Jan 31, 2027 deadline; London (Jan 3) and Hong Kong (Jan 31) sessions are also listed.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Jane Street",
+   "program": "Bridge",
+   "eligibility": "First- and second-year university students",
+   "window": "Seasonal; the fall 2026 New York session has passed",
+   "link": "https://www.janestreet.com/join-jane-street/programs-and-events/",
+   "note": "Daylong program on strategy and product or sales and trading. The New York session ran Nov 12-14, 2026; watch for next fall, even though the firm's programs page still lists it as accepting applications.",
+   "verified": "Not verified on the firm's page (status conflicts)"
+  },
+  {
+   "firm": "Jane Street",
+   "program": "Preview",
+   "eligibility": "Current undergraduate, graduate, and PhD students",
+   "window": "No session dates posted",
+   "link": "https://www.janestreet.com/join-jane-street/programs-and-events/preview/",
+   "note": "Day-long program; notify form.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Jane Street",
+   "program": "FOCUS, IN FOCUS, INSIGHT, WiSE, Portal, SEE",
+   "eligibility": "Varies: barriers to STEM opportunity, women/trans/gender-expansive students, any university student",
+   "window": "See page; IN FOCUS moving to May 2027",
+   "link": "https://www.janestreet.com/join-jane-street/programs-and-events/",
+   "note": "Jane Street's programs page lists most of these as accepting applications except IN FOCUS, but some fall 2026 deadlines have passed (INSIGHT, FOCUS and Bridge). Check each program page.",
+   "verified": "Not verified on the firm's page (status conflicts)"
+  },
+  {
+   "firm": "Hudson River Trading",
+   "program": "Inside HRT",
+   "eligibility": "First- and second-year students in CS, math, or other STEM",
+   "window": "Spring program, 3 days, New York; express interest only",
+   "link": "https://www.hudsonrivertrading.com/student-opportunities/",
+   "note": "Applications not yet open. Follow HRT social media for the open date.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Hudson River Trading",
+   "program": "Explore HRT",
+   "eligibility": "2028 graduates interested in quant trading",
+   "window": "Spring; New York, London, Singapore; express interest only",
+   "link": "https://www.hudsonrivertrading.com/student-opportunities/",
+   "note": "Singapore version is for year-2 STEM students.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "Hudson River Trading",
+   "program": "Women in Trading and Technology Internship (WiTTI)",
+   "eligibility": "Second-year students from underrepresented backgrounds in tech and finance",
+   "window": "January internship, 2 to 4 weeks, New York",
+   "link": "https://www.hudsonrivertrading.com/student-opportunities/",
+   "note": "January 2027 applications closed; check back for January 2028.",
+   "verified": "Checked on firm page 2026-12-09"
+  },
+  {
+   "firm": "SIG (Susquehanna)",
+   "program": "Discovery events and programs",
+   "eligibility": "First- and second-years for the virtual event; sophomores for on-site",
+   "window": "Virtual in Dec 2026 and May 2027; on-site spring 2027",
+   "link": "https://careers.sig.com/discovery-programs/jobs",
+   "note": "The quantitative trading discovery program deadline passed Nov 16, 2026 (reported by Delta officers). The virtual event and the on-site Capital Markets and Operations programs are posted without a deadline.",
+   "verified": "Postings checked on the firm's page 2026-12-09; the Nov 16 date is not verified"
+  },
+  {
+   "firm": "Two Sigma",
+   "program": "New Seekers Summit",
+   "eligibility": "First- and second-year undergraduates",
+   "window": "No dates posted",
+   "link": "https://www.twosigma.com/new-seekers-summit/",
+   "note": "Quant research and data science.",
+   "verified": "Not verified on the firm's page (reported 2026-12-07)"
+  },
+  {
+   "firm": "Citadel Securities",
+   "program": "Ignite Women's Trading Program",
+   "eligibility": "Sophomore women graduating winter 2028 or spring 2029",
+   "window": "Jan 11-15, 2027, New York",
+   "link": "https://www.citadelsecurities.com/careers/programs-and-events/ignite-womens-trading-program/",
+   "note": "Applications are closed.",
+   "verified": "Not verified on the firm's page (reported closed 2026-12-07)"
+  },
+  {
+   "firm": "Five Rings",
+   "program": "LINK 2027 software development intensive",
+   "eligibility": "Current sophomores",
+   "window": "Aug 9-13, 2027, New York",
+   "link": "https://job-boards.greenhouse.io/fiveringsllc/jobs/5394515008",
+   "note": "$2,000 stipend, C++ and Python.",
+   "verified": "Checked on firm page 2026-12-09"
+  }
+ ],
+ "reddit_threads": [],
+ "updated": "2026-12-09",
+ "derived": {
+  "timeline": {
+   "intro_markdown": "**The one thing sources agree on**: applications open early and are reviewed on a rolling basis. Several secondary sources say most summer 2027 postings went live in July and August 2026, and that many seats were filled by mid-October. Those are reports, not firm statements, so treat the exact dates as approximate. The Northwestern board lists Jane Street as opening roles in July. Simplify's 2027 guide says Jane Street and HRT have historically opened earliest and that some roles close within days.\n\n**Where sources conflict**: one guide says the strongest pipelines open \"a year or more\" ahead (spring 2026 for summer 2027), another says July to September. Both can be true: a few firms open early, most open in summer. Plan for July of the year before the internship, and check careers pages earlier.",
+   "stages": [
+    {
+     "key": "freshman",
+     "title": "Freshman year",
+     "markdown": "- Apply to first-year programs (Jane Street FTTP, Citadel and Citadel Securities Discover, HRT Inside HRT, SIG discovery events, Two Sigma New Seekers Summit). Deadlines cluster between October and March.\n- Join the firms' talent communities and email lists. HRT, Jane Street, and others use \"notify me\" forms before they post dates.\n- Start the prep that compounds: probability, mental math, one programming language.\n- **Enter a competition.** First-years can enter: the UChicago Trading Competition is limited to freshmen and sophomores, and the Notre Dame Trading Competition needs no experience. A competition on your resume gets interviews (Delta officer advice). See the Competitions section below."
+    },
+    {
+     "key": "sophomore",
+     "title": "Sophomore year (fall and winter)",
+     "markdown": "- Sophomore programs (Citadel Securities Spark, Optiver FutureFocus, IMC Launchpad, Five Rings QT Connect, HRT Explore) have deadlines from late fall to early spring. Some are rolling, so earlier is better.\n- Some firms recruit sophomores directly for the next summer. Optiver's summer 2027 quant posting accepted sophomore standing, and Citadel Securities calls Spark a pathway to its 2028 trading internship. Many other firms target the class that will be juniors, so being a sophomore in the application cycle is the norm for the summer after sophomore year.\n- Winter internships and women-focused programs also run in this window, with fall deadlines.\n- **Enter a competition.** Trading, algorithm and poker competitions are open to sophomores too, and many include recruiters on site. Do one before the fall recruiting cycle if you can. See the Competitions section below."
+    },
+    {
+     "key": "junior",
+     "title": "Sophomore summer and junior year",
+     "markdown": "- For the summer after junior year (the main internship): applications open about July to September of junior year's start, with interviews from September through December. This is the cycle that produces most return offers.\n- For the summer after sophomore year: you apply and interview in the fall and winter of sophomore year, so the same July to September window applies, one year earlier. Fewer firms hire for it, and the posting must accept your graduation year (see resume section)."
+    },
+    {
+     "key": "senior",
+     "title": "Senior year",
+     "markdown": "- Full-time recruiting runs on a similar calendar. Most full-time hires come from return offers. If you have no offer, apply in summer and fall of senior year, and also consider off-cycle roles and January to March postings, which exist but have fewer seats.\n- **No internship by senior year?** Seriously consider a one-year master's, or any plan that moves your graduation back a year, and then apply to internships again. Plenty of interns at trading firms have already graduated, and doing an internship after you graduate is normal. List the graduation date you will really have, and only claim a master's you are actually planning to do."
+    }
+   ],
+   "caveat_markdown": "The exact dates move every year, and firms change programs. Before relying on any date, open the firm's page."
+  },
+  "roles": {
+   "cards": [
+    {
+     "code": "QT",
+     "name": "quant trader",
+     "markdown": "watches the system and the market live and decides which trades and how much risk to take, adjusting strategies in real time. Recruiting and interviews: the most math-screen heavy (probability, expected value, mental math, market making games). Mostly at prop and market-making firms, and undergraduates are common. Sources: Jane Street's interviewers are quantitative traders, and its final round mixes probability, statistics, coding, and data analysis."
+    },
+    {
+     "code": "QR",
+     "name": "quant researcher",
+     "markdown": "researches data, often with heavy machine learning, to work out how to price things and how automated strategies should run. Historically usually a PhD, less so recently (practitioner view). The Northwestern board still lists separate PhD, master's, and BS/MS research tracks at Citadel, IMC, Optiver, HRT, SIG, and others, plus undergraduate research tracks at HRT and Virtu, so check the posting. Interviews: probability, statistics, modeling, data analysis, some coding."
+    },
+    {
+     "code": "QD",
+     "name": "quant developer (quant dev)",
+     "markdown": "software engineers who write the code that builds the trading systems. At some firms this overlaps with SWE or sits closer to research (Python and C++). Interviews: coding and data structures, often LeetCode style, and for C++ shops systems and memory questions. There are usually more openings than trading or research, and a more standard process."
+    },
+    {
+     "code": "SWE",
+     "name": "software engineer",
+     "markdown": "some firms hire plain software engineers into infrastructure and low-latency roles. Same interview style as QD, with a systems emphasis."
+    }
+   ],
+   "recruiting_markdown": "trader and researcher pools are often the most competitive and use math screens first. Developer tracks use coding assessments and have more seats. You can often apply to several tracks, though some limit it (IMC Launchpad allows one track)."
+  },
+  "interview_blocks": {
+   "Typical shape": "1. Resume screen (rolling).\n2. Online assessment, usually within days. Trading tracks: probability and mental math. Developer tracks: coding. Research tracks: statistics and modeling. Per Extern's 2027 guide, almost every pipeline starts with a timed assessment.\n3. One to three phone or video rounds with a trader, researcher, or engineer.\n4. A final round (often called a superday), in person or virtual, with several interviews in one day.\n5. Behavioral and fit conversations, usually inside the final.",
+   "What each stage tests": "- **Trader roles**: probability, expected value, mental math, game theory, and market making games. In a market making game an interviewer asks you to quote a bid and ask on an unknown quantity and trade against you.\n- **Researcher roles**: probability and statistics, modeling, data analysis, sometimes coding.\n- **Developer and SWE roles**: coding (often LeetCode medium level, in a shared editor), data structures, and for C++ shops, memory and systems questions. Some firms use pair programming.",
+   "Firm examples": "- **Jane Street** states that interviews start with phone interviews and move to in-person finals, that interviewers are quantitative traders, and that the final mixes problem solving, probability and statistics, coding, and data analysis. It calls the process more like a conversation than a quiz. Glassdoor reviewers describe three phone rounds then four trading game sessions, but those are anonymous and dated, so treat the numbers as rough.\n- **HRT** (Extern, 2026): a coding test, one to two phone screens, then a virtual multi-round final.\n- **Optiver** (anonymous reports): early rounds with expected value games, then a take-home project and a meeting with researchers. FutureFocus uses a resume, then an online assessment.\n- **IMC Launchpad**: resume, assessment, then behavioral and technical interviews.\n- **Citadel Securities Spark**: technical interviews for shortlisted applicants begin in January.",
+   "What the questions are like": "- Mostly probability and statistics, much of it like the practice problems on this site, the Green Book, and sites like openquant.co (a quant job board that links to interview questions and a study guide) and quantquestions.io (a question platform whose contents could not be reviewed). Jane Street's own page lists probability and statistics in the final.\n- **Mental math matters a lot.** Aim for the 60s or better on Zetamac at default settings (120 seconds). A blogger benchmark says 75 or more, so the bar varies by who you ask. Practice talking through the arithmetic out loud, since interviewers want to hear your process.\n- **Options and trading knowledge** helps a little but is rarely needed, since firms expect to teach you. Jane Street says no prior finance knowledge or advanced math is needed.\n- **LeetCode**: for dev roles, be very good at it. For main trading roles at places like Jane Street or Optiver you can often get by without it, but Jane Street's final does include coding in a language of your choice, and LeetCode opens far more roles (SWE, QD, and many firms' assessments).",
+   "Length": "reports range from two weeks to two months from first interview to decision. Several firms say they respond within about a week at each step.",
+   "Honest limit": "no firm publishes its full pipeline, and most details here come from candidate reports. Search forums for your firm and year (next section).\n\nDelta officers recommend joining the Delta GroupMe to compare interview experiences, share what firms asked, and practice together. Ask a Delta officer for the invite."
+  },
+  "interview_topics": {
+   "probability": "Mostly probability and statistics, much of it like the practice problems on this site, the Green Book, and sites like openquant.co (a quant job board that links to interview questions and a study guide) and quantquestions.io (a question platform whose contents could not be reviewed). Jane Street's own page lists probability and statistics in the final.",
+   "mental": "**Mental math matters a lot.** Aim for the 60s or better on Zetamac at default settings (120 seconds). A blogger benchmark says 75 or more, so the bar varies by who you ask. Practice talking through the arithmetic out loud, since interviewers want to hear your process.",
+   "options": "**Options and trading knowledge** helps a little but is rarely needed, since firms expect to teach you. Jane Street says no prior finance knowledge or advanced math is needed.",
+   "leetcode": "**LeetCode**: for dev roles, be very good at it. For main trading roles at places like Jane Street or Optiver you can often get by without it, but Jane Street's final does include coding in a language of your choice, and LeetCode opens far more roles (SWE, QD, and many firms' assessments)."
+  },
+  "subreddits": [
+   {
+    "name": "r/quant",
+    "url": "https://www.reddit.com/r/quant/",
+    "blurb": "Includes weekly career megathreads."
+   },
+   {
+    "name": "r/quantfinance",
+    "url": "https://www.reddit.com/r/quantfinance/",
+    "blurb": "Undergrad-heavy."
+   },
+   {
+    "name": "r/csMajors",
+    "url": "https://www.reddit.com/r/csMajors/",
+    "blurb": "SWE and quant dev crossover."
+   },
+   {
+    "name": "r/FinancialCareers",
+    "url": "https://www.reddit.com/r/FinancialCareers/",
+    "blurb": "Banks and some trading."
+   }
+  ],
+  "search_queries": [
+   "Jane Street trading internship interview 2026",
+   "Optiver online assessment 2026 reddit",
+   "IMC Launchpad",
+   "Citadel Securities Spark interview",
+   "quant sophomore internship timeline",
+   "quant graduation date early graduate resume",
+   "HRT internship timeline OA",
+   "quant developer vs software engineer"
+  ]
+ }
+}

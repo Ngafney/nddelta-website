@@ -1,0 +1,348 @@
+{
+ "updated": "December 9, 2026",
+ "intro": [
+  {
+   "title": "You learn by doing",
+   "text": "A competition makes you build and run a strategy against real opponents under time pressure. That teaches market making, fair value and risk faster than reading about them."
+  },
+  {
+   "title": "It is a resume signal",
+   "text": "Delta officers say a competition result gets noticed and gets interviews. Firms sponsor these events because they want to see who is good at them."
+  },
+  {
+   "title": "You meet recruiters",
+   "text": "Several of these events include career fairs or networking with traders and recruiters from the sponsoring firms."
+  },
+  {
+   "title": "You practice working in a team",
+   "text": "Most are team events, and you have to split the work, decide fast and debug together, the same way trading and research teams do."
+  }
+ ],
+ "note": "Facts below come from each event's own page, opened on December 9, 2026. Dates and rules change every year, so check the official page before you plan. Anything we could not confirm is marked Not verified.",
+ "groups": [
+  {
+   "id": "trading",
+   "title": "Trading and market-making competitions",
+   "blurb": "Live markets, usually run as teams. The closest thing to the job."
+  },
+  {
+   "id": "algo",
+   "title": "Algorithmic and data competitions",
+   "blurb": "Build a strategy or a model. Several can be done online, on your own schedule."
+  },
+  {
+   "id": "poker",
+   "title": "Poker, games and puzzles",
+   "blurb": "Probability, game theory and fast thinking, which is what interviews test too."
+  }
+ ],
+ "competitions": [
+  {
+   "id": "ndtc",
+   "name": "Notre Dame Trading Competition (NDTC)",
+   "host": "Delta, the Notre Dame trading club, with the Notre Dame Institute for Global Investing",
+   "group": "trading",
+   "featured": true,
+   "top_pick_note": "Run by our own club, no experience needed, and the easiest first competition to enter.",
+   "summary": "Teams write trading algorithms in Python, connect them to a simulated exchange and compete live over several short rounds. There are four assets, including an ETF built from a basket of the others, and you trade against other teams, market-making bots and noise traders.",
+   "who_can_enter": "Open to students; the club site says you do not need trading experience. Class-year or school restrictions are not stated on the site.",
+   "early_years": "yes",
+   "early_years_note": "No experience needed, so first-years and sophomores are the target audience. Class-year rules are not stated.",
+   "team_size": "Teams. Exact size Not verified.",
+   "timing": "The second edition was scheduled for Saturday, December 5, 2026, 10 AM to 5 PM, at Stayer Hall and the Mendoza Trading Room. The first was in December 2025. Next date Not verified.",
+   "prizes": "Cash prizes (amounts Not verified).",
+   "link": "https://www.nddelta.com/",
+   "link_label": "Delta club site",
+   "recruiting": "The club site says recruiting advice comes from members who interned at trading firms, and the firms themselves are at the competition. Sponsor packages include participant resumes and a recruiting table, so sponsors see who competed.",
+   "tips": "The site says ETF arbitrage, market making, momentum and mean reversion all work if you get them right, while fees, position limits and a fast order book punish mistakes. Come to the Monday meetings, where the weekly games use the same kind of live order book.",
+   "difficulty": "Beginner friendly by design.",
+   "verified": "Read on nddelta.com, December 9, 2026.",
+   "sources": [
+    "https://www.nddelta.com/"
+   ]
+  },
+  {
+   "id": "uchicago",
+   "name": "UChicago Trading Competition",
+   "host": "University of Chicago Financial Markets Program",
+   "group": "trading",
+   "featured": true,
+   "top_pick_note": "Delta officers call this the best student trading competition. It is for first-years and sophomores, and the application closes soon.",
+   "summary": "A two-day algorithmic trading competition. Teams get two cases written by senior members of the Financial Markets Program: one runs live on competition day, the other is submitted ahead of time. Teams also get market data to test their algorithms.",
+   "who_can_enter": "Undergraduates only, restricted to freshmen and sophomores. Teams of 3 or 4, and members can come from different universities. At least one member must program in Python. Teams with no prior trading work experience get priority, and registering does not guarantee a spot. The student FAQ and home page word eligibility more broadly than the application page, so follow the application page.",
+   "early_years": "only",
+   "early_years_note": "Limited to freshmen and sophomores.",
+   "team_size": "3 to 4",
+   "timing": "The 15th annual competition is Friday to Saturday, April 9 to 10, 2027, in Chicago. Applications close at 11:59 PM on January 15, 2027. Case packets go out at least a month before the event.",
+   "prizes": "Prize money exceeded $13,000 last year, and a similar amount is expected.",
+   "link": "https://tradingcompetition.uchicago.edu/application.html",
+   "link_label": "Application page",
+   "recruiting": "A sponsor hosts a kick-off on Friday afternoon. On Saturday a career fair and networking events connect teams with recruiters, traders and software engineers from sponsoring firms. The 2026 sponsor list names 17 firms, including Citadel, Jane Street, Optiver, IMC, SIG, HRT, DRW, Flow Traders, Millennium and Old Mission.",
+   "tips": "One 2026 competitor (UT Austin) wrote that the live case was market making on the program's own exchange simulator, in twelve 15-minute rounds over three hours, with stocks, an ETF of those stocks and Fed rate prediction markets, and that the second case was portfolio optimization scored on a 12-month out-of-sample period. The case packet gave the fair value formulas, so the work was calibrating parameters (they used OLS on historical data), building execution logic quickly and watching a live dashboard. Cases change each year.",
+   "difficulty": "The same writer calls it one of the most intellectually demanding events in quantitative finance. In 2026 over 150 participants from 31 universities took part.",
+   "verified": "Application, competition and sponsor pages read December 9, 2026. Case details are one participant's account of the 2026 edition.",
+   "sources": [
+    "https://tradingcompetition.uchicago.edu/application.html",
+    "https://tradingcompetition.uchicago.edu/competition.html",
+    "https://tradingcompetition.uchicago.edu/faq-student.html",
+    "https://tradingcompetition.uchicago.edu/sponsors.html",
+    "https://www.cs.utexas.edu/~kavish/blog/uchicago-trading-competition-2026.html"
+   ]
+  },
+  {
+   "id": "berkeley-btc",
+   "name": "Berkeley Trading Competition (BTC)",
+   "host": "Traders at Berkeley, a student group",
+   "group": "trading",
+   "featured": false,
+   "summary": "Two days of live trading and quantitative research challenges built by the student group, with networking sessions with industry sponsors.",
+   "who_can_enter": "Open to US-based undergraduate and graduate students interested in quantitative trading. The page says it welcomes newcomers with no trading experience.",
+   "early_years": "likely",
+   "early_years_note": "No class-year limit is listed, and newcomers are welcome.",
+   "team_size": "Not verified (the page has a team or individual FAQ that did not display).",
+   "timing": "February 27 to 28, 2027, at UC Berkeley. The page said applications closed December 6, 2026 at 11:59 PM PST, so check for late spots or next year.",
+   "prizes": "$25,000 cash prize pool.",
+   "link": "https://traders.studentorg.berkeley.edu/competition/",
+   "link_label": "Competition page",
+   "recruiting": "10 or more industry partners on site. The page names Citadel, Jane Street, Optiver, Jump, DRW, Susquehanna, Five Rings, HRT, Flow Traders and Virtu as recruiting there. The group covers travel and lodging for accepted participants.",
+   "tips": "Not verified. Competition specifics go to accepted participants by email.",
+   "difficulty": "Not verified.",
+   "verified": "Read December 9, 2026.",
+   "sources": [
+    "https://traders.studentorg.berkeley.edu/competition/"
+   ]
+  },
+  {
+   "id": "rotman-ritc",
+   "name": "Rotman International Trading Competition (RITC)",
+   "host": "Rotman School of Management, University of Toronto (BMO Finance Research and Trading Lab)",
+   "group": "trading",
+   "featured": false,
+   "summary": "Students from 40 or more universities trade in a simulated market on the RIT Market Simulator, using decision cases based on real-world conditions.",
+   "who_can_enter": "Schools send teams, so you usually have to earn a spot through your school's own selection process. Whether Notre Dame sends a team is Not verified.",
+   "early_years": "not_verified",
+   "early_years_note": "Class-year rules are set by each school and are Not verified.",
+   "team_size": "Reported as 4 in search results about past editions, Not verified on the official page.",
+   "timing": "February 18 to 20, 2027, in Toronto.",
+   "prizes": "$10,500 CAD in total cash prizes.",
+   "link": "https://www.rotman.utoronto.ca/faculty-and-research/education-labs/bmo-financial-group-finance-research-and-trading-lab/rotman-international-trading-competition/",
+   "link_label": "Official page",
+   "recruiting": "Not verified. The page names no sponsors or recruiters.",
+   "tips": "Not verified. A Case Files section exists on the official site.",
+   "difficulty": "Not verified.",
+   "verified": "Overview page read December 9, 2026. Team size and school selection came from search results only.",
+   "sources": [
+    "https://www.rotman.utoronto.ca/faculty-and-research/education-labs/bmo-financial-group-finance-research-and-trading-lab/rotman-international-trading-competition/"
+   ]
+  },
+  {
+   "id": "traders-mit",
+   "name": "Traders@MIT Intercollegiate Trading Competition",
+   "host": "Traders@MIT, a student club",
+   "group": "trading",
+   "featured": false,
+   "summary": "An individual (not team) trading competition. Trading cases designed by the club's board are released over a two-day event on the MIT campus.",
+   "who_can_enter": "About 120 students from MIT, Harvard, Princeton, Stanford, CMU and other universities took part. Eligibility rules and class-year limits are Not verified.",
+   "early_years": "not_verified",
+   "early_years_note": "Not stated on the page.",
+   "team_size": "Individual.",
+   "timing": "The 19th annual event is March 6 to 7, 2027, at MIT. The page said applications for 2027 were closed.",
+   "prizes": "More than $20,000.",
+   "link": "https://traders.mit.edu/competition",
+   "link_label": "Competition page",
+   "recruiting": "Networking with sponsor firms. No sponsors or hiring details are named on the page.",
+   "tips": "Not verified.",
+   "difficulty": "Not verified.",
+   "verified": "Read December 9, 2026.",
+   "sources": [
+    "https://traders.mit.edu/competition"
+   ]
+  },
+  {
+   "id": "stevens-hftc",
+   "name": "Stevens High Frequency Trading Competition",
+   "host": "Stevens Institute of Technology, School of Business",
+   "group": "trading",
+   "featured": false,
+   "summary": "Teams design and run algorithmic strategies on the SHIFT simulator, which has a limit order book with price-time priority. Scoring is in weekly rounds over about two months.",
+   "who_can_enter": "Open worldwide to undergraduate and graduate students at accredited universities, and teams can mix universities. All members must know Python and GitHub, and teams need a leader. There is a technical assessment.",
+   "early_years": "likely",
+   "early_years_note": "Undergraduates are eligible, with no class-year limit listed, but you must pass a technical assessment.",
+   "team_size": "1 to 4",
+   "timing": "2027 applications are due February 15, 2027. Competition days are in April 2027 (April 2, 9, 16, 23, 30), with an award ceremony May 7.",
+   "prizes": "$4,800 total across the top five teams. No application fee, but a $250 team registration fee.",
+   "link": "https://fsc.stevens.edu/hftc/",
+   "link_label": "Official page",
+   "recruiting": "The page says it offers visibility to industry recruiters and resume value for quant finance roles. Specific recruiters are Not verified.",
+   "tips": "Rules include $1,000,000 starting capital reset daily, fees and rebates, intraday trading only and at least 200 trades per day. Ranking is by P&L with a Sharpe ratio bonus.",
+   "difficulty": "Not verified.",
+   "verified": "Read December 9, 2026.",
+   "sources": [
+    "https://fsc.stevens.edu/hftc/"
+   ]
+  },
+  {
+   "id": "imc-prosperity",
+   "name": "IMC Prosperity",
+   "host": "IMC Trading",
+   "group": "algo",
+   "featured": false,
+   "summary": "An online trading challenge in five rounds. Each round has an algorithmic challenge (upload a Python program) and a manual challenge (submit answers on the platform), scored separately.",
+   "who_can_enter": "Designed for university students. To appear on the leaderboard and win prizes you must be enrolled at a university when you register and be at least 18, and prizes are limited to residents of listed regions (EMEA, North America, South America, India, Australia, Hong Kong). Anyone can sign up to learn.",
+   "early_years": "yes",
+   "early_years_note": "Any enrolled university student qualifies; no class-year limit is listed.",
+   "team_size": "Up to 5. Teams lock after Round 2.",
+   "timing": "The 2026 edition (Prosperity 4): tutorial March 16 to April 13, challenge April 14 to 30. The page now says it has finished. Next edition Not verified.",
+   "prizes": "$50,000 pool: $25,000, $10,000, $5,000, $3,500 and $1,500 for the top five, plus $5,000 for the best manual challenge score.",
+   "link": "https://prosperity.imc.com",
+   "link_label": "Official page",
+   "recruiting": "The page promises no interviews or offers, but it highlights past participants who joined IMC, including one who turned a strong result into an internship.",
+   "tips": "Not verified beyond the format. Because it is online, you can do it from anywhere with a team.",
+   "difficulty": "Not verified.",
+   "verified": "Read December 9, 2026.",
+   "sources": [
+    "https://prosperity.imc.com"
+   ]
+  },
+  {
+   "id": "citadel-datathon",
+   "name": "Citadel and Citadel Securities Datathons",
+   "host": "Citadel and Citadel Securities",
+   "group": "algo",
+   "featured": false,
+   "summary": "Datathons where students build data-driven apps to develop solutions to socially impactful problems, according to the official page. Fuller format details are Not verified.",
+   "who_can_enter": "Search results quoting the official eligibility text say the Women's Datathon and Summer Invitational are for undergraduates in good standing, 18 or older, at a university in the US or Canada. There are separate Europe, Asia and PhD tracks. Being selected is not guaranteed, and the graduation-date window is Not verified.",
+   "early_years": "not_verified",
+   "early_years_note": "Graduation-date window not confirmed.",
+   "team_size": "Not verified.",
+   "timing": "Not verified. Different tracks run in different seasons.",
+   "prizes": "Winners can receive a cash prize and eligibility to interview (from search results quoting the firm).",
+   "link": "https://www.citadel.com/careers/programs-and-events/datathons/",
+   "link_label": "Citadel datathon page",
+   "recruiting": "The firm says winners can become eligible to interview with it. That is the clearest sourced link between a competition result and an interview on this list.",
+   "tips": "Not verified.",
+   "difficulty": "Not verified.",
+   "verified": "The official page loaded but its detail text did not display; eligibility came from search results that quote the firm's pages. Check the page directly.",
+   "sources": [
+    "https://www.citadel.com/careers/programs-and-events/datathons/",
+    "https://www.citadelsecurities.com/careers/students/datathons/"
+   ]
+  },
+  {
+   "id": "kaggle-optiver",
+   "name": "Optiver: Trading at the Close (Kaggle)",
+   "host": "Optiver, on Kaggle",
+   "group": "algo",
+   "featured": false,
+   "summary": "A prediction contest on US stock closing movements. Entrants build a model on closing-auction data and are scored by mean absolute error.",
+   "who_can_enter": "Run on Kaggle, which has its own eligibility rules (Not verified here). The contest is closed, but late submissions are still accepted, so it works as practice.",
+   "early_years": "yes",
+   "early_years_note": "Kaggle contests are open to individuals; no class-year limit applies. Kaggle's rules were not checked.",
+   "team_size": "Individual or team (4,436 teams entered).",
+   "timing": "Ran September 20, 2023 to March 22, 2024. Late submission is open.",
+   "prizes": "$100,000 (original contest).",
+   "link": "https://www.kaggle.com/competitions/optiver-trading-at-the-close",
+   "link_label": "Kaggle page",
+   "recruiting": "Not verified. Kaggle medals and a public notebook still show applied modeling work.",
+   "tips": "Public write-ups found in search results commonly used gradient boosted trees such as LightGBM. Those are third-party posts, so treat them as hints.",
+   "difficulty": "Not verified. 20,564 entrants.",
+   "verified": "Kaggle overview read December 9, 2026.",
+   "sources": [
+    "https://www.kaggle.com/competitions/optiver-trading-at-the-close/overview"
+   ]
+  },
+  {
+   "id": "kaggle-jane-street",
+   "name": "Jane Street Real-Time Market Data Forecasting (Kaggle)",
+   "host": "Jane Street, on Kaggle",
+   "group": "algo",
+   "featured": false,
+   "summary": "Build a model on anonymized real-world data derived from Jane Street's production systems. The data shows fat-tailed distributions, non-stationary time series and sudden regime shifts, and models were later run against real market returns.",
+   "who_can_enter": "Run on Kaggle (rules Not verified here). The contest is over, but late submissions are shown as open.",
+   "early_years": "yes",
+   "early_years_note": "Kaggle contests are open to individuals; no class-year limit applies. Kaggle's rules were not checked.",
+   "team_size": "Individual or team.",
+   "timing": "Started October 14, 2024, entry deadline January 6, 2025, final leaderboard July 2025.",
+   "prizes": "$50,000, $25,000 and $10,000 for the top three, and $5,000 each for 4th to 10th.",
+   "link": "https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting",
+   "link_label": "Kaggle page",
+   "recruiting": "Jane Street says it is very interested in engaging with the community about solutions. Any interview benefit is Not verified.",
+   "tips": "It is a code competition: you submit a notebook that uses an evaluation API so the model cannot see the future. Scoring is a weighted zero-mean R-squared.",
+   "difficulty": "Hard: the host itself lists reasons the problem may look impossible. Strong stats and ML background helps.",
+   "verified": "Kaggle overview read December 9, 2026.",
+   "sources": [
+    "https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/overview"
+   ]
+  },
+  {
+   "id": "mit-pokerbots",
+   "name": "MIT Pokerbots",
+   "host": "MIT (course 6.9630), sponsored by trading firms",
+   "group": "poker",
+   "featured": false,
+   "summary": "A one-month poker bot tournament. Teams program an autonomous bot that plays a poker variant whose rules are kept secret until the unveiling in early January.",
+   "who_can_enter": "You must be able to register for MIT IAP classes, which includes cross-registration. At least one team member needs MIT credentials to reach the competition server, and listeners can compete and win prizes. Whether students without any MIT link can enter is Not verified.",
+   "early_years": "likely",
+   "early_years_note": "No class-year limit is listed, but you need MIT access or cross-registration.",
+   "team_size": "1 to 4",
+   "timing": "January 2027 during IAP, with the variant unveiled in early January. Pre-registration opens in December. Lectures are recorded and submissions are online.",
+   "prizes": "Over $50,000 in total.",
+   "link": "https://pokerbots.org",
+   "link_label": "Official page",
+   "recruiting": "The 2027 sponsor list: platinum Hudson River Trading and Jump Trading, gold Citadel, DRW, Jane Street, BAM and D. E. Shaw, silver Five Rings, Two Sigma and QuantCo. How sponsors use results is Not verified.",
+   "tips": "Python, Java or C++ are allowed. Coding experience helps but is not required; the page recommends at least one programmer per team.",
+   "difficulty": "Not verified.",
+   "verified": "Read December 9, 2026.",
+   "sources": [
+    "https://pokerbots.org"
+   ]
+  },
+  {
+   "id": "cmu-poker",
+   "name": "CMU AI Poker Tournament",
+   "host": "CMU Data Science Club, sponsored by Jump Trading",
+   "group": "poker",
+   "featured": false,
+   "summary": "Heads-up (one on one) poker matches of 1,000 hands, decided by total bankroll. Bots are written in Python with limits on CPU, memory and time per match.",
+   "who_can_enter": "Open to CMU students only. Listed here as an example of what a school club can run; check your own school for something similar.",
+   "early_years": "likely",
+   "early_years_note": "Any CMU student; no class-year limit listed.",
+   "team_size": "1 to 2",
+   "timing": "The 2025 edition ran March 22 to 28. A 2026 edition is Not verified.",
+   "prizes": "$6,000 total ($3,000, $2,000, $1,000).",
+   "link": "https://cmudsc.netlify.app/archive/pokerai-2025",
+   "link_label": "2025 edition page",
+   "recruiting": "The page says top performers get recruiting opportunities with Jump Trading, along with in-person recruiter events.",
+   "tips": "Not verified.",
+   "difficulty": "Not verified.",
+   "verified": "2025 archive page read December 9, 2026.",
+   "sources": [
+    "https://cmudsc.netlify.app/archive/pokerai-2025"
+   ]
+  },
+  {
+   "id": "jane-street-puzzles",
+   "name": "Jane Street puzzles, ETC and Estimathon",
+   "host": "Jane Street",
+   "group": "poker",
+   "featured": false,
+   "summary": "Jane Street posts a new puzzle every month or two on its site. Its programs and events page also lists event types called ETC (a day-long trading programming contest), Estimathon and Figgie, a card trading game, but none were listed for North America when we checked.",
+   "who_can_enter": "Puzzles: open to anyone who submits a solution. The events were not currently listed, so their eligibility is Not verified.",
+   "early_years": "yes",
+   "early_years_note": "Puzzles have no stated class-year limit.",
+   "team_size": "Puzzles are individual. Events Not verified.",
+   "timing": "A new puzzle every month or two. Event dates Not verified.",
+   "prizes": "Not verified.",
+   "link": "https://www.janestreet.com/puzzles/",
+   "link_label": "Puzzles page",
+   "recruiting": "Not verified. The firm says its puzzles reflect the creative problem solving it needs.",
+   "tips": "The puzzle archive is free practice for the kind of thinking interviews reward. Figgie is a trading game you can also play with friends.",
+   "difficulty": "Varies.",
+   "verified": "Puzzles page and programs page read December 9, 2026. The ETC description is from a search snippet about a past virtual event.",
+   "sources": [
+    "https://www.janestreet.com/puzzles/",
+    "https://www.janestreet.com/join-jane-street/programs-and-events/"
+   ]
+  }
+ ]
+}

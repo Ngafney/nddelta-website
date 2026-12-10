@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Arithmetic Game (Delta Prep)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 29 27H3z' fill='none' stroke='%23c99700' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/prep/static/prep.css">
+<style>
+.hidden{display:none!important}
+.shell{max-width:520px;margin:0 auto;padding:36px 18px 70px}
+.back{display:inline-block;margin-bottom:16px;font-size:14px;color:var(--muted)!important}
+#welcome{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:28px;animation:rise .18s ease-out}
+h1{font-size:26px;margin:0 0 6px}
+#welcome p{margin:.4em 0;color:var(--muted)}
+dl{margin:20px 0 6px}
+dt{margin-top:14px;font-weight:600}
+dt label{display:flex;align-items:center;gap:10px;cursor:pointer}
+dd{margin:4px 0 0 28px;color:var(--muted);font-size:13.5px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0;border:1.5px solid var(--line-2);border-radius:5px;background:var(--card);display:inline-grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+input[type=checkbox]:hover{border-color:var(--muted)}
+input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #1a1400;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#welcome input[type=text]{text-align:right;width:52px;height:34px;margin:0 2px;padding:0 8px;font-size:14px}
+select{height:38px;font-size:14px}
+#welcome p select{margin-left:6px}
+input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
+#opts>p{margin-top:18px}
+#voiceopts p{font-size:14px}
+.note{max-width:520px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
+.note a,#zwho a,#saved a:not(.btn){color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+#game{max-width:520px;margin:0 auto;padding:0 18px 60px;min-height:340px;position:relative}
+.stats{display:flex;justify-content:space-between;padding:26px 0 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{display:block;font-size:26px;color:var(--ink);font-weight:600;line-height:1.2}
+.stats div:last-child{text-align:right}
+.stats{align-items:flex-start}
+#game .banner{text-align:center;margin-top:70px;padding:0}
+#game .banner p{font-size:15px;color:var(--muted);margin:0 0 8px}
+#game .banner p.correct{font-size:56px;line-height:1.15;color:var(--ink);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-height:64px}
+#game .banner input{font-size:40px;font-family:inherit;width:220px;height:68px;text-align:center;margin-top:22px;border-radius:14px;background:var(--card);font-variant-numeric:tabular-nums}
+#game .banner .big{font-size:72px;font-weight:650;line-height:1.1;margin:4px 0 14px;letter-spacing:-.03em;color:var(--ink)}
+#game .banner .big small{display:block;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+#saved{min-height:24px}
+#game .banner .btn{margin:10px 4px 0;height:42px;padding:0 24px}
+#game .banner .btn.primary{color:var(--on-accent)}
+#game .banner a.btn:hover{text-decoration:none}
+#formerr{margin:12px 0 0}
+#game>.bar{position:absolute;left:18px;right:18px;top:0;height:3px}
+.zhead{display:flex;align-items:center}
+.zhead .top-right{margin-left:auto}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="/prep/#/questions"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 4 29 27H3z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg><span>Delta <b>Prep</b></span></a>
+  <nav id="nav">
+    <a href="/prep/#/questions">Questions</a><a href="/prep/#/oa">Assessments</a><a href="/prep/#/games" class="on">Games</a><a href="/prep/#/careers">Careers</a><a href="/prep/#/resources">Resources</a><a href="/prep/#/leaderboard/overall">Leaderboard</a>
+  </nav>
+  <div class="top-right">
+    <button id="mute" class="icon" type="button" title="Sound on/off" aria-label="Toggle sound"></button>
+    <div id="who"></div>
+    <button id="navtog" class="icon" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<script>document.documentElement.dataset.theme='dark';</script>
+<div class="shell"><a class="back" href="/prep/#/games">&larr; Games</a>
+<div id="welcome">
+  <h1 id="title">Arithmetic Game</h1>
+  <p>Solve as many problems as you can before time runs out.</p>
+  <p id="audionote" class="hidden">Problems are read aloud. Press R, Space or Enter, or the Repeat button, to hear one again.</p>
+  <p id="novoice" class="fb bad hidden" role="alert"></p>
+  <form id="opts" class="game-options">
+    <dl>
+      <dt><label><input checked name="add" type="checkbox"> Addition</label></dt>
+      <dd>Range: (<input type="text" inputmode="numeric" pattern="[0-9]*" id="add_left_min" value="2"> to <input type="text" inputmode="numeric" pattern="[0-9]*" id="add_left_max" value="100">) + (<input type="text" inputmode="numeric" pattern="[0-9]*" id="add_right_min" value="2"> to <input type="text" inputmode="numeric" pattern="[0-9]*" id="add_right_max" value="100">)</dd>
+      <dt><label><input checked name="sub" type="checkbox"> Subtraction</label></dt>
+      <dd>Addition, reversed.</dd>
+      <dt><label><input checked name="mul" type="checkbox"> Multiplication</label></dt>
+      <dd>Range: (<input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_left_min" value="2"> to <input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_left_max" value="12">) × (<input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_right_min" value="2"> to <input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_right_max" value="100">)</dd>
+      <dt><label><input checked name="div" type="checkbox"> Division</label></dt>
+      <dd>Multiplication, reversed.</dd>
+    </dl>
+    <p>Duration:
+      <select id="duration"><option value="30">30 seconds</option><option value="60">60 seconds</option><option selected value="120">120 seconds</option><option value="300">300 seconds</option><option value="600">600 seconds</option></select>
+    </p>
+    <div id="voiceopts" class="hidden">
+      <p><label><input type="checkbox" id="voice"> Answer by voice (Chrome or Edge)</label><br>
+      Speech speed: <select id="rate"><option value="0.9">slower</option><option value="1.1" selected>normal</option><option value="1.4">faster</option><option value="1.8">very fast</option></select></p>
+    </div>
+    <div id="formerr" class="fb bad" role="alert" hidden></div>
+    <input type="submit" class="btn primary" value="Start">
+  </form>
+  <p id="zwho" style="clear:both;padding-top:14px;font-size:13.5px"></p>
+</div></div>
+<div class="note">
+  Modeled on <a href="https://arithmetic.zetamac.com" target="_blank" rel="noopener">Zetamac</a>. Default settings (120 seconds, all four operations) count for the leaderboard.
+  <a href="/prep/#/leaderboard/__BOARD__">Leaderboard</a>
+</div>
+<div id="game" class="hidden">
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="stats"><div>Seconds<b id="left">120</b></div><div style="text-align:center"><button type="button" class="btn ghost" id="quit" style="height:32px;padding:0 12px;margin-top:6px">Quit</button></div><div>Score<b id="score">0</b></div></div>
+  <div class="banner" id="banner">
+    <p class="correct" id="prob"></p>
+    <input type="text" id="ans" autocomplete="off" inputmode="numeric">
+  </div>
+</div>
+<script>
+(function () {
+  var MODE = new URLSearchParams(location.search).get('mode') === 'audio' ? 'audio' : 'visual';
+  var $ = function (id) { return document.getElementById(id); };
+  var DEFAULTS = { add: true, sub: true, mul: true, div: true, add_left: [2, 100], add_right: [2, 100], mul_left: [2, 12], mul_right: [2, 100] };
+  if (MODE === 'audio') {
+    document.title = 'Audio Arithmetic Game (Delta Prep)'; $('title').textContent = 'Audio Arithmetic Game';
+    $('audionote').className = ''; $('voiceopts').className = '';
+    
+  }
+  document.querySelector('.note a:last-child').href = '/prep/#/leaderboard/' + (MODE === 'audio' ? 'audio' : 'zetamac');
+  var loggedIn = false;
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var nextUrl = encodeURIComponent(location.pathname + location.search);
+  function loginLink(text) { return '<a href="/prep/#/login?next=' + nextUrl + '">' + text + '</a>'; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  // header: same controls as the rest of Delta Prep
+  var muted = lsGet('prep_mute') === '1';
+  var ICO_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>', ICO_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
+  function drawMute() { $('mute').innerHTML = muted ? ICO_OFF : ICO_ON; $('mute').title = muted ? 'Sound effects off' : 'Sound effects on'; }
+  drawMute();
+  $('mute').onclick = function () { muted = !muted; lsSet('prep_mute', muted ? '1' : '0'); drawMute(); };
+  $('navtog').onclick = function () { var o = document.body.classList.toggle('navopen'); $('navtog').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  var actx = null;
+  function beep() {
+    if (muted) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = 'sine'; o.frequency.value = 660; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.14); } catch (e) { /* ignore */ }
+  }
+  var localBest = parseInt(lsGet('prep_zeta_best_' + MODE) || '0', 10) || 0;
+  fetch('/prep/api/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    loggedIn = !!d.user;
+    $('who').innerHTML = d.user ? '<a href="/prep/#/account" class="btn" title="Your progress and points">' + esc(d.user.name) + ' &middot; ' + (d.stats ? d.stats.overall : 0) + ' pts</a>'
+      : '<a class="btn" href="/prep/#/login?next=' + nextUrl + '">Log in</a> <a class="btn primary" id="su" href="/prep/#/signup?next=' + nextUrl + '">Sign up</a>';
+    $('zwho').innerHTML = d.user ? 'Signed in as ' + esc(d.user.name) + '. Your best: ' + (MODE === 'audio' ? d.stats.audio_best : d.stats.zetamac_best) + '.'
+      : loginLink('Log in') + ' <span>before you play to save scores and join the leaderboard.' + (localBest ? ' Best on this device: ' + localBest + '.' : '') + '</span>';
+  }).catch(function () {});
+
+  var MAXV = { add: 100000, mul: 10000 };
+  function strictInt(id) { var t = $(id).value.trim(); return /^\d+$/.test(t) ? parseInt(t, 10) : NaN; }
+  function showErr(m) { var e = $('formerr'); e.textContent = m; e.hidden = !m; }
+  function validate() {
+    var f = $('opts');
+    if (!(f.add.checked || f.sub.checked || f.mul.checked || f.div.checked)) return 'Tick at least one operation.';
+    var groups = [['add', 'Addition', 'add_left', 'add_right', f.add.checked || f.sub.checked], ['mul', 'Multiplication', 'mul_left', 'mul_right', f.mul.checked || f.div.checked]];
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i]; if (!g[4]) continue;
+      var ids = [g[2] + '_min', g[2] + '_max', g[3] + '_min', g[3] + '_max'];
+      for (var k = 0; k < 4; k++) {
+        var v = strictInt(ids[k]);
+        if (isNaN(v)) return g[1] + ' ranges need whole numbers like 2 and 100.';
+        if (v < 1) return g[1] + ' ranges must be 1 or more.';
+        if (v > MAXV[g[0]]) return g[1] + ' ranges can go up to ' + MAXV[g[0]].toLocaleString('en-US') + '.';
+      }
+      if (strictInt(ids[0]) > strictInt(ids[1]) || strictInt(ids[2]) > strictInt(ids[3])) return g[1] + ': each range must go from a smaller number to a larger one.';
+    }
+    return '';
+  }
+  $('opts').addEventListener('input', function () { showErr(''); });
+
+  function num(id, d) { var v = strictInt(id); return isNaN(v) ? d : v; }
+  function rint(a, b) { if (b < a) { var t = a; a = b; b = t; } return a + Math.floor(Math.random() * (b - a + 1)); }
+  function readSettings() {
+    var f = $('opts');
+    return { add: f.add.checked, sub: f.sub.checked, mul: f.mul.checked, div: f.div.checked,
+      add_left: [num('add_left_min', 2), num('add_left_max', 100)], add_right: [num('add_right_min', 2), num('add_right_max', 100)],
+      mul_left: [num('mul_left_min', 2), num('mul_left_max', 12)], mul_right: [num('mul_right_min', 2), num('mul_right_max', 100)] };
+  }
+  function makeProblem(s) {
+    var kinds = []; if (s.add) kinds.push('add'); if (s.sub) kinds.push('sub'); if (s.mul) kinds.push('mul'); if (s.div) kinds.push('div');
+    if (!kinds.length) kinds = ['add'];
+    var k = kinds[Math.floor(Math.random() * kinds.length)];
+    var a, b;
+    if (k === 'add' || k === 'sub') { a = rint(s.add_left[0], s.add_left[1]); b = rint(s.add_right[0], s.add_right[1]); }
+    else { a = rint(s.mul_left[0], s.mul_left[1]); b = rint(s.mul_right[0], s.mul_right[1]); }
+    if (k === 'add') return { text: a + ' + ' + b, say: a + ' plus ' + b, ans: a + b };
+    if (k === 'sub') return { text: (a + b) + ' \u2212 ' + a, say: (a + b) + ' minus ' + a, ans: b };
+    if (k === 'mul') return { text: a + ' × ' + b, say: a + ' times ' + b, ans: a * b };
+    return { text: (a * b) + ' ÷ ' + a, say: (a * b) + ' divided by ' + a, ans: b };
+  }
+
+  // ---------- speech
+  var speaking = false, rec = null, useVoice = false, rate = 1.1;
+  function speak(text) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = 'en-US';
+    u.onstart = function () { speaking = true; }; u.onend = u.onerror = function () { speaking = false; };
+    speechSynthesis.speak(u);
+  }
+  var WORDS = { zero: 0, oh: 0, one: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+    sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  function spokenToNumber(t) {
+    t = t.toLowerCase().replace(/-/g, ' ').replace(/,/g, '').trim();
+    var m = t.match(/-?\d+/); if (m && /^[-\d\s]+$/.test(t.replace(/negative|minus/g, ''))) return parseInt(t.replace(/\s+/g, ''), 10);
+    var total = 0, cur = 0, seen = false, neg = false;
+    t.split(/\s+/).forEach(function (w) {
+      if (w === 'negative' || w === 'minus') neg = true;
+      else if (w === 'hundred') { cur = (cur || 1) * 100; seen = true; }
+      else if (w === 'thousand') { total += (cur || 1) * 1000; cur = 0; seen = true; }
+      else if (w in WORDS) { cur += WORDS[w]; seen = true; }
+      else if (/^\d+$/.test(w)) { cur += parseInt(w, 10); seen = true; }
+    });
+    if (!seen) return null; var v = total + cur; return neg ? -v : v;
+  }
+  function startRecognition(onNumber) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { return null; }
+    var r = new SR(); r.continuous = true; r.interimResults = true; r.lang = 'en-US';
+    r.onresult = function (e) {
+      if (speaking) return;
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var alts = e.results[i]; if (!alts.isFinal) continue; for (var j = 0; j < alts.length; j++) { var n = spokenToNumber(alts[j].transcript); if (n !== null) onNumber(n); }
+      }
+    };
+    r.onend = function () { if (rec === r) { try { r.start(); } catch (e) { /* ignore */ } } };
+    try { r.start(); } catch (e) { /* ignore */ }
+    return r;
+  }
+
+  // ---------- game
+  var startNote = '', S, cur, score, times, t0, dur, timer, runId, textFallback = false, finished = false;
+  $('opts').onsubmit = function (e) {
+    e.preventDefault();
+    var verr = validate(); if (verr) { showErr(verr); return; }
+    S = readSettings(); dur = parseInt($('duration').value, 10);
+    useVoice = MODE === 'audio' && $('voice').checked; rate = parseFloat($('rate').value || '1.1');
+    if (useVoice && !(window.SpeechRecognition || window.webkitSpeechRecognition)) { showErr('Voice answers need Chrome or Edge. Untick "Answer by voice" to type instead.'); return; }
+    textFallback = false;
+    if (MODE === 'audio') {
+      var nv = $('novoice'); nv.className = 'fb bad hidden';
+      var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      if (!window.speechSynthesis) { textFallback = true; nv.textContent = 'This browser cannot speak problems aloud, so they are shown as text instead.'; }
+      else if (!voices.length) { textFallback = true; nv.textContent = 'No speech voices were found in this browser, so problems are shown as text instead. Try Chrome or Edge for spoken problems.'; }
+    }
+    score = 0; times = []; runId = null; finished = false;
+    fetch('/prep/api/zeta/start', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: MODE, duration: dur, settings: S }) }).then(function (r) { return r.json(); }).then(function (d) { runId = d.saving ? d.run_id : null; if (d.detail && typeof d.detail === 'string') { startNote = d.detail; var n = $('startnote'); if (n) { n.textContent = d.detail; n.hidden = false; } } }).catch(function () {});
+    $('welcome').className = 'hidden'; document.querySelector('.stats').className = 'stats'; document.querySelector('#game>.bar').className = 'bar'; document.querySelector('.note').className = 'note hidden'; $('game').className = '';
+    $('score').textContent = '0'; $('left').textContent = dur;
+    $('banner').innerHTML = '<p class="correct" id="prob"></p><input type="text" id="ans" autocomplete="off" inputmode="numeric"><p id="startnote" class="fb bad" role="alert" hidden></p>' + (MODE === 'audio' ? '<p style="margin-top:14px"><button type="button" class="btn" id="repeat">Repeat (R or Enter)</button></p>' : '');
+    next(); $('ans').focus(); t0 = Date.now();
+    if (useVoice) rec = startRecognition(function (n) { if (cur && $('ans') && n === cur.ans) correct(); });
+    timer = setInterval(tick, 100);
+    if (textFallback) { $('game').insertAdjacentHTML('afterbegin', '<p class="fb bad" role="alert" style="margin:14px 0 0">' + esc($('novoice').textContent) + '</p>'); }
+    $('ans').oninput = function () { var t = $('ans').value.trim(); if (cur && /^-?\d+$/.test(t) && parseInt(t, 10) === cur.ans) correct(); };
+    $('quit').onclick = quit;
+    if (MODE === 'audio') {
+      $('repeat').onclick = function () { if (cur) speak(cur.say); $('ans').focus(); };
+      document.onkeydown = function (ev) {
+        if (!cur || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key === 'Enter' || ev.key === 'r' || ev.key === 'R' || ev.key === ' ') { ev.preventDefault(); speak(cur.say); if ($('ans')) $('ans').focus(); }
+      };
+    }
+  };
+  function next() {
+    cur = makeProblem(S); $('ans').value = '';
+    $('prob').textContent = MODE === 'audio' && !textFallback ? 'Listen' : cur.text + ' =';
+    if (MODE === 'audio' && !textFallback) { var go = function () { speak(cur.say); }; setTimeout(go, 60); }
+  }
+  function correct() { if (finished) return; beep(); score++; times.push(Math.round((Date.now() - t0)) / 1000); $('score').textContent = score; next(); $('ans').focus(); }
+  function tick() {
+    var left = Math.max(0, Math.ceil(dur - (Date.now() - t0) / 1000)); $('left').textContent = left; $('barfill').style.width = (100 * left / dur) + '%';
+    if (left <= 0) end();
+  }
+  function quit() {
+    if (!confirm('Quit this run? Your score will not be saved.')) return;
+    finished = true; clearInterval(timer); document.onkeydown = null; if (window.speechSynthesis) speechSynthesis.cancel();
+    if (rec) { var r = rec; rec = null; try { r.stop(); } catch (e) { /* ignore */ } }
+    location.reload();
+  }
+  function end() {
+    finished = true;
+    clearInterval(timer); document.onkeydown = null; if (window.speechSynthesis) speechSynthesis.cancel();
+    if (rec) { var r = rec; rec = null; try { r.stop(); } catch (e) { /* ignore */ } }
+    var counted = dur === 120 && JSON.stringify(S) === JSON.stringify(DEFAULTS);
+    document.querySelector('.stats').className = 'stats hidden'; document.querySelector('#game>.bar').className = 'bar hidden';
+    $('banner').innerHTML = '<div class="big"><small>Score</small>' + score + '</div>' + (score === 0 ? '<p>Nothing this time. Warm up and try again.</p>' : '') + '<p id="saved"></p><p><a class="btn primary" href="" onclick="location.reload();return false">Play again</a><a class="btn" href="/prep/#/leaderboard/' + (MODE === 'audio' ? 'audio' : 'zetamac') + '">Leaderboard</a></p>';
+    if (counted && score > localBest) { localBest = score; lsSet('prep_zeta_best_' + MODE, String(score)); }
+    if (runId) {
+      fetch('/prep/api/zeta/submit', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ run_id: runId, score: score, times: times, voice: useVoice }) }).then(function (r) { return r.json(); }).then(function (d) {
+        $('saved').textContent = d.ok ? (d.counted ? 'Saved to the leaderboard. Your best: ' + d.best + '.' : 'Saved (custom settings do not count for the leaderboard).') : (typeof d.detail === 'string' && d.detail ? d.detail : 'This run could not be verified, so it was not counted.');
+      }).catch(function () { $('saved').textContent = 'Could not save this run.'; });
+    } else {
+      $('saved').innerHTML = loggedIn ? 'This run was not saved. Reload and play again to save your next one.' : 'Not saved: you are logged out. ' + loginLink('Log in') + ' and play again to join the leaderboard.' + (localBest ? ' Best on this device: ' + localBest + '.' : '');
+    }
+  }
+})();
+</script>
+<footer class="foot"><span>Built by the Notre Dame Delta trading club. Problems are adapted from public sources, credited on each question.</span></footer>
+</body>
+</html>

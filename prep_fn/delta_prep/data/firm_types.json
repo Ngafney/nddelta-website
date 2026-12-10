@@ -1,0 +1,68 @@
+{
+ "types": [
+  {
+   "id": "market_maker",
+   "name": "Market maker",
+   "explanation": "Firm that quotes buy and sell prices continuously and earns the spread, taking little directional risk. Examples include Jane Street, Optiver, Citadel Securities.",
+   "hiring_pay_culture": "Hiring is heavy on probability and mental math tests, campus-based, with freshman and sophomore programs at some firms. Pay is very high and bonus-driven; culture is competitive and team-based.",
+   "work_life_balance": "Hours are long but more predictable than pod shops; markets-hours intensity. Delta officer note: at prop shops, roughly 50 hours a week is typical, but those hours are very intense (not unusual to be fully focused the whole time).",
+   "typical_day": "Watch positions and risk, tune pricing models, review trades and P&L, and ship code changes."
+  },
+  {
+   "id": "hft",
+   "name": "High-frequency trading firm",
+   "explanation": "Firm that trades at very low latency using automated strategies, often also as a market maker.",
+   "hiring_pay_culture": "Hires strong C++/low-level engineers and quant researchers; process includes coding and probability interviews. Pay is high with profit-sharing.",
+   "work_life_balance": "Intense during development cycles; generally fewer 24/7 demands than discretionary funds. Delta officer note: at prop shops, roughly 50 hours a week is typical, but those hours are very intense (not unusual to be fully focused the whole time).",
+   "typical_day": "Research signals, optimize code and hardware, analyze latency and fills."
+  },
+  {
+   "id": "prop_trading",
+   "name": "Proprietary trading firm",
+   "explanation": "Firm trading its own capital rather than client money, using models and traders.",
+   "hiring_pay_culture": "Hires via trading games, probability tests and market interviews; early-career is open to undergrads. Pay mixes base and profit share.",
+   "work_life_balance": "Hours vary; markets-driven. Delta officer note: at prop shops, roughly 50 hours a week is typical, but those hours are very intense (not unusual to be fully focused the whole time).",
+   "typical_day": "Trade or run strategies, review risk, study markets."
+  },
+  {
+   "id": "systematic_fund",
+   "name": "Systematic hedge fund",
+   "explanation": "Fund that invests via quantitative models built by researchers rather than discretionary views. Examples include Two Sigma, D. E. Shaw, Renaissance.",
+   "hiring_pay_culture": "Often hires PhDs and strong engineers; process includes coding tests and research interviews. Pay is high but lower variance than pods; pace is more academic.",
+   "work_life_balance": "Better balance than pod shops in many cases, but research cycles can be long.",
+   "typical_day": "Research ideas, backtest, write code, review live strategy performance."
+  },
+  {
+   "id": "multi_manager",
+   "name": "Discretionary / multi-manager pod shop",
+   "explanation": "Fund that gives capital to many independent portfolio manager teams (pods) under strict risk limits. Examples include Citadel, Millennium, Point72, Balyasny.",
+   "hiring_pay_culture": "Hiring is often by pod, with analyst and associate roles and some quant pods. Pay is high but pods can be cut quickly after drawdowns.",
+   "work_life_balance": "Demanding, with high stress tied to risk limits.",
+   "typical_day": "Follow markets, update models or positions, meet PMs, manage risk."
+  },
+  {
+   "id": "bank_desk",
+   "name": "Bank trading desk",
+   "explanation": "Desk inside an investment bank that makes markets and serves clients, with sales, trading and quant strats roles. Examples: Goldman Sachs, J.P. Morgan, Barclays.",
+   "hiring_pay_culture": "Hiring is structured with summer internships (penultimate year) and analyst programs, plus a few earlier insight programs. Pay is lower than top funds and prop shops, with more predictable progression.",
+   "work_life_balance": "Long hours early in the career but more structured promotion path.",
+   "typical_day": "Sales talk to clients, traders price and manage risk, strats build models and tools."
+  },
+  {
+   "id": "asset_manager",
+   "name": "Asset manager / quant fund",
+   "explanation": "Large investment manager running systematic or factor strategies, often for institutions. Examples: AQR, Man Group, Arrowstreet.",
+   "hiring_pay_culture": "Hires researchers and engineers via academic-style interviews. Pay is solid but generally below pod shops and prop firms.",
+   "work_life_balance": "Often the best work-life balance of the group.",
+   "typical_day": "Research factors, maintain models, meet clients, review risk."
+  },
+  {
+   "id": "bank_roles",
+   "name": "Bank roles explained",
+   "explanation": "Sales and trading: sales covers clients and trading prices and manages risk. Quant strats or quant research (Goldman Strats, J.P. Morgan QR): quants who build pricing and risk models and tools for desks, sometimes sitting on the desk. Electronic trading: automated market making and execution, built by engineers and quants.",
+   "hiring_pay_culture": "Titles differ by bank; Goldman Strats is firm-specific.",
+   "work_life_balance": "Varies by desk.",
+   "typical_day": "Sources: Goldman careers blog and eFinancialCareers (see notes)."
+  }
+ ]
+}
