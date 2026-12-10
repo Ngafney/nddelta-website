@@ -348,7 +348,6 @@ details.cr-d>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-t
         '<div class="row">' + (r.link ? '<a class="btn" href="' + esc(r.link) + '" target="_blank" rel="noopener">Program page ↗</a>' : '') + '<a class="btn ghost" href="#/careers/timeline">All programs</a></div></div>').join('') +
       para(f.internship_notes) + '</div>' +
       '<div class="cr-sec"><h3>Interview notes</h3>' + para(f.interview_notes) + '</div>' +
-      (f.compensation_note ? '<div class="cr-sec"><h3>Compensation</h3>' + para(f.compensation_note) + '</div>' : '') +
       '<div class="cr-sec"><h3>Prestige</h3><div class="cr-prest">' + tierBadge(f) + confMark(f) + '<span class="muted">Ranking is community opinion; sources disagree.</span></div>' +
       '<details class="cr-d"><summary>Basis for this ranking</summary><div>' + val(f.prestige_basis) + '</div></details></div>' +
       '<div class="cr-sec"><h3>Sources</h3>' + (srcs.length ? '<ul class="cr-sources">' + srcs.map((s) => '<li>' + (/^https?:/.test(s.url) ? link(s.url) : esc(s.url)) + '</li>').join('') + '</ul>' : '<p>' + NV + '</p>') +

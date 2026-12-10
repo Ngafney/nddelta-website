@@ -87,8 +87,8 @@
   {
    "id": "offer",
    "title": "Once you get the offer",
-   "summary": "How to get ahead between the offer and day one: options theory, trading games, quick building, and probability and statistics.",
-   "body_markdown": "- **Get ahead on options theory.** At a major prop shop you will learn options theory on the job, so nobody expects you to arrive knowing it. But about half the interns already do, and studying it beforehand puts you well ahead of them. Read [Hull, *Options, Futures, and Other Derivatives* by John C. Hull (Pearson, 11th edition)](https://www.pearson.com/en-us/subject-catalog/p/options-futures-and-other-derivatives/P200000005938), a strong and clear textbook, and/or [Natenberg, *Option Volatility and Pricing* by Sheldon Natenberg (McGraw-Hill)](https://openlibrary.org/works/OL18174880W). Delta officers can also share the options training textbook that Optiver lets the club share. Ask a Delta officer for it.\n- **Why it matters.** During an internship, your test scores are the clearest number managers and instructors have for judging you, and your performance in trading games is very visible. Learn options theory early and be great at the games.\n- **Be great at the trading games.** Expect to play trading games all summer. Get really good at market making, bids and asks, edge, sizing, and reacting to new information so you stand out. Practice on this site: [Fermi market making](#/games/fermi), [card market making](#/games/cards), the [options and market making questions](#/questions?view=options), and the lessons [Options in plain English](#/learn/learn-options-plain-english) and [Market making basics](#/learn/learn-market-making-basics).\n- **Get comfortable vibe coding.** Building things quickly with AI-assisted coding (scripts, small tools, simulations) is very useful on the job.\n- **Know probability and statistics.** Solid fundamentals are enough. Nothing extremely advanced is needed."
+   "summary": "Delta officer advice: why the job is worth it, what to expect, and how to get ahead before day one (options theory, trading games, quick building, probability and statistics).",
+   "body_markdown": "**Why do this job**\n\n- **It is interesting and fun.** The work uses a ton of math concepts (probability, statistics, pricing, game theory) on real decisions made under uncertainty, and it is unlike anything else you will do.\n- **Compensation is much higher than a quick web search suggests.** It is typically very high and varies by firm and year. Ask a Delta officer instead of trusting a search result.\n\n**What to expect**\n\n- **Long hours.** About 50 hours a week full time, and more during the internship, because you are learning and working for the return offer (RO).\n- **Pressure.** A lot of performance stress, and some worry about your job.\n- **Return offers.** Roughly 40% is typical, per Delta officers.\n- **The upside.** One good internship makes your chances everywhere explode, even if you do not get the return offer.\n\n**Before day one**\n\n- **Learn options theory beforehand. If you do not, you are seriously hurting your chances.** Learning it on the job is normal, but about half the interns already know it, and you can get way ahead. All it takes is reading the textbook, [Hull, *Options, Futures, and Other Derivatives* by John C. Hull (Pearson, 11th edition)](https://www.pearson.com/en-us/subject-catalog/p/options-futures-and-other-derivatives/P200000005938) or [Natenberg, *Option Volatility and Pricing* by Sheldon Natenberg (McGraw-Hill)](https://openlibrary.org/works/OL18174880W), for about an hour a day in the month before the internship. It makes no sense not to do it. Delta officers can also share the options training textbook that Optiver lets the club share. Ask a Delta officer for it.\n- **Why it matters.** During an internship, your test scores are the clearest number managers and instructors have for judging you, and your performance in trading games is very visible. Learn options theory early and be great at the games.\n- **Be great at the trading games.** Expect to play trading games all summer. Get really good at market making, bids and asks, edge, sizing, and reacting to new information so you stand out. Practice on this site: [Fermi market making](#/games/fermi), [card market making](#/games/cards), the [options and market making questions](#/questions?view=options), and the lessons [Options in plain English](#/learn/learn-options-plain-english) and [Market making basics](#/learn/learn-market-making-basics).\n- **Get comfortable vibe coding.** Building things quickly with AI-assisted coding (scripts, small tools, simulations) is very useful on the job.\n- **Know probability and statistics.** Solid fundamentals are enough. Nothing extremely advanced is needed."
   },
   {
    "id": "reddit",
@@ -122,21 +122,10 @@
    ]
   },
   {
-   "id": "compensation",
-   "title": "Compensation sanity check",
-   "summary": "Internship pay is very high at top firms. Treat figures as employer-posted ranges, not guarantees.",
-   "body_markdown": "Figures from employer postings as reported by Extern's 2027 guide (August 2026, updated October 2026). Annualized base figures are not what you earn in a 10 to 12 week internship.\n\n- **Jane Street**: quant trader internship posted at $300,000 annualized base (reported by Extern and a school career-office listing, not confirmed on janestreet.com). Other Jane Street internships are posted lower, at $175,000 to $225,000 annualized.\n- **IMC**: $250,000 stated base for a Quantitative Research Intern.\n- **Hudson River Trading**: $5,800 per week in New York for Algorithm Development internships.\n- **Citadel Securities**: $4,500 to $5,800 per week for Quantitative Trader Intern.\n- **Optiver**: $70,000 to $88,000 base (Chicago, a posting that has since closed).\n\nFull-time pay is not covered here because no reliable public source was found. Check levels.fyi and firm postings, and remember that bonuses make much of it.",
-   "sources": [
-    "https://www.extern.com/post/quant-internships-summer-2027-guide",
-    "https://ocs.yale.edu/jobs/jane-street-capital-llc-quantitative-trader-2027-summer-internship/",
-    "https://fortune.com/2024/10/18/internships-at-wall-street-titan-listed-with-250k-salary-and-it-doesnt-even-require-any-finance-industry-experience/"
-   ]
-  },
-  {
    "id": "mistakes",
    "title": "Common mistakes",
    "summary": "Starting late, applying late, and misreading eligibility.",
-   "body_markdown": "- **Applying late.** Rolling review means seats fill before any deadline. Apply the week a posting opens.\n- **Wrong graduation date.** Guides call this a common and avoidable rejection.\n- **Skipping the first-year and sophomore programs.** They are a lower-pressure way into the pipeline.\n- **Only grinding puzzles.** Firms test thinking out loud, communication, and fit too. Jane Street stresses a conversational process.\n- **Shallow projects.** One defendable project beats five notebooks.\n- **No SWE experience for developer roles.**\n- **Trusting one source.** Dates, pay, and rounds change every year. Check the firm page and recent threads.\n- **Not asking.** Recruiters often answer eligibility questions.",
+   "body_markdown": "- **Applying late.** Rolling review means seats fill before any deadline. Apply the week a posting opens.\n- **Wrong graduation date.** Guides call this a common and avoidable rejection.\n- **Skipping the first-year and sophomore programs.** They are a lower-pressure way into the pipeline.\n- **Only grinding puzzles.** Firms test thinking out loud, communication, and fit too. Jane Street stresses a conversational process.\n- **Shallow projects.** One defendable project beats five notebooks.\n- **No SWE experience for developer roles.**\n- **Trusting one source.** Dates, programs, and rounds change every year. Check the firm page and recent threads.\n- **Not asking.** Recruiters often answer eligibility questions.",
    "sources": [
     "https://youngandcalculated.substack.com/p/when-to-start-preparing-for-quant",
     "https://www.janestreet.com/trading-interviews"
@@ -307,14 +296,14 @@
    "eligibility": "Current sophomores",
    "window": "Aug 9-13, 2027, New York",
    "link": "https://job-boards.greenhouse.io/fiveringsllc/jobs/5394515008",
-   "note": "$2,000 stipend, C++ and Python.",
+   "note": "Stipend provided, C++ and Python.",
    "verified": "Checked on firm page 2026-12-09"
   }
  ],
  "reddit_threads": [],
  "updated": "2026-12-09",
  "offer_checklist": [
-  "Get ahead on options theory: read Hull or Natenberg, and get the Optiver options training text from a Delta officer.",
+  "Learn options theory before the internship: read Hull or Natenberg for about an hour a day in the month before, and ask a Delta officer for the Optiver options training text.",
   "Drill market making in Games (Fermi and card market making), then the options and market making questions.",
   "Keep mental math sharp with the arithmetic game.",
   "Build a small project or a trading simulator, using AI-assisted coding if you like.",
