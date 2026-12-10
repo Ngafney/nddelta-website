@@ -1,4 +1,4 @@
-/* Delta Prep: Careers (Start here, Roles, Firms, Timeline, Interviews). Data comes from /api/firms, /api/firm-types, /api/guide.
+/* Delta Prep: Careers (Start here, Roles, Firms, Timeline, Interviews, Offer). Data comes from /api/firms, /api/firm-types, /api/guide.
    All text is treated as data: plain fields go through esc(), markdown goes through P.md (marked + DOMPurify). */
 (function () {
   const P = window.PrepApp;
@@ -131,7 +131,7 @@ details.cr-d>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-t
   /* ===== Careers styles: end ===== */
 
   // ---------- helpers
-  const SUBS = [['', 'Start here'], ['roles', 'Roles'], ['firms', 'Firms'], ['timeline', 'Timeline'], ['interviews', 'Interviews']];
+  const SUBS = [['', 'Start here'], ['roles', 'Roles'], ['firms', 'Firms'], ['timeline', 'Timeline'], ['interviews', 'Interviews'], ['offer', 'Offer']];
   const TIER = { 1: 'Top', 2: 'Strong', 3: 'Solid', 4: 'Smaller' };
   const KINDS = [['market_maker', 'Market makers'], ['hft_prop', 'HFT and prop'], ['hedge_fund', 'Hedge funds'], ['bank', 'Banks']];
   const CONF = { high: 3, medium: 2, low: 1 };
@@ -171,10 +171,12 @@ details.cr-d>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-t
     ['FTTP', 'FTTP', 'Jane Street\'s early-career trading program for first-years. Check the firm page for the current name and dates.'],
     ['prop', 'Prop (proprietary) trading', 'Trading a firm\'s own money rather than clients\' money. Prop firms and market makers hire many undergraduates directly.'],
     ['market making', 'Market making', 'Quoting both a price to buy (bid) and a price to sell (ask) and earning the gap between them.'],
+    ['bid and ask', 'Bid and ask', 'The bid is the price you will buy at and the ask is the price you will sell at. A market maker quotes both.'],
+    ['edge', 'Edge', 'Your expected profit per trade, the gap between a trade\'s price and what you think it is really worth.'],
     ['HRT', 'HRT', 'Hudson River Trading, a high-frequency trading firm.'],
     ['SIG', 'SIG', 'Susquehanna International Group, a trading firm.'],
   ];
-  const GL_RE = { 'Delta officers': /\bDelta officers?\b/, superday: /\bsuperdays?\b/i, 'Green Book': /\bGreen Book\b/, FTTP: /\bFTTP\b/, prop: /\bprop\b(?! trading)/, 'market making': /\bmarket[- ]making\b/i, HRT: /\bHRT\b/, SIG: /\bSIG\b/ };
+  const GL_RE = { 'Delta officers': /\bDelta officers?\b/, superday: /\bsuperdays?\b/i, 'Green Book': /\bGreen Book\b/, FTTP: /\bFTTP\b/, prop: /\bprop\b(?! trading)/, 'market making': /\bmarket[- ]making\b/i, 'bid and ask': /\bbids?(?: and |, )asks?\b|\bbids and asks\b/i, edge: /\bedge\b/i, HRT: /\bHRT\b/, SIG: /\bSIG\b/ };
   function glossify(root) {
     if (!root) return;
     GLOSS.forEach(([k, , def]) => {
@@ -222,12 +224,15 @@ details.cr-d>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-t
       ((cd.competitions || []).length ? '<div class="cr-callout" style="margin-top:14px"><b>Enter a trading competition</b><span class="top-pick">Strongly recommended</span>' +
         '<div class="muted small" style="margin-top:2px">' + esc('Competitions are one of the best ways to learn, and a result on your resume gets interviews. Start with the Notre Dame Trading Competition, then apply to the UChicago Trading Competition (first-years and sophomores).') + '</div>' +
         '<div class="row"><a class="btn primary" href="#/careers/timeline/competitions">See the competitions</a></div></div>' : '') +
+      '<div class="cr-callout" style="margin-top:14px"><b>Got an offer? Prepare before day one.</b><span class="top-pick">Delta officers</span>' +
+        '<div class="muted small" style="margin-top:2px">Study options theory, get great at the trading games, and be ready to build quickly.</div>' +
+        '<div class="row"><a class="btn" href="#/careers/offer">Once you get the offer</a></div></div>' +
       '<div class="card cr-card" style="margin-top:14px"><div class="cr-top"><h3 style="margin:0">What to do this semester</h3><span class="muted small" id="crcnt"></span></div>' +
       '<div class="cr-check" id="crchk">' + (guide.checklist || []).map((t, i) => [t, i]).filter(([t]) => !/reddit/i.test(t)).map(([t, i]) => '<label><input type="checkbox" data-i="' + i + '"' + (saved.includes(i) ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div></div>' +
       '<div style="margin-top:14px">' + redditBox(guide) + '</div>' +
       '<div class="cr-h">Go deeper</div><div class="cr-grid">' +
       [['roles', 'Roles', 'Trader, researcher, developer, and what to study.'], ['firms', 'Firms', 'A directory of ' + ((await P.cached('/firms')).firms || []).length + ' firms, ranked and filterable.'],
-        ['timeline', 'Timeline', 'Freshman to senior, plus open programs.'], ['interviews', 'Interviews', 'Rounds, topics, and where to practice.']]
+        ['timeline', 'Timeline', 'Freshman to senior, plus open programs.'], ['interviews', 'Interviews', 'Rounds, topics, and where to practice.'], ['offer', 'Once you get the offer', 'Delta officer advice: what to study and practice before day one.']]
         .map(([k, t, d]) => '<a class="card cr-link" href="#/careers/' + k + '"><b>' + t + '</b><span class="muted small">' + esc(d) + '</span><span class="go">Open →</span></a>').join('') + '</div>' +
       glossHtml() + '<p class="muted small" style="margin-top:22px">' + esc(land.summary || '') + ' Updated ' + esc(guide.updated || '') + '.</p>';
     glossify(body);
@@ -439,6 +444,18 @@ details.cr-d>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-t
       '<div class="cr-h">Reddit and forums</div><p class="muted small" style="margin:0">How to search Reddit for your firm, and the Delta GroupMe, are covered on <a href="#/careers">Start here</a>.</p>' +
       '<div style="margin-top:12px">' + (threads.length ? '<div class="grid" style="gap:8px">' + threads.map((x) => '<a class="cr-thread" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(x.title) + '</b>' + (x.subreddit ? ' <span class="chip">' + esc(x.subreddit) + '</span>' : '') + (x.note || x.summary ? '<div class="muted small">' + esc(x.note || x.summary) + '</div>' : '') + '</a>').join('') + '</div>' :
         '<p class="muted small">No threads verified yet. We have not listed any example threads, so search for your firm and year yourself. Verified threads will appear here once someone has opened and checked them.</p>') + '</div>' + glossHtml();
+    glossify(body);
+  });
+
+  // ---------------------------------------------------------------- once you get the offer
+  P.route('/careers/offer', async (app) => {
+    const [guide] = await load('/guide');
+    const o = sec(guide, 'offer');
+    const body = shell(app, 'offer', o.title || 'Once you get the offer', 'Delta officer advice for the time between the offer and day one.');
+    const steps = guide.offer_checklist || [];
+    body.innerHTML = '<div class="cr-grid c2" style="align-items:start"><div class="card cr-card"><div class="row" style="margin-bottom:6px"><span class="chip">Delta officer advice</span><span class="muted small">Practitioner advice, not a published statistic.</span></div><div class="cr-md">' + md(o.body_markdown) + '</div></div>' +
+      '<div class="card cr-card"><h3>Before day one</h3><ol class="cr-md" style="margin:.4em 0 0">' + steps.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+      '<div class="cr-site" style="margin-top:14px"><a class="btn primary" href="#/games">Games</a><a class="btn" href="#/questions?view=options">Options questions</a></div></div></div>' + glossHtml();
     glossify(body);
   });
 
