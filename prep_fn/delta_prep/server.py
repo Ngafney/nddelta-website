@@ -785,7 +785,7 @@ DEFAULT_DURATION = 120
 
 
 def is_default(settings: Dict[str, Any], duration: int) -> bool:
-    return duration == DEFAULT_DURATION and all(settings.get(k) == v for k, v in DEFAULT_SETTINGS.items())
+    return duration == DEFAULT_DURATION and not settings.get("decimal") and all(settings.get(k) == v for k, v in DEFAULT_SETTINGS.items())
 
 
 ZETA_MIN_GAP = 0.3         # seconds between two answers (the fastest humans sit near 0.5)

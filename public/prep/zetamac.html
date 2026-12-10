@@ -79,6 +79,8 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
       <dd>Range: (<input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_left_min" value="2"> to <input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_left_max" value="12">) × (<input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_right_min" value="2"> to <input type="text" inputmode="numeric" pattern="[0-9]*" id="mul_right_max" value="100">)</dd>
       <dt><label><input checked name="div" type="checkbox"> Division</label></dt>
       <dd>Multiplication, reversed.</dd>
+      <dt><label><input name="decimal" id="decimal" type="checkbox"> Decimal division</label></dt>
+      <dd id="dechint">Type 3 decimal places, e.g. 97 / 12 = 8.083</dd>
     </dl>
     <p>Duration:
       <select id="duration"><option value="30">30 seconds</option><option value="60">60 seconds</option><option selected value="120">120 seconds</option><option value="300">300 seconds</option><option value="600">600 seconds</option></select>
@@ -93,7 +95,7 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
   <p id="zwho" style="clear:both;padding-top:14px;font-size:13.5px"></p>
 </div></div>
 <div class="note">
-  Modeled on <a href="https://arithmetic.zetamac.com" target="_blank" rel="noopener">Zetamac</a>. Default settings (120 seconds, all four operations) count for the leaderboard.
+  Modeled on <a href="https://arithmetic.zetamac.com" target="_blank" rel="noopener">Zetamac</a>. Default settings (120 seconds, all four operations, whole-number division) count for the leaderboard.
   <a href="/prep/#/leaderboard/__BOARD__">Leaderboard</a>
 </div>
 <div id="game" class="hidden">
@@ -108,7 +110,7 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
 (function () {
   var MODE = new URLSearchParams(location.search).get('mode') === 'audio' ? 'audio' : 'visual';
   var $ = function (id) { return document.getElementById(id); };
-  var DEFAULTS = { add: true, sub: true, mul: true, div: true, add_left: [2, 100], add_right: [2, 100], mul_left: [2, 12], mul_right: [2, 100] };
+  var DEFAULTS = { add: true, sub: true, mul: true, div: true, add_left: [2, 100], add_right: [2, 100], mul_left: [2, 12], mul_right: [2, 100], decimal: false };
   if (MODE === 'audio') {
     document.title = 'Audio Arithmetic Game (Delta Prep)'; $('title').textContent = 'Audio Arithmetic Game';
     $('audionote').className = ''; $('voiceopts').className = '';
@@ -172,7 +174,7 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
     var f = $('opts');
     return { add: f.add.checked, sub: f.sub.checked, mul: f.mul.checked, div: f.div.checked,
       add_left: [num('add_left_min', 2), num('add_left_max', 100)], add_right: [num('add_right_min', 2), num('add_right_max', 100)],
-      mul_left: [num('mul_left_min', 2), num('mul_left_max', 12)], mul_right: [num('mul_right_min', 2), num('mul_right_max', 100)] };
+      mul_left: [num('mul_left_min', 2), num('mul_left_max', 12)], mul_right: [num('mul_right_min', 2), num('mul_right_max', 100)], decimal: f.decimal.checked };
   }
   function makeProblem(s) {
     var kinds = []; if (s.add) kinds.push('add'); if (s.sub) kinds.push('sub'); if (s.mul) kinds.push('mul'); if (s.div) kinds.push('div');
@@ -184,8 +186,64 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
     if (k === 'add') return { text: a + ' + ' + b, say: a + ' plus ' + b, ans: a + b };
     if (k === 'sub') return { text: (a + b) + ' \u2212 ' + a, say: (a + b) + ' minus ' + a, ans: b };
     if (k === 'mul') return { text: a + ' × ' + b, say: a + ' times ' + b, ans: a * b };
+    if (s.decimal) return makeDecimalDivision(s);
     return { text: (a * b) + ' ÷ ' + a, say: (a * b) + ' divided by ' + a, ans: b };
   }
+  // ---- decimal:begin (extracted by tests/test_zeta_decimal.py; keep free of DOM use)
+  // Decimal division: a / b, answer = first 3 decimals. Everything is integer math so 0.001 steps never hit float error.
+  function decimalAnswers(a, b) {
+    var scaled = a * 1000, trunc = Math.floor(scaled / b), round = Math.floor((2 * scaled + b) / (2 * b));
+    return { terminates: scaled % b === 0, trunc: trunc, round: round };
+  }
+  function matchDecimal(a, b, typed) {
+    var m = /^(\d*)(?:\.(\d+))?$/.exec(String(typed));
+    if (!m || (m[1] === '' && m[2] === undefined)) return false;
+    var frac = m[2] || '';
+    if (frac.length > 3 && /[1-9]/.test(frac.slice(3))) return false;
+    var scaled = (parseInt(m[1] || '0', 10)) * 1000 + parseInt((frac + '000').slice(0, 3), 10);
+    var e = decimalAnswers(a, b);
+    if (e.terminates) return scaled === e.trunc;
+    return frac.length >= 3 && (scaled === e.trunc || scaled === e.round);
+  }
+  // Spoken decimals: "eight point zero eight three", "8 point 083", "8.083". Returns a string like "8.083" or null.
+  var DIGITW = { zero: 0, oh: 0, o: 0, one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, fore: 4, five: 5, six: 6, seven: 7, eight: 8, ate: 8, nine: 9 };
+  var TENSW = { twenty: 2, thirty: 3, forty: 4, fifty: 5, sixty: 6, seventy: 7, eighty: 8, ninety: 9 };
+  var TEENW = { ten: '10', eleven: '11', twelve: '12', thirteen: '13', fourteen: '14', fifteen: '15', sixteen: '16', seventeen: '17', eighteen: '18', nineteen: '19' };
+  function spokenFraction(words) {
+    var out = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (/^\d+$/.test(w)) out += w;
+      else if (w in DIGITW) out += DIGITW[w];
+      else if (w in TEENW) out += TEENW[w];
+      else if (w in TENSW) { var n = words[i + 1]; if (n in DIGITW && DIGITW[n] > 0) { out += TENSW[w] + '' + DIGITW[n]; i++; } else out += TENSW[w] + '0'; }
+      else if (w === 'and' || w === 'the' || w === 'a') continue;
+      else return null;
+    }
+    return out || null;
+  }
+  function spokenDecimal(t, wholeFn) {
+    t = String(t).toLowerCase().replace(/-/g, ' ').replace(/,/g, '').replace(/\s*\.\s*$/, '').trim();
+    var m = /^(.*?)(?:\bpoint\b|\bdot\b|\bdecimal\b|(\d)\.(?=\d))(.*)$/.exec(t);
+    if (!m) return null;
+    var left = m[1], right = m[3];
+    if (m[2] !== undefined) { left = m[1] + m[2]; }
+    var whole;
+    if (left.trim() === '') whole = 0; else { whole = wholeFn(left.trim()); if (whole === null || whole < 0) return null; }
+    var frac = spokenFraction(right.trim().split(/\s+/).filter(Boolean).join(' ').split(' '));
+    if (frac === null) return null;
+    return whole + '.' + frac;
+  }
+  // ---- decimal:end
+  function makeDecimalDivision(s) {
+    var lo = s.mul_left[0], hi = s.mul_left[1], b, a, tries = 0;
+    do {
+      b = rint(lo, hi); a = rint(s.mul_right[0], s.mul_right[1]);
+      tries++;
+    } while (tries < 40 && ((b === 1 && hi > 1) || (a % b === 0 && Math.random() < 0.7)));
+    return { text: a + ' ÷ ' + b, say: a + ' divided by ' + b, ok: function (t) { return matchDecimal(a, b, t); }, ans: null };
+  }
+  function isRight(p, t) { if (!p) return false; if (p.ok) return p.ok(t); return /^-?\d+$/.test(t) && parseInt(t, 10) === p.ans; }
 
   // ---------- speech
   var speaking = false, rec = null, useVoice = false, rate = 1.1;
@@ -218,7 +276,7 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
     r.onresult = function (e) {
       if (speaking) return;
       for (var i = e.resultIndex; i < e.results.length; i++) {
-        var alts = e.results[i]; if (!alts.isFinal) continue; for (var j = 0; j < alts.length; j++) { var n = spokenToNumber(alts[j].transcript); if (n !== null) onNumber(n); }
+        var alts = e.results[i]; if (!alts.isFinal) continue; for (var j = 0; j < alts.length; j++) { var tr = alts[j].transcript, n = (S && S.decimal) ? spokenDecimal(tr, spokenToNumber) : null; if (n === null) n = spokenToNumber(tr); if (n !== null) onNumber(n); }
       }
     };
     r.onend = function () { if (rec === r) { try { r.start(); } catch (e) { /* ignore */ } } };
@@ -246,12 +304,16 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
       body: JSON.stringify({ mode: MODE, duration: dur, settings: S }) }).then(function (r) { return r.json(); }).then(function (d) { runId = d.saving ? d.run_id : null; if (d.detail && typeof d.detail === 'string') { startNote = d.detail; var n = $('startnote'); if (n) { n.textContent = d.detail; n.hidden = false; } } }).catch(function () {});
     $('welcome').className = 'hidden'; document.querySelector('.stats').className = 'stats'; document.querySelector('#game>.bar').className = 'bar'; document.querySelector('.note').className = 'note hidden'; $('game').className = '';
     $('score').textContent = '0'; $('left').textContent = dur;
-    $('banner').innerHTML = '<p class="correct" id="prob"></p><input type="text" id="ans" autocomplete="off" inputmode="numeric"><p id="startnote" class="fb bad" role="alert" hidden></p>' + (MODE === 'audio' ? '<p style="margin-top:14px"><button type="button" class="btn" id="repeat">Repeat (R or Enter)</button></p>' : '');
+    $('banner').innerHTML = '<p class="correct" id="prob"></p><input type="text" id="ans" autocomplete="off" inputmode="' + (S.decimal ? 'decimal' : 'numeric') + '"><p id="startnote" class="fb bad" role="alert" hidden></p>' + (MODE === 'audio' ? '<p style="margin-top:14px"><button type="button" class="btn" id="repeat">Repeat (R or Enter)</button></p>' : '');
     next(); $('ans').focus(); t0 = Date.now();
-    if (useVoice) rec = startRecognition(function (n) { if (cur && $('ans') && n === cur.ans) correct(); });
+    if (useVoice) rec = startRecognition(function (n) { if (cur && $('ans') && isRight(cur, String(n))) correct(); });
     timer = setInterval(tick, 100);
     if (textFallback) { $('game').insertAdjacentHTML('afterbegin', '<p class="fb bad" role="alert" style="margin:14px 0 0">' + esc($('novoice').textContent) + '</p>'); }
-    $('ans').oninput = function () { var t = $('ans').value.trim(); if (cur && /^-?\d+$/.test(t) && parseInt(t, 10) === cur.ans) correct(); };
+    $('ans').oninput = function () {
+      var el = $('ans'), t = el.value.trim();
+      if (S.decimal) { var c = t.replace(/[^0-9.]/g, ''), d = c.indexOf('.'); if (d >= 0) c = c.slice(0, d + 1) + c.slice(d + 1).replace(/\./g, ''); if (c !== el.value) el.value = t = c; }
+      if (cur && isRight(cur, t)) correct();
+    };
     $('quit').onclick = quit;
     if (MODE === 'audio') {
       $('repeat').onclick = function () { if (cur) speak(cur.say); $('ans').focus(); };
@@ -288,7 +350,7 @@ input[type=submit].btn{float:right;margin-top:6px;height:42px;padding:0 30px}
     if (runId) {
       fetch('/prep/api/zeta/submit', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ run_id: runId, score: score, times: times, voice: useVoice }) }).then(function (r) { return r.json(); }).then(function (d) {
-        $('saved').textContent = d.ok ? (d.counted ? 'Saved to the leaderboard. Your best: ' + d.best + '.' : 'Saved (custom settings do not count for the leaderboard).') : (typeof d.detail === 'string' && d.detail ? d.detail : 'This run could not be verified, so it was not counted.');
+        $('saved').textContent = d.ok ? (d.counted ? 'Saved to the leaderboard. Your best: ' + d.best + '.' : (S.decimal ? 'Saved on this device only (decimal division does not count for the leaderboard).' : 'Saved (custom settings do not count for the leaderboard).')) : (typeof d.detail === 'string' && d.detail ? d.detail : 'This run could not be verified, so it was not counted.');
       }).catch(function () { $('saved').textContent = 'Could not save this run.'; });
     } else {
       $('saved').innerHTML = loggedIn ? 'This run was not saved. Reload and play again to save your next one.' : 'Not saved: you are logged out. ' + loginLink('Log in') + ' and play again to join the leaderboard.' + (localBest ? ' Best on this device: ' + localBest + '.' : '');
