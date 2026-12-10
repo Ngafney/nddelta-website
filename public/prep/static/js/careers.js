@@ -224,7 +224,7 @@ details.cr-d>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-t
       ((cd.competitions || []).length ? '<div class="cr-callout" style="margin-top:14px"><b>Enter a trading competition</b><span class="top-pick">Strongly recommended</span>' +
         '<div class="muted small" style="margin-top:2px">' + esc('Competitions are one of the best ways to learn, and a result on your resume gets interviews. Start with the Notre Dame Trading Competition, then apply to the UChicago Trading Competition (first-years and sophomores).') + '</div>' +
         '<div class="row"><a class="btn primary" href="#/careers/timeline/competitions">See the competitions</a></div></div>' : '') +
-      '<div class="cr-callout" style="margin-top:14px"><b>Got an offer? Prepare before day one.</b><span class="top-pick">Delta officers</span>' +
+      '<div class="cr-callout" style="margin-top:14px"><b>Got an offer? Get ahead before day one.</b><span class="top-pick">Delta officers</span>' +
         '<div class="muted small" style="margin-top:2px">Study options theory, get great at the trading games, and be ready to build quickly.</div>' +
         '<div class="row"><a class="btn" href="#/careers/offer">Once you get the offer</a></div></div>' +
       '<div class="card cr-card" style="margin-top:14px"><div class="cr-top"><h3 style="margin:0">What to do this semester</h3><span class="muted small" id="crcnt"></span></div>' +
