@@ -1,0 +1,121 @@
+{
+ "title": "Delta 65",
+ "blurb": "A short path through the problem types that actually come up. Finish it and you have seen the main ideas.",
+ "groups": [
+  {
+   "topic": "Expected value",
+   "ids": [
+    "oq-race-to-ace",
+    "oq-ten-floor-building",
+    "oq-multiple-of-six",
+    "cl-reroll-once-die",
+    "cl-max-two-uniforms",
+    "oq-highest-roll-ev",
+    "cl-first-ace-draw",
+    "cl-coupon-collector-die",
+    "cl-st-petersburg-capped"
+   ]
+  },
+  {
+   "topic": "Probability",
+   "ids": [
+    "oq-dot-placement",
+    "oq-ascending-dice-rolls",
+    "oq-dice-game-1",
+    "oq-even-before-odd",
+    "oq-spherical-coordinate-variance",
+    "cl-birthday-collision",
+    "cl-alternating-flips-first-heads",
+    "cl-hat-check-derangement",
+    "cl-broken-stick-triangle"
+   ]
+  },
+  {
+   "topic": "Conditional probability and Bayes",
+   "ids": [
+    "cl-two-children-boy",
+    "oq-king-of-hearts",
+    "cl-rare-disease-test",
+    "cl-monty-hall-hundred",
+    "oq-conditional-die-rolls"
+   ]
+  },
+  {
+   "topic": "Combinatorics",
+   "ids": [
+    "oq-painted-cube",
+    "oq-portfolio-manager",
+    "oq-four-of-a-kind",
+    "cl-stars-and-bars-sum",
+    "cl-mississippi-anagrams",
+    "cl-lattice-paths-4x4"
+   ]
+  },
+  {
+   "topic": "Markov chains and random walks",
+   "ids": [
+    "oq-biased-coin-sequence",
+    "oq-consecutive-heads",
+    "cl-hh-vs-ht-wait",
+    "oq-first-steps",
+    "cl-cube-ant-opposite",
+    "cl-gamblers-ruin-steps"
+   ]
+  },
+  {
+   "topic": "Games and strategy",
+   "ids": [
+    "oq-first-to-50",
+    "oq-pirate-loot",
+    "oq-dice-game-3",
+    "cl-secretary-skip-three"
+   ]
+  },
+  {
+   "topic": "Statistics and estimation",
+   "ids": [
+    "oq-find-the-variance",
+    "oq-inconsistent-bakers",
+    "oq-soccer-match",
+    "cl-uniform-max-estimator"
+   ]
+  },
+  {
+   "topic": "Number theory and discrete math",
+   "ids": [
+    "oq-four-integers",
+    "oq-2d-grid-game-ii",
+    "cl-last-two-digits-seven",
+    "oq-digit-sum-of-19"
+   ]
+  },
+  {
+   "topic": "Options and market making",
+   "ids": [
+    "oq-optionality",
+    "cl-opt-call-payoff-basic",
+    "cl-opt-die-call-k4",
+    "cl-opt-die-put-call-parity",
+    "cl-opt-market-three-dice",
+    "cl-opt-die-reroll-option-value",
+    "cl-opt-adverse-selection-die",
+    "cl-opt-binomial-price"
+   ]
+  },
+  {
+   "topic": "Brain teasers",
+   "ids": [
+    "oq-ten-topping-sundae",
+    "cl-bt-lockers-100",
+    "cl-bt-balls-8",
+    "oq-burning-ropes",
+    "oq-egg-drop",
+    "cl-bt-jugs-3-5",
+    "cl-bt-mislabeled-bins",
+    "cl-bt-bridge-torch",
+    "cl-bt-horses-25",
+    "cl-bt-pirates-5"
+   ]
+  }
+ ]
+}

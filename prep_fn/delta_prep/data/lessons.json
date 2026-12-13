@@ -1,0 +1,1109 @@
+[
+ {
+  "id": "learn-counting-probability",
+  "title": "Counting and basic probability",
+  "topic": "Probability",
+  "blurb": "Learn to find a probability by listing equally likely outcomes and counting.",
+  "minutes": 16,
+  "intro": "Almost every probability question starts the same way. You list what can happen, then count the outcomes you care about. Interviewers love dice, coins, and cards because the outcomes are easy to picture and the arithmetic is small. The real test is whether you can set up the right list without double counting or missing cases. Firms ask these questions because trading is full of uncertain events, and a good trader needs a clean, quick way to put a number on a chance. In this lesson you will practice building a sample space, checking that the outcomes are equally likely, and counting carefully. Do not worry about speed yet. Care comes first.",
+  "technique": "**The core idea.** If every outcome is equally likely, then\n\n$$P(\\text{event}) = \\frac{\\text{number of outcomes in the event}}{\\text{total number of outcomes}}.$$\n\nEverything hinges on two checks. First, are the outcomes really equally likely? Second, did you count each outcome exactly once?\n\n**A trap to avoid.** \"Sum of two dice\" has 11 possible values, but they are not equally likely. A sum of 7 is far more common than a sum of 2. The fix is to list the dice as an ordered pair, like (2, 5), because those 36 pairs are equally likely.\n\n{{diagram:dice-grid}}\n\n{{diagram:sum-counts}}\n\n**Worked example.** Flip a fair coin 3 times. What is the chance of exactly 2 heads?\n\nStep 1: list the sample space. Each flip is H or T, so there are $2 \\times 2 \\times 2 = 8$ equally likely sequences.\n\nStep 2: list the ones with exactly 2 heads: HHT, HTH, THH. That is 3 sequences.\n\nStep 3: divide. The probability is $3/8$.\n\nNotice we listed sequences, even though the question only asks about the number of heads. Listing sequences keeps the outcomes equally likely.\n\n{{diagram:coin-tree}}\n\n**Two handy shortcuts.**\n- Complement: sometimes it is easier to count what you do NOT want, then use $P(A) = 1 - P(\\text{not } A)$.\n- Independence: for separate rolls or flips, multiply the chances. The chance both of two fair coins land heads is $1/2 \\times 1/2$.\n\n**How to work.** Write the total count first. Then count the event. Then ask whether the answer is plausible. If it is bigger than 1, or tiny when the event is common, something went wrong.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Sample space; Wikipedia: Dice. Textbook: Ross, *A First Course in Probability*, ch. 1-2; Mosteller, *Fifty Challenging Problems in Probability*.",
+  "problems": [
+   {
+    "id": "learn-counting-probability-p1",
+    "title": "Two dice sum to 8",
+    "topic": "Probability",
+    "section": "core",
+    "difficulty": 1,
+    "statement": "Two fair six-sided dice are rolled, one red and one blue. What is the probability that the two numbers add up to 8? Give your answer as a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "5/36"
+    },
+    "hints": [
+     "There are 36 equally likely (red, blue) pairs. Count the pairs that add to 8.",
+     "Fix the red die at 2, then 3, then 4 and so on. For each, ask what the blue die must show, and whether that value exists."
+    ],
+    "explanation": "**Idea.** Treat each die as a separate, ordered choice so all 36 outcomes are equally likely.\n\n**Solution.** The pairs with sum 8 are (2,6), (3,5), (4,4), (5,3), (6,2). That is 5 pairs. If red is 1, blue would have to be 7, which is impossible, so 1 gives nothing. So the probability is $5/36$.\n\n**Check.** The most common sum, 7, has 6 pairs, so $6/36$. A sum of 8 should be slightly rarer than 7, and it is: 5 pairs.\n\n**Pattern to remember.** List ordered outcomes, then count. Dice sums are not equally likely, but ordered pairs are.\n\n**Common mistake.** Counting sums instead of pairs. There is only one way to write the sum 8 as a number, but there are five ordered pairs that make it. Counting by sums would make every sum look equally likely, which is false, and you would get a wrong total.\n\n**Going further.** Try a variation to lock the idea in: what is the chance of a sum of 5? List the pairs, count them, and divide by 36. Then ask yourself which sum has the most pairs and why. The answer shows how the count rises toward the middle sum and falls away again.",
+    "followups": [],
+    "tags": [
+     "dice",
+     "counting"
+    ],
+    "minutes": 3,
+    "verified": "exact enumeration in python",
+    "source": {
+     "name": "Wikipedia: Sample space (two-dice example)",
+     "url": "https://en.wikipedia.org/wiki/Sample_space",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: probability that the sum of the numbers on two dice is 8"
+   },
+   {
+    "id": "learn-counting-probability-p2",
+    "title": "Three dice sum to 10",
+    "topic": "Probability",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "Three fair six-sided dice are rolled. What is the probability that the three numbers add up to 10? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "1/8"
+    },
+    "hints": [
+     "The total number of ordered outcomes is $6^3$. Count the ordered triples that sum to 10 by looking at unordered combinations first.",
+     "The unordered combinations are 1+3+6, 1+4+5, 2+2+6, 2+3+5, 2+4+4, 3+3+4. For each, count how many orders it can appear in."
+    ],
+    "explanation": "**Idea.** Group the outcomes by their multiset of numbers, then count orderings of each group.\n\n**Solution.** There are $6^3 = 216$ equally likely ordered outcomes. The unordered triples that sum to 10 are {1,3,6}, {1,4,5}, {2,2,6}, {2,3,5}, {2,4,4}, {3,3,4}. Triples with three different numbers can be ordered in 6 ways: {1,3,6}, {1,4,5}, {2,3,5} give $3 \\times 6 = 18$. Triples with a repeated number can be ordered in 3 ways: {2,2,6}, {2,4,4}, {3,3,4} give $3 \\times 3 = 9$. Total is 27, so the probability is $27/216 = 1/8$.\n\n**Check.** The sums 10 and 11 are the two most common for three dice, each with 27 ways. A value near $1/8$ is right for a most-likely sum among 16 possible totals.\n\n**Pattern to remember.** Count unordered groups, then multiply by the number of orderings: 6 if all different, 3 if two match, 1 if all match.\n\n**Common mistake.** Using 6 orderings for every group. Repeated numbers give fewer distinct orders.",
+    "followups": [],
+    "tags": [
+     "dice",
+     "counting"
+    ],
+    "minutes": 5,
+    "verified": "exact enumeration in python",
+    "source": {
+     "name": "The Wall Street Quants (Jane Street style problem)",
+     "url": "https://thewallstreetquants.com/solution/jane-street/probability-sum-10-three-dice",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: probability sum 10 three dice interview"
+   },
+   {
+    "id": "learn-counting-probability-p3",
+    "title": "No two heads in a row",
+    "topic": "Probability",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "A fair coin is flipped 6 times. What is the probability that no two heads appear next to each other (no HH anywhere in the sequence)? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "21/64"
+    },
+    "hints": [
+     "There are $2^6 = 64$ equally likely sequences. Instead of listing all of them, count the good sequences by length, starting with 1 flip and 2 flips.",
+     "Let $a_n$ be the number of good sequences of length $n$. A good sequence ends in T (then the first $n-1$ flips can be any good sequence) or ends in H. What must the flip just before a final H be?"
+    ],
+    "explanation": "**Idea.** Build a count recursively: the number of good sequences of length $n$ depends on shorter lengths.\n\n**Solution.** Let $a_n$ be the number of length-$n$ sequences with no HH. If the sequence ends in T, the first $n-1$ flips can be any good sequence: $a_{n-1}$ ways. If it ends in H, the flip before must be T, and the first $n-2$ flips can be any good sequence: $a_{n-2}$ ways. So $a_n = a_{n-1} + a_{n-2}$. Start with $a_1 = 2$ (H, T) and $a_2 = 3$ (HT, TH, TT). Then $a_3 = 5$, $a_4 = 8$, $a_5 = 13$, $a_6 = 21$. The probability is $21/64$.\n\n**Check.** For 3 flips the good sequences are TTT, TTH, THT, HTT, HTH: 5 of 8, which matches $a_3 = 5$. A brute-force check over all 64 sequences gives 21.\n\n**Pattern to remember.** When a constraint only looks at the last few items, split by how the sequence ends. That gives a recursion, and the recursion often turns out to be Fibonacci.\n\n**Common mistake.** Using independence and multiplying a chance for each flip. The flips are independent, but the event \"no HH\" is not a product of single-flip events.",
+    "followups": [],
+    "tags": [
+     "coins",
+     "counting",
+     "recursion"
+    ],
+    "minutes": 6,
+    "verified": "exact enumeration over all 64 sequences in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/probability-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault probability interview questions list: 'Probability of No Consecutive Heads in N Coin Tosses' (N=6 version)"
+   }
+  ],
+  "takeaways": [
+   "If outcomes are equally likely, probability is a ratio of counts.",
+   "List ordered outcomes so equal likelihood really holds.",
+   "When a rule looks at the last few items, count by how the sequence ends."
+  ],
+  "next": "The main list has harder counting and probability problems with cards, coins, and dice, where the sample space is large enough that you must count cleverly instead of listing."
+ },
+ {
+  "id": "learn-expected-value",
+  "title": "Expected value and linearity",
+  "topic": "Expected Value",
+  "blurb": "Learn to compute averages of random outcomes and split big problems into small pieces.",
+  "minutes": 15,
+  "intro": "Expected value is the long-run average of a random quantity. It is the single most used idea in trading interviews, because a fair price for a bet is just its expected payoff. Interviewers ask these questions to see if you can turn a messy random situation into a clean average. The best trick is linearity of expectation. It says the average of a sum is the sum of the averages, even when the pieces depend on each other. This often turns a scary problem into a few lines of arithmetic. In this lesson you will compute simple averages, then use linearity on counting problems that would be painful to solve any other way.",
+  "technique": "**Definition.** The expected value of a random quantity $X$ is each possible value times its probability, added up:\n\n$$E[X] = \\sum x \\cdot P(X = x).$$\n\nFor a fair 4-sided die, $E = (1+2+3+4)/4 = 2.5$.\n\n{{diagram:ev-balance}}\n\n**Linearity of expectation.** For any random quantities,\n\n$$E[X + Y] = E[X] + E[Y].$$\n\nThis holds even when $X$ and $Y$ are dependent. That is the magic. It means you can break a total into pieces, find each piece's average, and add.\n\n**Indicator trick.** To count how many of something happen, write the count as a sum of 0/1 variables, one per item. The average of a 0/1 variable is just the probability that the item happens.\n\n**Worked example.** Roll three fair 4-sided dice. What is the expected sum?\n\nEach die has average 2.5. By linearity, the expected sum is $3 \\times 2.5 = 7.5$. We never needed the 64 possible outcomes.\n\n{{diagram:ev-sum}}\n\nA second example with an indicator. Deal 3 cards from a 10-card deck that has 2 red cards. Expected number of red cards? Let $I_k = 1$ if card $k$ is red. Each position is red with probability $2/10$, by symmetry. So the expected count is $3 \\times 2/10 = 0.6$. The cards are dependent on each other, yet linearity does not care.\n\n{{diagram:ev-indicator}}\n\n**How to work.**\n1. Ask what the quantity is and whether it splits into a sum.\n2. Find the average of each piece, often just a probability.\n3. Add.\n\nCompare your answer to the range of possible values. An average cannot be bigger than the largest outcome.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Ross, *A First Course in Probability*, ch. 4 and 7 (linearity of expectation, indicator variables); Wikipedia: Expected value; Wikipedia: Derangement (hat-check).",
+  "problems": [
+   {
+    "id": "learn-expected-value-p1",
+    "title": "Product of two dice",
+    "topic": "Expected Value",
+    "section": "core",
+    "difficulty": 1,
+    "statement": "Two fair six-sided dice are rolled independently. You are paid, in dollars, the product of the two numbers. What is the expected payout? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "49/4"
+    },
+    "hints": [
+     "You could list 36 products, but there is a shortcut when the dice are independent. What is the average of a single die?",
+     "For independent quantities, the average of a product is the product of the averages."
+    ],
+    "explanation": "**Idea.** For independent random quantities, $E[XY] = E[X]\\,E[Y]$.\n\n**Solution.** One die averages $3.5 = 7/2$. The two dice are independent, so $E[XY] = \\tfrac72 \\times \\tfrac72 = \\tfrac{49}{4} = 12.25$.\n\n**Check.** The sum of all 36 products is $21 \\times 21 = 441$, and $441/36 = 49/4$. It matches.\n\n**Pattern to remember.** Independence lets you multiply averages. Without independence (for example, a die times itself) you cannot.\n\n**Common mistake.** Using this trick for a die times itself. Then $E[X^2] = 91/6 \\approx 15.17$, not $3.5^2 = 12.25$, because the two factors are the same roll and not independent.\n\n**Going further.** To see why the shortcut is safe, write the average of the 36 products as a double sum. Each product is $a \\times b$, and summing over $b$ first pulls out $a$ times the sum of all $b$ values. Then the sum over $a$ finishes it. The two sums separate, which is exactly what independence allows. If the dice were linked, say the second die always equaled the first, the sum would not separate, and the trick would fail. Always check independence before multiplying averages.",
+    "followups": [],
+    "tags": [
+     "dice",
+     "expected value"
+    ],
+    "minutes": 3,
+    "verified": "exact enumeration with fractions in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/expectation-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault expectation interview questions: 'Expected Product of Two Dice'"
+   },
+   {
+    "id": "learn-expected-value-p2",
+    "title": "Hats in a heap",
+    "topic": "Expected Value",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "Ten people each leave a hat at a party. At the end the hats are handed back completely at random, so every way of handing them out is equally likely. What is the expected number of people who get their own hat back? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "1"
+    },
+    "hints": [
+     "Give each person a 0/1 variable: 1 if they get their own hat. What is the chance that one particular person gets their own hat?",
+     "Each of the 10 hats is equally likely to land with a given person. Add up the 10 averages."
+    ],
+    "explanation": "**Idea.** Linearity of expectation with indicator variables, even though the events are dependent.\n\n**Solution.** Let $I_k = 1$ if person $k$ gets their own hat. By symmetry, person $k$ is equally likely to get any of the 10 hats, so $P(I_k=1) = 1/10$. Then $E[\\text{matches}] = 10 \\times \\tfrac1{10} = 1$.\n\n**Check.** The answer is 1 for any number of people, not just 10. A direct enumeration over all arrangements of 7 people also gives exactly 1.\n\n**Pattern to remember.** Count by indicators and add probabilities. Dependence between the events does not matter.\n\n**Common mistake.** Trying to compute the probability of exactly 0, 1, 2, ... matches. That route is very long, and linearity makes it unnecessary.\n\n**Going further.** A quick sanity check for small cases helps. With 2 people and 2 hats there are two hand-backs: both match, or neither matches. The average number of matches is $(2 + 0)/2 = 1$. With 3 people the six hand-backs give matches 3, 1, 1, 1, 0, 0, an average of 1 again. The pattern holds because each person has a $1/n$ chance and there are $n$ people. This is a striking example of how linearity beats direct counting.",
+    "followups": [],
+    "tags": [
+     "linearity",
+     "permutations"
+    ],
+    "minutes": 4,
+    "verified": "exact enumeration over all permutations of 7 people in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/expectation-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault expectation interview questions: 'Expected Fixed Points of a Random Permutation'"
+   },
+   {
+    "id": "learn-expected-value-p3",
+    "title": "Distinct faces in six rolls",
+    "topic": "Expected Value",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "A fair six-sided die is rolled 6 times. What is the expected number of different faces that appear at least once? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "31031/7776"
+    },
+    "hints": [
+     "Count faces, not rolls. Define one 0/1 variable for each face: did this face show up at all?",
+     "For a fixed face, find the chance it never appears in 6 rolls. Then use the complement."
+    ],
+    "explanation": "**Idea.** Indicator per face, linearity, and the complement.\n\n**Solution.** Let $I_f = 1$ if face $f$ appears at least once. The chance face $f$ is missing from all 6 rolls is $(5/6)^6$. So $P(I_f = 1) = 1 - (5/6)^6 = 31031/46656$. There are 6 faces, so $E = 6 \\times 31031/46656 = 31031/7776 \\approx 3.99$.\n\n**Check.** The answer is below 6 (you cannot see more than 6 faces). About 4 distinct faces out of 6 rolls is plausible. A simulation of 300,000 trials gave 3.991.\n\n**Pattern to remember.** When counting how many categories get hit, put an indicator on each category, not on each trial.\n\n**Common mistake.** Putting indicators on the rolls. Faces are all alike, which is what makes the indicator-per-face approach clean.\n\n**Going further.** Here is a way to feel the answer. With 6 rolls and 6 faces, you would not expect every face to show up, because that happens only about 1.5 percent of the time ($6!/6^6$). Each face is missing with probability about 33 percent, so on average about 2 faces go missing and about 4 appear. That matches the computed value of 3.99.",
+    "followups": [],
+    "tags": [
+     "dice",
+     "linearity",
+     "indicators"
+    ],
+    "minutes": 6,
+    "verified": "exact fractions over all 6^6 outcomes in python plus simulation",
+    "source": {
+     "name": "A Collection of Dice Problems (Karlin, Charles University)",
+     "url": "https://www.karlin.mff.cuni.cz/~nagy/NMSA202/dice1.pdf",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: expected number of distinct faces in 6 rolls of a die (dice problems collection)"
+   }
+  ],
+  "takeaways": [
+   "Expected value is a probability-weighted average of the outcomes.",
+   "Linearity works even when the pieces are dependent.",
+   "To count things, add a 0/1 indicator per item and sum their probabilities."
+  ],
+  "next": "In the main list you will find expected value problems that mix linearity with recursion, such as waiting times and card games, and trickier bets where you must decide how to play."
+ },
+ {
+  "id": "learn-conditional-bayes",
+  "title": "Conditional probability and Bayes",
+  "topic": "Conditional Probability & Bayes",
+  "blurb": "Learn to update a probability after you learn something new.",
+  "minutes": 16,
+  "intro": "Conditional probability asks: given that something has happened, how likely is something else? Bayes' rule flips the direction of that question. A test says positive; how likely is the person really sick? A trader sees a stock jump; how likely is the news real? Interviewers use these questions because intuition about them is famously bad, and trading depends on updating beliefs correctly as new information arrives. The skill being tested is care: you must name exactly which group you are now looking at. In this lesson you will shrink the sample space to match the new information, and use counts of imaginary people to keep the arithmetic honest.",
+  "technique": "**Conditioning shrinks the world.** \"Given $B$\" means we only look at outcomes where $B$ happened, and ask how many of those also have $A$:\n\n$$P(A \\mid B) = \\frac{P(A \\text{ and } B)}{P(B)}.$$\n\n**The natural frequencies trick.** Imagine a big group of people, for example 1,000 or 10,000. Count how many land in each box. Then the answer is a ratio of two counts. This avoids formula mistakes.\n\n**Worked example.** Draw one card from a standard deck. You are told it is a face card (J, Q, or K). What is the chance it is a king?\n\nThere are 12 face cards, and 4 of them are kings. So the chance is $4/12 = 1/3$. The original deck of 52 does not matter anymore. Only the 12 cards inside the condition count.\n\n{{diagram:face-cards}}\n\n**Bayes with counts.** Two urns. Urn X has 2 red and 8 blue balls. Urn Y has 6 red and 4 blue. You pick an urn at random and draw one ball, and it is red. What is the chance it came from X?\n\nImagine 20 draws, 10 from each urn. Urn X gives about 2 red draws. Urn Y gives about 6. That is 8 red draws in total, and only 2 are from X. So the answer is $2/8 = 1/4$.\n\n{{diagram:urn-counts}}\n\n**How to work.**\n1. Say clearly: what am I given, and what am I asked?\n2. Build the group of outcomes that fit the given.\n3. Count or compute the share where your target also holds.\n\nThe most common mistake is to confuse $P(A \\mid B)$ with $P(B \\mid A)$. They are usually very different.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Conditional probability; Wikipedia: Bayes' theorem; Ross, ch. 3.",
+  "problems": [
+   {
+    "id": "learn-conditional-bayes-p1",
+    "title": "A six is showing",
+    "topic": "Conditional Probability & Bayes",
+    "section": "core",
+    "difficulty": 2,
+    "statement": "Two fair six-sided dice are rolled and you are told that at least one of them shows a 6. Given this, what is the probability that the two numbers add up to 8? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "2/11"
+    },
+    "hints": [
+     "First list all ordered pairs with at least one 6. That is your new, smaller sample space.",
+     "Count how many of those pairs sum to 8."
+    ],
+    "explanation": "**Idea.** Shrink the sample space to the pairs consistent with the information.\n\n**Solution.** The ordered pairs with at least one 6 are (6,1) to (6,6) and (1,6) to (5,6): $6 + 5 = 11$ pairs. Of these, only (6,2) and (2,6) sum to 8. So the probability is $2/11$.\n\n**Check.** Without the condition, a sum of 8 has chance $5/36 \\approx 0.14$. With a 6 known, it is $2/11 \\approx 0.18$, a bit higher. That is plausible, since a 6 makes a large sum more reachable.\n\n**Pattern to remember.** Conditioning means counting only inside the given event.\n\n**Common mistake.** Using 36 as the denominator, or counting 12 pairs with a 6 (double counting (6,6)). The correct count is 11.\n\n**Going further.** A useful habit is to say the conditional sentence out loud with the group named: among the 11 pairs that contain a 6, how many sum to 8? Naming the group stops you from sliding back to the full table of 36. If you want more practice, flip the question: given that the sum is 8, what is the chance at least one die is a 6? The answer is 2 out of 5, a different number, which shows that the order of the condition matters.",
+    "followups": [],
+    "tags": [
+     "dice",
+     "conditional"
+    ],
+    "minutes": 4,
+    "verified": "exact enumeration in python",
+    "source": {
+     "name": "Wikipedia: Conditional probability (two-dice conditioning example)",
+     "url": "https://en.wikipedia.org/wiki/Conditional_probability",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: conditional probability dice at least one six sum worksheet"
+   },
+   {
+    "id": "learn-conditional-bayes-p2",
+    "title": "A positive test",
+    "topic": "Conditional Probability & Bayes",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "A disease affects 1% of a population. A test comes back positive for 90% of people who have the disease. It also comes back positive for 10% of healthy people. A randomly chosen person tests positive. What is the probability they have the disease? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "1/12"
+    },
+    "hints": [
+     "Imagine 10,000 people. How many are sick? How many of those test positive?",
+     "Now do the same for the healthy people. Your answer is the share of all positives who are sick."
+    ],
+    "explanation": "**Idea.** Bayes' rule, done with counts of imaginary people.\n\n**Solution.** Take 10,000 people. 100 are sick, and 90 of them test positive. 9,900 are healthy, and $10\\% \\times 9{,}900 = 990$ of them test positive. Total positives are $90 + 990 = 1080$. The probability of disease given a positive is $90/1080 = 1/12 \\approx 8.3\\%$.\n\n**Check.** The test catches 90% of sick people, yet a positive means only about an 8% chance of disease. That is because healthy people vastly outnumber sick people, so false alarms swamp true ones.\n\n**Pattern to remember.** Bayes in one line: the share of positives that are true positives. Always include the base rate.\n\n**Common mistake.** Answering 90%. That is the chance of a positive given sick, but the question asks for the chance of sick given a positive.\n\n**Going further.** The same table shows how the answer reacts to the inputs. If the false positive rate fell from 10 percent to 1 percent, the 990 false alarms would drop to 99, and the chance of disease given a positive would jump to $90/189$, about 48 percent. A rare condition needs a very low false alarm rate before a positive result becomes convincing. Interviewers like candidates who can say this out loud.",
+    "followups": [],
+    "tags": [
+     "bayes",
+     "base rate"
+    ],
+    "minutes": 5,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/probability-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault probability interview questions: 'Positive Test With Low Prevalence'"
+   },
+   {
+    "id": "learn-conditional-bayes-p3",
+    "title": "Which coin was it?",
+    "topic": "Conditional Probability & Bayes",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "A bag holds two coins: one fair coin, and one two-headed coin. You pick a coin at random and flip it twice. Both flips come up heads. What is the probability that you picked the two-headed coin? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "4/5"
+    },
+    "hints": [
+     "Find the chance of seeing HH under each coin. Then weigh each coin by its chance of being picked.",
+     "The two-headed coin gives HH with probability 1. The fair coin gives HH with probability 1/4. Compare the two contributions."
+    ],
+    "explanation": "**Idea.** Bayes' rule: compare how well each hypothesis explains the evidence.\n\n**Solution.** Before flipping, each coin is chosen with probability $1/2$. Chance of HH from the two-headed coin: $1/2 \\times 1 = 1/2$. Chance of HH from the fair coin: $1/2 \\times 1/4 = 1/8$. Given HH, the two-headed share is $\\dfrac{1/2}{1/2 + 1/8} = \\dfrac{4}{5}$.\n\n**Check.** One head would give $2/3$. A second head is more evidence for the two-headed coin, so the probability rises to $4/5$. The direction is right.\n\n**Pattern to remember.** Posterior is proportional to prior times likelihood. Compute both terms, then normalize.\n\n**Common mistake.** Saying 1/2 because the coin was chosen at random. The evidence of two heads changes the odds.\n\n**Going further.** You can also solve it by counting equally likely worlds. Imagine 8 trials of the whole experiment: 4 pick the fair coin and 4 pick the two-headed coin. The two-headed coin shows HH all 4 times. The fair coin shows HH about 1 time out of 4. So among the 5 trials that show HH, 4 came from the two-headed coin, giving $4/5$. This is the same answer with no formula.",
+    "followups": [],
+    "tags": [
+     "bayes",
+     "coins"
+    ],
+    "minutes": 5,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "Conditional probability paper (probability.ca)",
+     "url": "https://probability.ca/jeff/writing/CondProbPaper.pdf",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview two coins one double-headed Bayes"
+   }
+  ],
+  "takeaways": [
+   "Conditioning means shrinking the sample space to match the information.",
+   "Natural frequencies (counts of imaginary people) beat formulas.",
+   "Do not confuse P(A given B) with P(B given A). Always include base rates."
+  ],
+  "next": "The harder problems in the main list chain several updates together, such as sequential tests, urns with unknown mixes, and puzzles where the information you were given is subtle."
+ },
+ {
+  "id": "learn-combinatorics",
+  "title": "Combinatorics",
+  "topic": "Combinatorics",
+  "blurb": "Learn to count arrangements and selections without listing them.",
+  "minutes": 16,
+  "intro": "Combinatorics is the art of counting without listing. How many ways can you seat people, pick a team, or split things between bins? Firms ask these questions because counting is the backbone of probability, and because the questions reveal how you organize your thinking. The goal is not to memorize formulas. It is to recognize a few building blocks and to know when to count the opposite instead. In this lesson you will practice arranging items in a row, sharing identical items, and counting by exclusion. Each of these will come up again and again in harder questions.",
+  "technique": "**Four building blocks.**\n\n1. **Arrangements.** $n$ different items in a row can be ordered in $n! = n(n-1)\\cdots 1$ ways.\n2. **Choosing.** The number of ways to pick $k$ items from $n$, ignoring order, is $\\binom{n}{k} = \\dfrac{n!}{k!(n-k)!}$.\n3. **Stars and bars.** To share $n$ identical items among $k$ people, with any amounts allowed, line up $n$ stars and $k-1$ bars. The count is $\\binom{n+k-1}{k-1}$. If everyone must get at least one, first give each person one, then share the rest.\n4. **Complementary counting and inclusion-exclusion.** When \"at least one\" appears, count all outcomes and subtract the outcomes with none. When several \"bad\" events can overlap, subtract each bad event, add back the overlaps, subtract the triple overlaps, and so on.\n\n{{diagram:stars-bars}}\n\n**Glue trick.** If two people must sit together, treat them as one block, count the arrangements of the blocks, then multiply by the ways to order inside the block.\n\n{{diagram:glue-block}}\n\n**Worked example.** How many binary strings of length 6 have at least one 1?\n\nCount all strings: $2^6 = 64$. The only string with no 1s is 000000, so there is exactly 1 bad string. Answer: $64 - 1 = 63$.\n\nAnother one, choosing: how many 3-person committees can you form from 6 people? $\\binom{6}{3} = 20$.\n\n{{diagram:grid-paths}}\n\n**How to work.**\n1. Decide: does order matter? If yes, think arrangements. If no, think choosing.\n2. Are the items identical or different?\n3. Does the question say \"at least\" or \"none of\"? Try the complement.\n4. Check with a tiny case, like 3 items instead of 6.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Stars and bars (combinatorics); Wikipedia: Derangement; Zhou, *A Practical Guide to Quantitative Finance Interviews*, ch. 2.",
+  "problems": [
+   {
+    "id": "learn-combinatorics-p1",
+    "title": "Two friends side by side",
+    "topic": "Combinatorics",
+    "section": "core",
+    "difficulty": 2,
+    "statement": "Six people stand in a row. Two of them, Alice and Bob, insist on standing right next to each other (in either order). How many different line-ups are possible? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "240"
+    },
+    "hints": [
+     "Treat Alice and Bob as one glued block. How many things are you now arranging?",
+     "Arrange the 5 objects, then remember that inside the block Alice and Bob can swap."
+    ],
+    "explanation": "**Idea.** The glue trick: merge the pair into one item, arrange, then multiply by the ways to order the pair inside.\n\n**Solution.** Now there are 5 objects (the block plus 4 others), which can be arranged in $5! = 120$ ways. Inside the block there are 2 orders. Total is $120 \\times 2 = 240$.\n\n**Check.** All line-ups total $6! = 720$. The chance two particular people are adjacent is $240/720 = 1/3$. With 6 spots there are 5 adjacent pairs of spots out of 15 pairs of spots, which is also $1/3$. It matches.\n\n**Pattern to remember.** For \"must be together,\" glue, arrange, then multiply by internal orders.\n\n**Common mistake.** Forgetting the factor of 2. Alice-Bob and Bob-Alice are different line-ups.\n\n**Going further.** Try the same question with a different twist: how many line-ups have Alice and Bob NOT next to each other? Subtract from the total: $720 - 240 = 480$. This is complementary counting again, and it is often easier than counting the separated arrangements directly. Many interview questions on adjacency come in both versions, so be ready to switch between them.",
+    "followups": [],
+    "tags": [
+     "arrangements"
+    ],
+    "minutes": 4,
+    "verified": "brute force over all 720 permutations in python",
+    "source": {
+     "name": "Physics Forums",
+     "url": "https://www.physicsforums.com/threads/what-is-the-probability-of-two-specific-people-sitting-next-to-each-other.177439/",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: probability two specific people sit next to each other in a row (count version)"
+   },
+   {
+    "id": "learn-combinatorics-p2",
+    "title": "Candies for four kids",
+    "topic": "Combinatorics",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "You have 10 identical candies to give to 4 children. Every child must get at least one candy. In how many different ways can you hand them out? (The children are different people.) Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "84"
+    },
+    "hints": [
+     "Give each child one candy first. How many candies are left and how many children share them?",
+     "Now each child can get 0 or more of the 6 remaining candies. Think of 6 stars and 3 dividers."
+    ],
+    "explanation": "**Idea.** Stars and bars after removing the required minimum.\n\n**Solution.** Hand out 1 candy to each child. That leaves 6 candies to share among 4 children, with no restrictions. Use 6 stars and 3 bars in a line: the count is $\\binom{6+3}{3} = \\binom{9}{3} = 84$.\n\n**Check.** Another view: choose 3 of the 9 gaps between the 10 candies to cut at. $\\binom{9}{3} = 84$. Both views agree, and a brute-force count gives the same.\n\n**Pattern to remember.** \"At least one each\" means give one each first, then count the free distribution.\n\n**Common mistake.** Using $\\binom{10+3}{3}$ directly. That allows children with zero candies.\n\n**Going further.** The stars and bars picture is worth drawing once. Write 6 stars in a row, and insert 3 bars anywhere among them, including at the ends or next to each other. The bars cut the stars into 4 groups, one per child. Each different placement of the bars is a different way to share the candies, and the number of placements is the number of ways to pick 3 positions out of 9 slots.",
+    "followups": [],
+    "tags": [
+     "stars and bars"
+    ],
+    "minutes": 4,
+    "verified": "brute-force enumeration in python",
+    "source": {
+     "name": "Discrete Mathematics notes (Saint Mary's College)",
+     "url": "https://math.libretexts.org/Courses/Saint_Mary's_College_Notre_Dame_IN/MATH_339%3A_Discrete_Mathematics_(Rohatgi)/1%3A_Counting/1.5%3A_Stars_and_Bars",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: stars and bars distribute 10 identical candies 4 children each at least one"
+   },
+   {
+    "id": "learn-combinatorics-p3",
+    "title": "Nobody gets their own hat",
+    "topic": "Combinatorics",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "Six people each leave a hat at a party, and the hats are handed back in some order, one hat per person. In how many of the $6! = 720$ possible hand-backs does nobody receive their own hat? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "265"
+    },
+    "hints": [
+     "Count the opposite: hand-backs where at least one person gets their own hat. Let $A_i$ be the set where person $i$ gets their own hat.",
+     "Use inclusion-exclusion. Any $k$ chosen people get their own hats in $(6-k)!$ ways, and there are $\\binom{6}{k}$ ways to choose them. Alternate the signs."
+    ],
+    "explanation": "**Idea.** Complementary counting, refined by inclusion-exclusion because the \"at least one match\" events overlap.\n\n**Solution.** The number with nobody matched is $\\sum_{k=0}^{6} (-1)^k \\binom{6}{k}(6-k)!$. Terms: $720 - 720 + 360 - 120 + 30 - 6 + 1 = 265$.\n\n**Check.** The fraction is $265/720 \\approx 0.368$, very close to $1/e \\approx 0.3679$. The limit as the number of people grows is exactly $1/e$, so this fits.\n\n**Pattern to remember.** When several bad events overlap, alternate the signs: add singles, subtract pairs, add triples, and so on.\n\n**Common mistake.** Just subtracting the 720 hand-backs where person 1 matches, person 2 matches, and so on. That subtracts the overlaps twice.\n\n**Going further.** Here is the same idea on a smaller case so you can verify it by hand. With 3 people there are 6 hand-backs. Inclusion-exclusion gives $6 - 6 + 3 - 1 = 2$, and indeed only the two cyclic shifts leave nobody with their own hat. With 4 people the count is 9, then 44 for 5 people and 265 for 6. Each term is roughly $n$ times the previous one, which is why the ratio to $n!$ settles near $1/e$.",
+    "followups": [],
+    "tags": [
+     "derangements",
+     "inclusion-exclusion"
+    ],
+    "minutes": 6,
+    "verified": "brute force over all 720 permutations in python and inclusion-exclusion sum",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/probability-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault probability interview questions: 'Probability No One Gets Their Own Hat' (n=6 count version)"
+   }
+  ],
+  "takeaways": [
+   "Glue items that must stay together, then multiply by internal orders.",
+   "For identical items shared among people, use stars and bars.",
+   "For \"at least one,\" count everything minus the none case, and alternate signs when events overlap."
+  ],
+  "next": "In the main list you will meet counting problems with several constraints at once, probability questions that need combinations, and puzzles about paths on a grid."
+ },
+ {
+  "id": "learn-recursion-states",
+  "title": "Recursion and states",
+  "topic": "Expected Value",
+  "blurb": "Learn first-step analysis to find average waiting times.",
+  "minutes": 18,
+  "intro": "Many interview questions ask how long you must wait for something: how many coin flips until a pattern, how many rolls until a six. These are hard to solve by listing sequences, because there are infinitely many. The trick is to think in states and take one step at a time. Firms like this because trading, too, is a chain of situations, each leading to others. The skill tested is setting up a small set of equations that describe where you are and where you can go next. Once the equations are written, the algebra is short. In this lesson you will define states, write first-step equations, and solve them.",
+  "technique": "**First-step analysis.** Let $E$ be the expected number of steps to finish from the start. Look at what happens on the very next step, and use the average:\n\n$$E = 1 + \\sum (\\text{chance of each result}) \\times (\\text{expected remaining steps from there}).$$\n\nThe 1 is for the step you just took.\n\n**States.** A state is a snapshot with all the information you need about the future. For coin flipping, the state might be \"how many heads in a row do I have right now?\" Write one unknown per state.\n\n**Worked example.** You flip a fair coin until you have seen 2 heads in total (they need not be adjacent). What is the expected number of flips?\n\nStates: $A$ = expected flips from 0 heads so far, $B$ = expected flips from 1 head so far.\n\nFrom $B$: one more flip. With probability 1/2 it is heads and we are done, otherwise we stay in $B$.\n\n$$B = 1 + \\tfrac12 \\cdot 0 + \\tfrac12 B \\Rightarrow B = 2.$$\n\nFrom $A$: one flip. Heads moves us to $B$, tails leaves us at $A$.\n\n$$A = 1 + \\tfrac12 B + \\tfrac12 A \\Rightarrow \\tfrac12 A = 1 + 1 = 2 \\Rightarrow A = 4.$$\n\nAnswer: 4 flips on average. It makes sense: each head takes 2 flips on average, and we want 2 heads.\n\n{{diagram:chain-two-heads}}\n\n**A useful fact.** If each trial succeeds with probability $p$, the expected number of trials until the first success is $1/p$. You can derive it with a one-state equation: $E = 1 + (1-p)E$.\n\n{{diagram:chain-die-six}}\n\n**How to work.**\n1. Decide the states and name the unknowns.\n2. Write one equation per state from the first step.\n3. The finished state is worth 0.\n4. Solve and sanity check.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Markov chain (absorbing chains, first-step analysis); Ross, *Introduction to Probability Models*, ch. 4; Zhou, *Green Book*, ch. 4.",
+  "problems": [
+   {
+    "id": "learn-recursion-states-p1",
+    "title": "Three heads in total",
+    "topic": "Expected Value",
+    "section": "core",
+    "difficulty": 1,
+    "statement": "You flip a fair coin repeatedly until you have seen 3 heads in total (they do not need to be consecutive). What is the expected number of flips? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "6"
+    },
+    "hints": [
+     "Each head takes some number of flips to arrive. How long does one head take on average, if each flip is heads with chance $1/2$?",
+     "Waiting for one success of chance $p$ takes $1/p$ flips on average. You need three such successes in a row of waits."
+    ],
+    "explanation": "**Idea.** Split the wait into three stages, one per head, and add the average of each stage (linearity again).\n\n**Solution.** After you have seen $j$ heads, the wait for the next head is a fresh wait with success chance $1/2$, which averages $1/p = 2$ flips. There are 3 stages, so the expected total is $3 \\times 2 = 6$. The state equations agree: with $E_k$ the expected flips with $k$ heads still needed, $E_k = 1 + \\tfrac12 E_{k-1} + \\tfrac12 E_k$, so $E_k = 2 + E_{k-1}$, and $E_3 = 6$.\n\n**Check.** The number of flips should be about twice the number of heads we want, because half the flips are heads. 6 is twice 3. Solving the linear system exactly also gives 6.\n\n**Pattern to remember.** A wait made of repeated identical stages has an average equal to the stage count times the average stage length.\n\n**Common mistake.** Thinking you need 3 flips in total. Some flips will be tails and are wasted.",
+    "followups": [],
+    "tags": [
+     "geometric",
+     "recursion"
+    ],
+    "minutes": 3,
+    "verified": "linear system solved exactly in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/expectation-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault expectation interview questions: 'Expected Flips to Get k Heads' (k=3 version)"
+   },
+   {
+    "id": "learn-recursion-states-p2",
+    "title": "Two heads in a row",
+    "topic": "Expected Value",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "You flip a fair coin repeatedly until you see two heads in a row (HH). What is the expected number of flips? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "6"
+    },
+    "hints": [
+     "Use two states: your last flip was not a head (or you just started), and your last flip was a head.",
+     "If you are in the \"one head\" state and flip tails, you go back to the start. If you flip heads, you are done."
+    ],
+    "explanation": "**Idea.** First-step analysis with two states.\n\n**Solution.** Let $A$ be the expected flips from scratch (no useful head yet), and $B$ the expected flips when the last flip was a head. From $A$: $A = 1 + \\tfrac12 B + \\tfrac12 A$. From $B$: $B = 1 + \\tfrac12 \\cdot 0 + \\tfrac12 A$. Substitute $B$ into the first: $A = 1 + \\tfrac12(1 + \\tfrac12 A) + \\tfrac12 A = \\tfrac32 + \\tfrac34 A$. So $\\tfrac14 A = \\tfrac32$ and $A = 6$.\n\n**Check.** Seeing HH should take longer than seeing two heads in total (which is 4), since a tails resets progress. 6 fits. A simulation agrees.\n\n**Pattern to remember.** Name a state for each useful amount of progress, and say where each outcome sends you. Failure usually sends you back to the start or an earlier state.\n\n**Common mistake.** Treating a tail as \"keeps the same state\" when it should reset to the start.",
+    "followups": [],
+    "tags": [
+     "recursion",
+     "coins",
+     "pattern"
+    ],
+    "minutes": 5,
+    "verified": "linear system solved exactly in python (sympy)",
+    "source": {
+     "name": "DEV Community: Absorbing Markov chains, why E[HH]=6 and E[HTH]=10",
+     "url": "https://dev.to/white_oak_intel/absorbing-markov-chains-why-ehh-6-and-ehth-10-5g9i",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview expected number of coin flips to get two heads in a row"
+   },
+   {
+    "id": "learn-recursion-states-p3",
+    "title": "Waiting for HTH",
+    "topic": "Expected Value",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "You flip a fair coin repeatedly until the three most recent flips are H, then T, then H (in that order). What is the expected number of flips? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "10"
+    },
+    "hints": [
+     "Use three states for progress: nothing useful, just matched H, matched HT.",
+     "The tricky one is the state HT followed by a tail, and HT followed by a head. After HT then H, you are done. After HT then T, are you totally reset, or do you keep something?"
+    ],
+    "explanation": "**Idea.** First-step analysis with states for each prefix of the pattern.\n\n**Solution.** Let $A$ = from scratch, $B$ = matched 'H', $C$ = matched 'HT'. Then $A = 1 + \\tfrac12 B + \\tfrac12 A$. $B = 1 + \\tfrac12 B + \\tfrac12 C$ (a head keeps you at H; a tail gives HT). $C = 1 + \\tfrac12 \\cdot 0 + \\tfrac12 A$ (a head completes HTH; a tail makes HTT, which has no useful ending, so you reset to scratch). From the first, $A = 2 + B$. From the third, $C = 1 + \\tfrac12 A$. Plug into the second: $\\tfrac12 B = 1 + \\tfrac12 C = \\tfrac32 + \\tfrac14 A$, so $B = 3 + \\tfrac12 A$. Then $A = 2 + 3 + \\tfrac12 A$, so $A = 10$.\n\n**Check.** HTH overlaps with itself (the last H can start a new HTH), so it takes longer than the naive guess of $1/P = 8$. The answer 10 fits that pattern.\n\n**Pattern to remember.** For pattern waiting times, states are the prefixes of the pattern. After a miss, ask what the longest useful ending of what you have is.\n\n**Common mistake.** Resetting to scratch after every miss. After a miss you may still keep a useful H.",
+    "followups": [],
+    "tags": [
+     "recursion",
+     "coins",
+     "pattern"
+    ],
+    "minutes": 7,
+    "verified": "linear system solved exactly in python and simulation",
+    "source": {
+     "name": "Words in Random Binary Sequences I (arXiv)",
+     "url": "https://arxiv.org/pdf/2107.01029",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview expected number of flips to get HTH sequence"
+   }
+  ],
+  "takeaways": [
+   "Write one unknown per state and use the next step to link them.",
+   "The expected time to a success with chance p is 1/p.",
+   "After a miss, ask where the useful progress actually sends you."
+  ],
+  "next": "The harder problems in the main list use the same recursion on larger state sets: card games with several stopping rules, coupon collectors, and walks with extra twists."
+ },
+ {
+  "id": "learn-markov-walks",
+  "title": "Markov chains and random walks",
+  "topic": "Markov Chains & Random Walks",
+  "blurb": "Learn gambler's ruin and how to find hitting probabilities and times.",
+  "minutes": 16,
+  "intro": "A random walk is a path made of random steps, like a gambler winning or losing one dollar at a time. A Markov chain is any process where the next step depends only on where you are now. These show up in interviews because many trading questions look like this: will my balance hit a target before hitting zero, and how long will that take? Interviewers want to see if you can set up equations on positions and use the symmetry of the walk. The standard example is gambler's ruin. In this lesson you will compute the chance of reaching a target, the expected length of a game, and the effect of a biased coin.",
+  "technique": "**Setting.** You stand at a position on a line. Each step moves you up 1 with probability $p$ and down 1 with probability $q = 1 - p$. The walk stops at two walls, 0 and $N$.\n\n{{diagram:walk-paths}}\n\n**Hitting probability.** Let $h(k)$ be the chance of reaching $N$ before 0, starting at $k$. First-step analysis gives\n\n$$h(k) = p\\,h(k+1) + q\\,h(k-1), \\quad h(0)=0,\\; h(N)=1.$$\n\n**Fair walk ($p = 1/2$).** The answer is a straight line: $h(k) = k/N$. That is a great fact to remember. Your chance of success is just your share of the total distance.\n\n{{diagram:ruin-line}}\n\n**Expected duration (fair walk).** Starting at $k$, the expected number of steps until a wall is\n\n$$k\\,(N-k).$$\n\n**Biased walk.** If $p \\ne q$, let $r = q/p$. Then\n\n$$h(k) = \\frac{1 - r^k}{1 - r^N}.$$\n\n**Worked example.** A fair walk starts at 1 with walls at 0 and 4. What is the chance of hitting 4 first?\n\nUsing $h(k) = k/N$, the answer is $1/4$. Check with the equations: $h(1) = \\tfrac12 h(2) + 0$, $h(2) = \\tfrac12 h(3) + \\tfrac12 h(1)$, $h(3) = \\tfrac12 \\cdot 1 + \\tfrac12 h(2)$. With $h(k) = k/4$ these all hold: for instance $h(2) = \\tfrac12(3/4) + \\tfrac12(1/4) = 1/2$.\n\n{{diagram:walk-chain}}\n\n**Why a straight line?** For a fair game the expected position never changes, so your starting spot must equal the weighted average of the two walls.\n\n**How to work.**\n1. Draw the line with the walls.\n2. Decide: fair or biased?\n3. Use the formula, or set up the step equation if the walk is unusual.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Gambler's ruin; Feller, *An Introduction to Probability Theory and Its Applications*, vol. 1, ch. XIV; Zhou, *Green Book*, ch. 4.",
+  "problems": [
+   {
+    "id": "learn-markov-walks-p1",
+    "title": "Fair gambler to ten",
+    "topic": "Markov Chains & Random Walks",
+    "section": "core",
+    "difficulty": 1,
+    "statement": "You have \\$3 and bet \\$1 on fair coin flips, winning or losing \\$1 each time. You stop when you reach \\$10 or when you go broke (\\$0). What is the probability you end with \\$10? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "3/10"
+    },
+    "hints": [
+     "This is a fair walk between two walls. What does the chance of reaching the top equal?",
+     "For a fair walk, the chance is your starting amount divided by the top wall."
+    ],
+    "explanation": "**Idea.** Gambler's ruin for a fair game: the success chance is proportional to your starting position.\n\n**Solution.** Starting at 3 with walls 0 and 10, the chance of hitting 10 first is $3/10$.\n\n**Check.** Your expected final wealth is $\\tfrac{3}{10} \\times 10 + \\tfrac{7}{10} \\times 0 = 3$, equal to your starting money. A fair game should not change expected wealth.\n\n**Pattern to remember.** In a fair walk, $P(\\text{reach } N) = k/N$.\n\n**Common mistake.** Thinking the chance is $1/2$ because the coin is fair. Each flip is fair, but you are much closer to the lower wall.\n\n**Going further.** The fair-walk answer is an example of a martingale: your expected wealth stays at $3$ at every step, and it stays $3$ at the end. Since you finish at either 0 or 10, the chance of 10 must be $3/10$. This one-line argument works for any fair game with two walls, and it is the quickest route in an interview when the numbers are large.",
+    "followups": [],
+    "tags": [
+     "gambler's ruin",
+     "random walk"
+    ],
+    "minutes": 3,
+    "verified": "exact linear solve in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/problem-56-gambler-s-ruin-on-a-fair-coin.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview gambler's ruin fair coin start with $3 reach $10"
+   },
+   {
+    "id": "learn-markov-walks-p2",
+    "title": "How long does the game last?",
+    "topic": "Markov Chains & Random Walks",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "A fair walk moves +1 or -1 with equal probability each step. It starts at 2 and stops when it reaches 0 or 5. What is the expected number of steps before it stops? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "6"
+    },
+    "hints": [
+     "Let $T(k)$ be the expected remaining steps from position $k$. What equation connects $T(k)$ to $T(k+1)$ and $T(k-1)$?",
+     "$T(0) = T(5) = 0$. For a fair walk there is a neat formula: the answer is the product of the distances to the two walls."
+    ],
+    "explanation": "**Idea.** First-step analysis gives $T(k) = 1 + \\tfrac12 T(k+1) + \\tfrac12 T(k-1)$ with $T(0) = T(N) = 0$.\n\n**Solution.** The solution is $T(k) = k(N - k)$. You can check it: $\\tfrac12 (k+1)(N-k-1) + \\tfrac12 (k-1)(N-k+1) = k(N-k) - 1$, so $1 + $ that equals $k(N-k)$. With $k = 2$, $N = 5$: $T(2) = 2 \\times 3 = 6$.\n\n**Check.** The walk starts 2 away from one wall and 3 from the other. A typical distance of a random walk after $n$ steps is about $\\sqrt{n}$. Needing about 6 steps to cover a gap of 2 or 3 is consistent.\n\n**Pattern to remember.** Fair walk between 0 and $N$ from $k$: chance $k/N$, time $k(N-k)$.\n\n**Common mistake.** Adding or averaging the distances instead of multiplying them.\n\n**Going further.** The squared position gives another proof. For a fair walk, the quantity $S_n^2 - n$ keeps its average from step to step. When the walk stops at time $T$, the position is 0 or 5, and the average of its square is $25 \\times (2/5) = 10$ for a start at 2. Subtract the starting square of 4, leaving 6. That agrees with $2 \\times 3 = 6$ and is a neat trick for larger problems.",
+    "followups": [],
+    "tags": [
+     "random walk",
+     "hitting time"
+    ],
+    "minutes": 5,
+    "verified": "linear system solved exactly in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/gamblers-ruin-interview-guide.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault gambler's ruin interview guide: expected duration a(N-a)"
+   },
+   {
+    "id": "learn-markov-walks-p3",
+    "title": "A loaded coin",
+    "topic": "Markov Chains & Random Walks",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "A walk moves up 1 with probability 2/3 and down 1 with probability 1/3. It starts at 1 and stops when it reaches 0 or 3. What is the probability that it reaches 3 before 0? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "4/7"
+    },
+    "hints": [
+     "Name the unknowns $h(1)$ and $h(2)$, with $h(0)=0$ and $h(3)=1$. Write the first-step equation for each.",
+     "From position 1: $h(1) = \\tfrac23 h(2)$. From position 2: $h(2) = \\tfrac23 \\cdot 1 + \\tfrac13 h(1)$. Substitute one into the other."
+    ],
+    "explanation": "**Idea.** First-step analysis on a short chain.\n\n**Solution.** We have $h(1) = \\tfrac23 h(2) + \\tfrac13 \\cdot 0$ and $h(2) = \\tfrac23 \\cdot 1 + \\tfrac13 h(1)$. Substitute: $h(2) = \\tfrac23 + \\tfrac13 \\cdot \\tfrac23 h(2) = \\tfrac23 + \\tfrac29 h(2)$. So $\\tfrac79 h(2) = \\tfrac23$, giving $h(2) = 6/7$. Then $h(1) = \\tfrac23 \\cdot \\tfrac67 = 4/7$.\n\n**Check.** The formula with $r = q/p = 1/2$: $h(1) = (1 - r)/(1 - r^3) = (1/2)/(7/8) = 4/7$. It agrees. It is above the fair-walk answer of $1/3$, as it should be with an upward drift.\n\n**Pattern to remember.** For a biased walk, write the two or three equations and solve. Or use $h(k) = (1 - r^k)/(1 - r^N)$.\n\n**Common mistake.** Using the fair-walk shortcut $k/N$. That only works when up and down are equally likely.\n\n**Going further.** To see why the answer exceeds the fair-walk value, think about drift. Each step has an average of $+1/3$, so the walk tends upward, and hitting 3 first is more likely. Starting only one step from the bottom wall still hurts, which is why the answer is about 57 percent and not near 100 percent. Biased walks always trade off drift against starting distance.",
+    "followups": [],
+    "tags": [
+     "random walk",
+     "gambler's ruin",
+     "bias"
+    ],
+    "minutes": 6,
+    "verified": "exact linear solve in python (sympy)",
+    "source": {
+     "name": "Wikipedia: Gambler's ruin",
+     "url": "https://en.wikipedia.org/wiki/Gambler%27s_ruin",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: gambler's ruin biased walk probability of reaching N (unfair coin formula)"
+   }
+  ],
+  "takeaways": [
+   "Fair walk: chance of reaching the top is start divided by top, and time is the product of distances.",
+   "For other walks, write one equation per position and solve.",
+   "Starting position beats coin fairness: closeness to a wall decides the odds."
+  ],
+  "next": "In the main list you will find walks on grids and cycles, chains with more complicated rules, and hitting-time puzzles that need clever symmetry."
+ },
+ {
+  "id": "learn-games-strategy",
+  "title": "Games and strategy",
+  "topic": "Games & Strategy",
+  "blurb": "Learn backward induction, and how to decide when to roll again.",
+  "minutes": 18,
+  "intro": "Game questions ask what you should do, not just what will happen. You will be given a two-player game or a decision with a reroll, and asked for the best play. Firms like these because trading is full of decisions made under rules, where you must think about what you or your opponent will do later. The key skill is backward induction: start at the end of the game, work out the best play there, and then step backward one move at a time. A second useful skill is spotting a symmetry or a safe pattern. In this lesson you will solve a simple counting game and two optimal stopping problems.",
+  "technique": "**Backward induction.** To solve a game or decision, begin with the last move. There the best choice is usually obvious. Then take one step back and ask: knowing what will happen next, what is my best choice now? Repeat.\n\n**Optimal stopping (\"roll again?\").** You see a number and may either keep it or roll again. The rule is simple:\n\n> Keep your current value if it is higher than the average value of rolling again. Otherwise roll again.\n\nThat \"average value of rolling again\" is the value of the game with one fewer chance left.\n\n**Worked example.** A number is drawn at random from $\\{1, 2, 3\\}$, all equally likely. You may keep it and be paid that many dollars, or redraw once and take the new number (no more redraws). What is the value of this game with best play?\n\nStep 1: the value of the final draw, with no choice, is the average $(1+2+3)/3 = 2$.\n\nStep 2: on the first draw, compare each number with 2. If you see a 3, keep it (3 is better than 2). If you see a 2, you are indifferent. If you see a 1, redraw.\n\nStep 3: compute the value. With probability $1/3$ you keep 3. Otherwise you get an average of 2, so\n\n$$\\tfrac13 \\cdot 3 + \\tfrac23 \\cdot 2 = 1 + \\tfrac43 = \\tfrac73 \\approx 2.33.$$\n\nThe option to redraw adds about $0.33$ over the plain average of 2.\n\n{{diagram:redraw-bars}}\n\n**Take-away games.** In games where players alternately remove items, look for \"safe positions\" where the player to move loses. Work down from small counts to find them.\n\n{{diagram:take-away}}\n\nBefore solving, always ask: what is the last decision, and what is it worth?\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Nim and subtraction games; Wikipedia: Optimal stopping; Zhou, *Green Book*, ch. 2 and 4.",
+  "problems": [
+   {
+    "id": "learn-games-strategy-p1",
+    "title": "Take one to four",
+    "topic": "Games & Strategy",
+    "section": "core",
+    "difficulty": 2,
+    "statement": "A pile has 21 stones. Two players alternate turns, and on each turn a player removes between 1 and 4 stones. Whoever takes the last stone wins. You go first and play perfectly. How many stones should you take on your first move to guarantee a win? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "1"
+    },
+    "hints": [
+     "Work from the end. With 1 to 4 stones left on your turn, you win. What about 5 stones left?",
+     "If it is your opponent's turn with 5 stones left, they lose. So you want to leave a multiple of 5. What is the closest multiple of 5 below 21?"
+    ],
+    "explanation": "**Idea.** Backward induction on a take-away game.\n\n**Solution.** If 5 stones are left on a player's turn, any move leaves 1 to 4, and the other player takes them all. So 5 is a losing position for the player to move. The same logic makes every multiple of 5 a losing position. From 21, you want to leave 20, so take 1 stone. After that, whatever the opponent takes ($k$), you take $5 - k$, and you stay on multiples of 5 until you take the last stone.\n\n**Check.** Leaving 20 means the pile goes 20, 15, 10, 5, 0 at the end of each round, and you take the last stone. Confirmed by a full win/lose table in python.\n\n**Pattern to remember.** Find the losing positions first, then move so that your opponent is always in one.\n\n**Common mistake.** Taking 4 to \"take as many as possible.\" That leaves 17, which is not a multiple of 5.",
+    "followups": [],
+    "tags": [
+     "backward induction",
+     "take-away"
+    ],
+    "minutes": 4,
+    "verified": "win/lose table computed in python",
+    "source": {
+     "name": "Berkeley Math Circle: Combinatorial Games",
+     "url": "https://mathcircle.berkeley.edu/sites/default/files/archivedocs/2015/lecture/BMC_Int2-Sep1-2015-combinatorialgames.pdf",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: take-away game 21 stones take 1 to 4 (1-to-3 variant in the combinatorial games handout, adapted to 1-to-4)"
+   },
+   {
+    "id": "learn-games-strategy-p2",
+    "title": "Roll once more?",
+    "topic": "Games & Strategy",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "You roll a fair six-sided die and see the number. You may keep it and be paid that many dollars, or roll again and be paid whatever the second roll shows (no further rolls). You play to maximize your expected payout. What is that expected payout, in dollars? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "17/4"
+    },
+    "hints": [
+     "What is the average payout from rolling again? That is the number to compare the first roll with.",
+     "Rolling again is worth 3.5. So you keep a 4, 5, or 6, and reroll a 1, 2, or 3. Compute the average with that rule."
+    ],
+    "explanation": "**Idea.** Backward induction with one reroll.\n\n**Solution.** A fresh roll is worth $3.5$. So keep any first roll above 3.5 (that is 4, 5, 6) and reroll 1, 2, 3. The value is $\\tfrac16(4 + 5 + 6) + \\tfrac36 \\cdot 3.5 = \\tfrac{15}{6} + \\tfrac{7}{4} = \\tfrac{5}{2} + \\tfrac{7}{4} = \\tfrac{17}{4} = 4.25$.\n\n**Check.** The game must be worth more than 3.5, since you can always just keep the first roll, and less than 6. 4.25 fits.\n\n**Pattern to remember.** Compare what you hold to the value of continuing. That value is what you work out first.\n\n**Common mistake.** Forgetting that the second roll is forced. The choice happens only once.\n\n**Going further.** You can generalize the logic into a rule of thumb. If a fresh draw is worth $V$ on average, keep anything above $V$ and redraw anything below. For a fair die the break-even is 3.5, so a 3 is redrawn and a 4 is kept. Notice that no integer roll ties with 3.5, so there is no tie to worry about. With other dice, such as a 4-sided one, ties can appear and either choice gives the same value.",
+    "followups": [],
+    "tags": [
+     "optimal stopping",
+     "dice"
+    ],
+    "minutes": 5,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "Physics Forums thread on optimal die strategy",
+     "url": "https://www.physicsforums.com/threads/determining-optimal-strategy-for-rolling-dice.451404/",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: interview question roll a die you may roll again expected payoff"
+   },
+   {
+    "id": "learn-games-strategy-p3",
+    "title": "Up to three rolls",
+    "topic": "Games & Strategy",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "You roll a fair six-sided die. After each roll you may stop and take the number in dollars, or roll again, up to 3 rolls in total (the third roll must be accepted). You play to maximize your expected payout. What is the expected payout, in dollars? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "14/3"
+    },
+    "hints": [
+     "Work backward. The value with one roll left is 3.5. The value with two rolls left comes from the previous problem.",
+     "With two rolls left the game is worth 4.25. So on the first roll, keep only if the number beats 4.25. Which numbers are those?"
+    ],
+    "explanation": "**Idea.** Backward induction, stacking one decision on top of another.\n\n**Solution.** With 1 roll left, the value is $3.5$. With 2 rolls left, the value is $4.25$ (keep 4, 5, 6 on the first roll). With 3 rolls left, compare the first roll with 4.25: keep only 5 or 6, and reroll 1 to 4. Value $= \\tfrac16(5 + 6) + \\tfrac46 \\cdot \\tfrac{17}{4} = \\tfrac{11}{6} + \\tfrac{17}{6} = \\tfrac{28}{6} = \\tfrac{14}{3} \\approx 4.67$.\n\n**Check.** Values rise with more rolls: 3.5, 4.25, 4.67. Each extra roll helps less than the one before, and the values stay below 6.\n\n**Pattern to remember.** Build the values one stage at a time: $V_1 = 3.5$, then $V_{n+1} = E[\\max(X, V_n)]$.\n\n**Common mistake.** Using the 3.5 threshold on the first roll. With more chances left, the bar for stopping goes up.\n\n**Going further.** Notice the diminishing returns. Going from 1 roll to 2 added 0.75, going from 2 to 3 added only about 0.42. This pattern shows up in many stopping problems: the first extra chance is the most valuable. If a question asks how much you would pay for one more roll, you can answer by taking the difference of the stage values.",
+    "followups": [],
+    "tags": [
+     "optimal stopping",
+     "dice",
+     "recursion"
+    ],
+    "minutes": 6,
+    "verified": "backward induction with fractions in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/expectation-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault expectation interview questions: 'Optimal Stopping: Three-Roll Dice Game'"
+   }
+  ],
+  "takeaways": [
+   "Solve the last decision first, then step backward.",
+   "Keep what you have if it beats the value of continuing.",
+   "In take-away games, find the losing positions and move onto them."
+  ],
+  "next": "The main list has games against opponents with hidden information, bidding games, and longer stopping problems where you must set a threshold for each stage."
+ },
+ {
+  "id": "learn-statistics-estimation",
+  "title": "Estimation and statistics basics",
+  "topic": "Statistics & Estimation",
+  "blurb": "Learn mean and variance, and how spread behaves when you add or average random quantities.",
+  "minutes": 14,
+  "intro": "Traders live on rough numbers. Interviewers ask statistics questions to see two things: do you know the basic tools (mean and variance), and can you reason about how uncertainty adds up? A good trader knows not just the average outcome but how wide the range of outcomes is, because spread is risk. The skill is not heavy algebra. It is knowing a few rules and applying them quickly: variance of a sum, effect of scaling, and why averaging many things reduces noise. In this lesson you will compute the variance of a single die, the variance of a sum of dice, and the variance of an average. These same rules drive most estimation questions you will meet later.",
+  "technique": "**Mean.** The mean is the probability-weighted average of the outcomes. The median is the middle value when sorted. A few huge values drag the mean but barely move the median.\n\n**Variance.** The variance measures spread:\n\n$$\\text{Var}(X) = E[X^2] - (E[X])^2.$$\n\nThe standard deviation is its square root.\n\n**Rules you need.**\n- Adding a constant does not change the variance.\n- Scaling: $\\text{Var}(cX) = c^2\\,\\text{Var}(X)$.\n- For independent quantities: $\\text{Var}(X + Y) = \\text{Var}(X) + \\text{Var}(Y)$.\n- So the average of $n$ independent copies has variance $\\text{Var}(X)/n$.\n\nMeans add up always. Variances add up only for independent pieces.\n\n{{diagram:var-pythag}}\n\n{{diagram:avg-narrows}}\n\n**Worked example.** Find the variance of the sum of 3 fair 4-sided dice.\n\nOne die: $E[X] = 2.5$ and $E[X^2] = (1+4+9+16)/4 = 7.5$. So $\\text{Var}(X) = 7.5 - 6.25 = 1.25$. The three dice are independent, so the variance of the sum is $3 \\times 1.25 = 3.75$.\n\n**Estimating a spread.** If you need a quick sense of how noisy a total is, find the variance of one piece, multiply by the number of pieces, and take a square root. For 3 of our dice that is $\\sqrt{3.75} \\approx 1.9$, so a typical sum lands within about 2 of the mean 7.5.\n\n{{diagram:sum-dist}}\n\n**How to work.**\n1. Compute the mean and the mean of squares for one piece.\n2. Use the rules to combine pieces.\n3. Check that the spread is smaller than the full range of outcomes.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Wikipedia: Variance (Bienayme formula, fair die 35/12); Casella and Berger, *Statistical Inference*, ch. 2 and 5.",
+  "problems": [
+   {
+    "id": "learn-statistics-estimation-p1",
+    "title": "Variance of one die",
+    "topic": "Statistics & Estimation",
+    "section": "core",
+    "difficulty": 1,
+    "statement": "What is the variance of the number shown by one roll of a fair six-sided die? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "35/12"
+    },
+    "hints": [
+     "Use $\\text{Var}(X) = E[X^2] - (E[X])^2$. Start with $E[X] = 3.5$.",
+     "Find $E[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6$ and subtract $3.5^2$."
+    ],
+    "explanation": "**Idea.** The shortcut formula: variance is the mean of squares minus the square of the mean.\n\n**Solution.** $E[X] = 7/2$. $E[X^2] = 91/6$. So $\\text{Var}(X) = 91/6 - 49/4 = 182/12 - 147/12 = 35/12 \\approx 2.92$.\n\n**Check.** The standard deviation is about $1.71$, which is a sensible typical distance from 3.5 for values between 1 and 6.\n\n**Pattern to remember.** Compute the second moment, subtract the squared mean.\n\n**Common mistake.** Squaring wrongly: $E[X]^2 = 12.25$ is not $E[X^2] = 15.17$. The gap between them is the variance.\n\n**Going further.** Another way to get the same number is to measure the average squared distance from the mean: faces 1 to 6 sit at distances $-2.5, -1.5, -0.5, 0.5, 1.5, 2.5$ from 3.5. Their squares are $6.25, 2.25, 0.25, 0.25, 2.25, 6.25$, summing to 17.5. Dividing by 6 gives $35/12$ again. Both routes agree, and the shortcut formula is faster. Use this to compare dice: a 4-sided die has variance 1.25, so a 6-sided die is more spread out.",
+    "followups": [],
+    "tags": [
+     "variance",
+     "dice"
+    ],
+    "minutes": 3,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "Wikipedia: Variance (fair die 35/12; sum of independent variables)",
+     "url": "https://en.wikipedia.org/wiki/Variance",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: variance of the sum of n dice interview question"
+   },
+   {
+    "id": "learn-statistics-estimation-p2",
+    "title": "Variance of ten dice added",
+    "topic": "Statistics & Estimation",
+    "section": "core",
+    "difficulty": 2,
+    "statement": "You roll 10 fair six-sided dice and add up the 10 numbers. What is the variance of the total? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "175/6"
+    },
+    "hints": [
+     "The dice are independent. What happens to variances when you add independent quantities?",
+     "One die has variance $35/12$. Add ten of them."
+    ],
+    "explanation": "**Idea.** Variances of independent pieces add.\n\n**Solution.** Each die has variance $35/12$, and the rolls are independent, so the variance of the sum is $10 \\times 35/12 = 350/12 = 175/6 \\approx 29.2$.\n\n**Check.** The standard deviation of the sum is $\\sqrt{29.2} \\approx 5.4$, around a mean of 35. A total landing within about 5 of 35 is typical, which is small compared to the full range from 10 to 60.\n\n**Pattern to remember.** For independent sums, variance grows like $n$, so the spread grows like $\\sqrt{n}$.\n\n**Common mistake.** Multiplying the variance by $10^2$. That would be the variance of ten times one die, not of ten different dice.\n\n**Going further.** Compare with a cousin question: what is the variance of ten times a single die roll? That is $10^2 \\times 35/12 = 3500/12$, far bigger than $350/12$. The difference is that ten separate dice partly cancel each other out (a high roll on one die is balanced by a low roll on another), while ten copies of one roll all move together. This is the heart of diversification.",
+    "followups": [],
+    "tags": [
+     "variance",
+     "dice"
+    ],
+    "minutes": 4,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "Wikipedia: Variance (fair die 35/12; sum of independent variables)",
+     "url": "https://en.wikipedia.org/wiki/Variance",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: variance of the sum of n dice interview question"
+   },
+   {
+    "id": "learn-statistics-estimation-p3",
+    "title": "Average of ten dice",
+    "topic": "Statistics & Estimation",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "You roll 10 fair six-sided dice and take the average of the 10 numbers. What is the variance of that average? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "7/24"
+    },
+    "hints": [
+     "Start from the variance of the sum of 10 dice. The average is the sum divided by 10.",
+     "Dividing a quantity by 10 divides its variance by 100, not by 10."
+    ],
+    "explanation": "**Idea.** Variance of a sum, then the scaling rule.\n\n**Solution.** The sum of 10 independent dice has variance $350/12$. The average is the sum divided by 10, so its variance is divided by $10^2 = 100$: $\\dfrac{350/12}{100} = \\dfrac{35}{120} = \\dfrac{7}{24} \\approx 0.29$. Equivalently, $\\text{Var}(X)/n = (35/12)/10$.\n\n**Check.** The standard deviation is about $0.54$, much smaller than one die's $1.71$. It shrinks by a factor of $\\sqrt{10} \\approx 3.16$, as it should.\n\n**Pattern to remember.** The variance of an average of $n$ independent copies is $\\text{Var}(X)/n$.\n\n**Common mistake.** Dividing the variance by 10 instead of 100 after dividing the sum by 10. Variance scales with the square of the constant.\n\n**Going further.** Try this quick check of the pattern. Suppose you average 100 dice instead of 10. The variance becomes $35/1200$, and the standard deviation is about $0.17$. Even a wide spread of single rolls produces an average that almost always lands within half a point of 3.5. This shrinking noise is why a trader prefers many small independent bets over one big bet of equal total size.",
+    "followups": [],
+    "tags": [
+     "variance",
+     "dice"
+    ],
+    "minutes": 5,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "RPI lecture notes on variance",
+     "url": "https://www.cs.rpi.edu/~ivanor/focs/lectures/lec21.pdf",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: variance of the average of n dice"
+   }
+  ],
+  "takeaways": [
+   "Variance is the mean of squares minus the square of the mean.",
+   "Variances of independent pieces add, and scaling squares the constant.",
+   "Averaging n independent copies cuts the variance by a factor of n."
+  ],
+  "next": "In the main list you will see harder statistics problems with correlated variables, regression ideas, and estimation questions where you must justify a number out loud."
+ },
+ {
+  "id": "learn-options-plain-english",
+  "title": "Options in plain English",
+  "topic": "Options & Market Making",
+  "blurb": "Learn what calls and puts pay, and how to price a simple option as an average.",
+  "minutes": 17,
+  "intro": "An option is a contract that gives its owner a right but not an obligation. A call lets you buy something at a fixed price. A put lets you sell at a fixed price. Interviewers at trading firms ask about options early, even for students who have not taken a finance class, because the core idea is just expected value of a payoff. They want to see if you can draw the payoff, handle the zero floor, and price by averaging. You do not need fancy formulas. In this lesson you will price a call on a die roll, use the link between calls and puts, and value the right to roll again.",
+  "technique": "**Call.** A call with strike $K$ lets you buy at $K$. At expiry, if the price is $S$, the payoff is\n\n$$\\max(S - K,\\, 0).$$\n\nYou exercise only when $S$ is above $K$. Otherwise it is worth nothing.\n\n{{diagram:payoff type=call K=50 lo=30 hi=70}}\n\n**Put.** A put with strike $K$ lets you sell at $K$. Its payoff is\n\n$$\\max(K - S,\\, 0).$$\n\n{{diagram:payoff type=put K=50 lo=30 hi=70}}\n\n**Fair price as an average.** If we ignore interest, the fair price of an option is its expected payoff. Find each possible ending value, compute the payoff for each, and take the weighted average.\n\n**Worked example.** A stock ends at either 40 or 70, each with probability $1/2$. What is a fair price for a call with strike 50?\n\nAt 40, the payoff is $\\max(40 - 50, 0) = 0$. At 70, it is $\\max(70 - 50, 0) = 20$. Fair price: $\\tfrac12 \\cdot 0 + \\tfrac12 \\cdot 20 = 10$.\n\n**Put-call link.** Owning a call and being short a put at the same strike gives the payoff $S - K$ in every case (check: if $S > K$, the call pays $S - K$ and the put pays 0; if $S < K$, you owe $K - S$ on the put, which is $-(K-S) = S - K$). So\n\n$$\\text{call} - \\text{put} = E[S] - K.$$\n\nThis is the heart of put-call parity.\n\n{{diagram:parity K=50 lo=30 hi=70}}\n\n**An option can be a right to act.** The right to roll again is also an option. Its value is the average payoff with the right, minus the average payoff without it.\n\n**How to work.**\n1. List the possible final prices.\n2. Compute the payoff of each.\n3. Average.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** J. Hull, *Options, Futures, and Other Derivatives*, ch. 1, 5, 11; Wikipedia: Call option, Put option, Put-call parity.",
+  "problems": [
+   {
+    "id": "learn-options-plain-english-p1",
+    "title": "A call on a die",
+    "topic": "Options & Market Making",
+    "section": "core",
+    "difficulty": 2,
+    "statement": "A contract pays $\\max(X - 3, 0)$ dollars, where $X$ is the result of one roll of a fair six-sided die (a call option on the die with strike 3). What is its fair price in dollars, equal to its expected payoff? Give an integer or fraction.",
+    "answer": {
+     "type": "number",
+     "value": "1"
+    },
+    "hints": [
+     "For each face from 1 to 6, find the payoff. Which faces pay nothing?",
+     "Faces 1, 2, 3 pay 0. Faces 4, 5, 6 pay 1, 2, 3. Average over all six faces."
+    ],
+    "explanation": "**Idea.** Fair price equals expected payoff.\n\n**Solution.** The payoffs are 0, 0, 0, 1, 2, 3. Their sum is 6, and each has probability $1/6$. So the fair price is $6/6 = 1$.\n\n**Check.** The die averages 3.5, so a call with strike 3 should be worth at least $3.5 - 3 = 0.5$. It is worth 1 because the zero floor helps the holder.\n\n**Pattern to remember.** Option value is the average of the floored payoff, and the floor makes it worth more than the average difference.\n\n**Common mistake.** Computing $\\max(3.5 - 3, 0) = 0.5$. That takes the payoff of the average. You must average the payoffs instead.\n\n**Going further.** It helps to draw the payoff as a picture: a flat line at zero for faces 1 to 3, then a line rising by 1 per face for 4, 5, 6. The expected payoff is the area under that picture divided by 6. If you now lower the strike to 2, the payoff list becomes 0, 0, 1, 2, 3, 4, worth $10/6$. Raising the strike lowers the price, which is what you expect from a call.",
+    "followups": [],
+    "tags": [
+     "call",
+     "dice",
+     "expected value"
+    ],
+    "minutes": 4,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "The Wall Street Quants (dice option problems)",
+     "url": "https://thewallstreetquants.com/solution/optiver/call-option-on-dice-sum-strike-14",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview call option on a die roll strike expected payoff (Optiver-style dice option genre, simplified to one die)"
+   },
+   {
+    "id": "learn-options-plain-english-p2",
+    "title": "Put from a call",
+    "topic": "Options & Market Making",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "A contract on a fair six-sided die roll $X$ is a call with strike 4, paying $\\max(X-4,0)$. Its fair price is 1/2 dollar. Using only that and the average of $X$, what is the fair price of the put with the same strike, paying $\\max(4-X,0)$? Give an integer or fraction.",
+    "answer": {
+     "type": "number",
+     "value": "1"
+    },
+    "hints": [
+     "Think about owning the call and being short the put. What does that combination pay in every case?",
+     "Call minus put pays $X - 4$ for every roll. Take expected values of both sides and solve for the put."
+    ],
+    "explanation": "**Idea.** The put-call relationship.\n\n**Solution.** For any roll, call payoff minus put payoff $= X - 4$ (if $X > 4$ the call pays $X - 4$ and the put pays 0; if $X < 4$ the put pays $4 - X$ so the difference is $X - 4$). Taking expectations: call $-$ put $= E[X] - 4 = 3.5 - 4 = -\\tfrac12$. So put $=$ call $+ \\tfrac12 = \\tfrac12 + \\tfrac12 = 1$.\n\n**Check.** Direct check: put payoffs for faces 1 to 6 are 3, 2, 1, 0, 0, 0, summing to 6, so the average is $6/6 = 1$. It matches.\n\n**Pattern to remember.** Call minus put equals expected price minus strike. Knowing one of them gives you the other.\n\n**Common mistake.** Thinking the call and put at the same strike must have the same price. They only match when the strike equals the average price.",
+    "followups": [],
+    "tags": [
+     "put-call parity",
+     "dice"
+    ],
+    "minutes": 5,
+    "verified": "exact fractions in python, direct and via parity",
+    "source": {
+     "name": "The Wall Street Quants (dice option problems)",
+     "url": "https://thewallstreetquants.com/solution/optiver/call-option-on-dice-sum-strike-14",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview call option on a die roll put call parity (genre, adapted to a single die)"
+   },
+   {
+    "id": "learn-options-plain-english-p3",
+    "title": "The right to roll again",
+    "topic": "Options & Market Making",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "You roll a fair six-sided die and are paid the number shown, in dollars. Before rolling, you are offered an option: after seeing your first roll, you may roll once more and take the second number instead. What is the most you should be willing to pay for this option, in dollars? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "3/4"
+    },
+    "hints": [
+     "Without the option, you are paid 3.5 on average. What is your expected payout with the option, playing it best?",
+     "With the option, you reroll only when the first number is below 3.5, as in the earlier lesson. The option's value is the difference between the two averages."
+    ],
+    "explanation": "**Idea.** An option's value is the improvement it gives you over not having it.\n\n**Solution.** With the option you reroll on 1, 2, 3 and keep 4, 5, 6. The expected payout is $\\tfrac{15}{6} + \\tfrac{1}{2} \\cdot 3.5 = \\tfrac{17}{4} = 4.25$. Without it the payout is $3.5$. The option is worth $4.25 - 3.5 = \\tfrac34$ dollars.\n\n**Check.** The value is positive, as an option should be, and it is far below the 6 dollars that a perfect peek at the best outcome would suggest. For comparison, the 4-sided-die version of this question has answer 1/2.\n\n**Pattern to remember.** Price a right as (value with the right) minus (value without it). The right is only worth using when it helps, which is why options are never worth less than zero.\n\n**Common mistake.** Using the average payout with the option, 4.25, as its price. That ignores that you would have received 3.5 anyway.",
+    "followups": [],
+    "tags": [
+     "option",
+     "reroll",
+     "dice"
+    ],
+    "minutes": 6,
+    "verified": "exact fractions in python",
+    "source": {
+     "name": "Finkai: Dice Rolling Option Valuation",
+     "url": "https://finkai.substack.com/p/dice-rolling-option-valuation-quant",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview dice rolling option valuation (reroll option, 4-sided version in the source, 6-sided here)"
+   }
+  ],
+  "takeaways": [
+   "Call payoff is max(S - K, 0) and put payoff is max(K - S, 0).",
+   "Fair price is the expected payoff.",
+   "Call minus put equals expected price minus strike."
+  ],
+  "next": "In the main list you will find options priced on trees and dice with several outcomes, spreads and straddles, and questions about how option values change when volatility changes."
+ },
+ {
+  "id": "learn-market-making-basics",
+  "title": "Market making basics",
+  "topic": "Options & Market Making",
+  "blurb": "Learn fair value, bid and ask, and why informed traders cost you money.",
+  "minutes": 16,
+  "intro": "A market maker stands ready to both buy and sell. They quote a bid, the price they will pay, and an ask, the price they will sell at. The difference is the spread, and it is how they earn a living. Firms ask market-making questions because this is the actual job. The skills are: estimate fair value quickly, choose prices around it, and protect yourself from traders who know more than you. In this lesson you will compute fair values, then measure the cost of trading against someone who knows the answer. Keep the arithmetic simple and focus on the story.",
+  "technique": "**Fair value.** Fair value is the expected payoff of the contract. If the contract pays the number on a fair 4-sided die, fair value is $2.5$.\n\n**Quotes.** A market maker quotes a bid $b$ below fair value and an ask $a$ above it. A customer who sells to you gets $b$. A customer who buys from you pays $a$. The spread is $a - b$.\n\n**Edge.** If you buy at the bid, your edge is fair value minus bid. If you sell at the ask, your edge is ask minus fair value. For uninformed customers, these edges are what you earn on average.\n\n**Worked example.** The contract pays the result of a fair 4-sided die, so fair value is $2.5$. You quote $2$ bid and $3$ ask, a spread of 1.\n\n- A customer buys at 3: you receive 3 and owe an average of 2.5. Expected profit: $+0.5$.\n- A customer sells at 2: you pay 2 and receive something worth 2.5 on average. Expected profit: $+0.5$.\n\nEither way you make 0.5 per trade on average. The spread of 1 splits as half on each side of fair value.\n\n{{diagram:ladder bid=2 ask=3 fair=2.5}}\n\n**Adverse selection.** The danger is a customer who knows more than you. They buy only when the value is above your ask and sell only when it is below your bid. Against them, every trade loses money, because they pick the trades that favor them. A wider spread protects you, but costs you business from uninformed customers.\n\n{{diagram:informed-zones bid=2 ask=3 faces=4}}\n\n**Rule of thumb.** Your spread must be wide enough that the profit from uninformed trades covers the losses to informed ones.\n\n**How to work.**\n1. Compute fair value.\n2. For each type of customer, compute your profit per trade.\n3. Weigh the types by how often they trade.\n\nBefore you look at the first problem, restate it in your own words and guess the size of the answer. Then work through the steps above on your own.\n\n**References.** Glosten and Milgrom (1985), *Journal of Financial Economics* 14; Wikipedia: Bid-ask spread; Wikipedia: Market maker.",
+  "problems": [
+   {
+    "id": "learn-market-making-basics-p1",
+    "title": "Fair value of two dice",
+    "topic": "Options & Market Making",
+    "section": "core",
+    "difficulty": 1,
+    "statement": "A contract pays, in dollars, the sum of the numbers on two fair six-sided dice. What is its fair value? Give an integer.",
+    "answer": {
+     "type": "number",
+     "value": "7"
+    },
+    "hints": [
+     "Fair value is the expected payout. What is the average of one die?",
+     "Use linearity: the average of a sum is the sum of the averages."
+    ],
+    "explanation": "**Idea.** Fair value is expected payoff, and linearity makes it quick.\n\n**Solution.** Each die averages $3.5$. By linearity the sum averages $3.5 + 3.5 = 7$. A sensible market would be centered on 7, for example 6 bid and 8 ask.\n\n**Check.** The payout ranges from 2 to 12 and is symmetric around 7, so 7 is the natural center.\n\n**Pattern to remember.** Fair value is the center of the payoff distribution, found by expected value.\n\n**Common mistake.** Averaging by listing all 36 outcomes. Linearity gives the answer immediately.\n\n**Going further.** Now try to build a market. Fair value is 7, but you are not certain what the other side knows, so you quote a bid below 7 and an ask above 7. A spread of 6 bid to 8 ask means you earn 1 per trade against an uninformed customer. A tighter spread such as 6.5 to 7.5 wins more business but earns less per trade. Choosing the width is the real art of the job.",
+    "followups": [],
+    "tags": [
+     "fair value",
+     "linearity"
+    ],
+    "minutes": 2,
+    "verified": "exact enumeration with fractions in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/market-making-game-interview-guide.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview market making die game bid ask quote contract pays roll of die fair value"
+   },
+   {
+    "id": "learn-market-making-basics-p2",
+    "title": "Larger of two dice",
+    "topic": "Options & Market Making",
+    "section": "core",
+    "difficulty": 3,
+    "statement": "A contract pays, in dollars, the larger of the numbers on two fair six-sided dice (if they match, it pays that number). What is its fair value? Give a fraction in lowest terms.",
+    "answer": {
+     "type": "number",
+     "value": "161/36"
+    },
+    "hints": [
+     "For each possible maximum $m$ from 1 to 6, count how many of the 36 pairs have maximum exactly $m$.",
+     "The maximum is at most $m$ for $m^2$ pairs. So the maximum is exactly $m$ for $m^2 - (m-1)^2 = 2m - 1$ pairs."
+    ],
+    "explanation": "**Idea.** Fair value is the average payoff. Count outcomes by value of the maximum.\n\n**Solution.** The number of pairs with maximum equal to $m$ is $2m - 1$: that is 1, 3, 5, 7, 9, 11 for $m = 1, \\dots, 6$. The sum of $m(2m-1)$ is $1 + 6 + 15 + 28 + 45 + 66 = 161$. Divide by 36: $161/36 \\approx 4.47$.\n\n**Check.** One die averages 3.5, and the max of two must be higher. 4.47 sits between 3.5 and 6. It matches a direct enumeration.\n\n**Pattern to remember.** Count pairs by 'max at most $m$' (which is $m^2$) and subtract to get 'exactly $m$.'\n\n**Common mistake.** Using $2 \\times 3.5 = 7$. That is the sum, not the maximum.\n\n**Going further.** The identity behind the count is worth keeping: the expected maximum of two dice equals the average of the sum plus the average absolute difference, all divided by 2. Here that is $(7 + 35/18)/2 = 161/36$. It also explains why the max exceeds 3.5: the larger of two dice sits above their midpoint by half their average gap. Order statistics are a favorite interview topic, so remember the counting trick.",
+    "followups": [],
+    "tags": [
+     "fair value",
+     "dice",
+     "maximum"
+    ],
+    "minutes": 5,
+    "verified": "exact enumeration with fractions in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/expectation-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "search: quant interview expected maximum of two dice rolls"
+   },
+   {
+    "id": "learn-market-making-basics-p3",
+    "title": "The trader who peeks",
+    "topic": "Options & Market Making",
+    "section": "core",
+    "difficulty": 4,
+    "statement": "A contract pays the number shown on a fair six-sided die, in dollars. You quote a bid of 3 and an ask of 4. A trader who has secretly seen the die trades with you only when it helps them: they buy at 4 when the die shows 5 or 6, they sell at 3 when the die shows 1 or 2, and otherwise they do nothing. What is your expected profit per trade that actually happens, in dollars? A loss is a negative number. Give a decimal or fraction.",
+    "answer": {
+     "type": "number",
+     "value": "-3/2"
+    },
+    "hints": [
+     "Look at the two kinds of trades separately. When they buy at 4, what are the possible die values and what do you owe?",
+     "If they buy at 4 and the die shows 5 or 6, you collected 4 and owe 5 or 6. If they sell at 3 and the die shows 1 or 2, you paid 3 and receive 1 or 2. Find the average loss in each case."
+    ],
+    "explanation": "**Idea.** Conditioning on the trade tells you the type of customer, and that changes the average.\n\n**Solution.** Case buy: they buy at 4, die is 5 or 6 (equally likely). You owe 5 or 6 and have taken 4, so your profit is $-1$ or $-2$, average $-1.5$. Case sell: they sell at 3, die is 1 or 2. You paid 3 and get 1 or 2, so profit is $-2$ or $-1$, average $-1.5$. Both cases average $-1.5$, so per trade that happens your expected profit is $-1.5$.\n\n**Check.** Per die roll the trader acts $4/6$ of the time, so your average per roll is $-1.5 \\times 4/6 = -1$. Compare with an uninformed customer, who would give you a profit of $+0.5$ per trade at this spread. The informed trader flips the sign.\n\n**Pattern to remember.** Informed traders trade only when you are wrong, so the average over trades that happen is not the average over all outcomes.\n\n**Common mistake.** Using the fair value 3.5 against a customer who is not random. The profit per trade depends on who is trading.",
+    "followups": [],
+    "tags": [
+     "adverse selection",
+     "market making"
+    ],
+    "minutes": 6,
+    "verified": "exact enumeration with fractions in python",
+    "source": {
+     "name": "QuantVault",
+     "url": "https://quantvault.org/expectation-interview-questions.html",
+     "upvotes": 0,
+     "author": ""
+    },
+    "found_via": "quantvault expectation interview questions: 'Adverse Selection and the Break-Even Spread' (concept; numbers here are a simplified die version)"
+   }
+  ],
+  "takeaways": [
+   "Fair value is expected payoff. Quote around it.",
+   "The spread earns money from uninformed traders and pays for informed ones.",
+   "A trade that happens is information. Condition on it."
+  ],
+  "next": "The main list has full market-making games: quoting against several traders, adjusting for position and risk, and multi-step puzzles about how much information to reveal with your quotes."
+ }
+]

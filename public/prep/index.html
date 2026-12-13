@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Prep: quant interview practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 29 27H3z' fill='none' stroke='%23c99700' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="/prep/static/prep.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/questions"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 4 29 27H3z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg><span>Delta <b>Prep</b></span></a>
+    <nav id="nav">
+      <a href="#/questions" data-tab="questions">Questions</a>
+      <a href="#/oa" data-tab="oa">Assessments</a>
+      <a href="#/games" data-tab="games">Games</a>
+      <a href="#/careers" data-tab="careers">Careers</a>
+      <a href="#/resources" data-tab="resources">Resources</a>
+      <a href="#/leaderboard/overall" data-tab="leaderboard">Leaderboard</a>
+    </nav>
+    <div class="top-right">
+      <button id="mute" class="icon" title="Sound on/off" aria-label="Toggle sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <div id="who"></div>
+      <button id="navtog" class="icon" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="app" class="wrap"><p class="muted">Loading</p></main>
+<footer class="foot">
+  <span>Built by the Notre Dame Delta trading club. Problems are adapted from public sources, credited on each question. <a href="/prep/privacy">Privacy</a> &middot; <a href="/prep/terms">Terms</a></span>
+</footer>
+<canvas id="confetti"></canvas>
+<div id="modal" class="modal" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="/prep/static/js/core.js"></script>
+<script src="/prep/static/js/diagrams.js"></script>
+<script src="/prep/static/js/questions.js"></script>
+<script src="/prep/static/js/pages.js"></script>
+<script src="/prep/static/js/games/fermi.js"></script>
+<script src="/prep/static/js/games/cards.js"></script>
+<script src="/prep/static/js/oa.js"></script>
+<script src="/prep/static/js/careers.js"></script>
+<script>PrepApp.start();</script>
+</body>
+</html>
